@@ -1,6 +1,6 @@
 {
-  "name": "APF 34 BPM",
-  "short_name": "APF 34 BPM",
+  "name": "SISTEMA APF - 34º BPM",
+  "short_name": "APF 34º BPM",
   "description": "Assistente do escrivão de Auto de Prisão em Flagrante (PMMG).",
   "start_url": "./",
   "scope": "./",

@@ -1,6 +1,6 @@
 /* Service worker: guarda SOMENTE os arquivos do site para funcionar sem internet.
    Nunca guarda dados do APF nem peças geradas (elas são criadas na memória do navegador). */
-var CACHE = 'apf34-v2';
+var CACHE = 'apf34-v3';
 var ARQUIVOS = ['./', 'index.html', 'imprimir.html', 'manifest.webmanifest', 'estilo.css',
   'config.js', 'fluxo.js', 'unidades.js', 'modelos.js', 'folha.js', 'fundamentos.js', 'core.js', 'docx.js',
   'ia.js', 'previa.js', 'recursos.js', 'qr.js', 'audio.js', 'transcrever-worker.js', 'google.js', 'app.js', 'imprimir.js',

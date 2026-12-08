@@ -1,4 +1,4 @@
-# APF 34 BPM
+# SISTEMA APF - 34º BPM
 
 Assistente do escrivão de **Auto de Prisão em Flagrante (APF)** da PMMG: roteiro, prazos, conferência final e **todas as peças dos fluxos RATIFICADOR e NÃO RATIFICADOR**, redigidas sobre a folha-modelo oficial com cabeçalho. Tem pré-visualização com edição direta, assistente de IA **gratuito e opcional**, gravação e transcrição das oitivas, e abertura no Word ou no Google Docs.
 
