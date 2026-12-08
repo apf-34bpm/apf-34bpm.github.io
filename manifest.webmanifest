@@ -1,0 +1,15 @@
+{
+  "name": "Sistema APF – 34º BPM",
+  "short_name": "APF 34º BPM",
+  "description": "Assistente do escrivão de Auto de Prisão em Flagrante (PMMG).",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#2b2a2b",
+  "theme_color": "#2b2a2b",
+  "lang": "pt-BR",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}

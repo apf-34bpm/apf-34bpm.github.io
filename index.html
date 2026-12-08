@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sistema APF – 34º BPM</title>
+<meta name="description" content="Roteiro, prazos, conferência e peças do Auto de Prisão em Flagrante (PMMG), com pré-visualização e assistente de IA opcional.">
+<meta name="theme-color" content="#2b2a2b">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://cdn.jsdelivr.net https://generativelanguage.googleapis.com https://www.googleapis.com https://huggingface.co https://*.huggingface.co https://*.hf.co; frame-src https://accounts.google.com; worker-src 'self' blob:; media-src 'self' blob: mediastream:">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="favicon.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body data-tipo="N">
+<header class="topo">
+  <div class="wrap topo-in">
+    <img src="brasao_34bpm.png" alt="Brasão do 34º BPM" class="logo">
+    <div class="titulo">
+      <h1>SISTEMA APF</h1>
+      <p id="uni-titulo">Assistente do Escrivão de Auto de Prisão em Flagrante</p>
+    </div>
+    <span id="tipo-label" class="tipo-label">APF NÃO RATIFICADOR</span>
+  </div>
+  <nav class="wrap nav" aria-label="Seções">
+    <button data-ir="sec-tipo">1. Tipo</button>
+    <button data-ir="sec-unidade">2. Unidade e dados</button>
+    <button data-ir="sec-roteiro">3. Roteiro e peças</button>
+    <button data-ir="sec-prazos">4. Prazos</button>
+    <button data-ir="sec-barema">5. Conferência</button>
+    <button id="abrir-previa-topo">👁 Pré-visualizar</button>
+    <a class="navlink" href="imprimir.html" target="_blank" rel="noopener">Imprimir roteiro</a>
+    <button id="abrir-config" title="Configurações">⚙️</button>
+  </nav>
+</header>
+
+<div id="faixa-privacidade" class="faixa"></div>
+
+<main class="wrap">
+  <p class="aviso">Ferramenta de apoio ao escrivão. <b>Não substitui</b> o CPPM, a ICC 02/2014 nem o Manual de Polícia Judiciária Militar (BEPM nº 09/2024). Valide sempre com o NJD da Unidade. <span id="offline-status"></span></p>
+
+  <!-- 1. TIPO -->
+  <section id="sec-tipo" class="card">
+    <h2><span>1</span> O APF será ratificador ou não ratificador?</h2>
+    <div class="tipos">
+      <button class="tipo-btn" data-tipo="N">
+        <strong>NÃO RATIFICADOR</strong><small>Caso mais comum</small>
+        <em>Militar agiu amparado em excludente de ilicitude (CPM art. 42), ou há manifesta inexistência de infração penal militar (CPPM art. 247, § 2º). Sem nota de culpa e sem prisão. Termina com o <b>Despacho Não Ratificador</b>, cópia à AJME e <b>instauração de IPM</b>.</em>
+      </button>
+      <button class="tipo-btn" data-tipo="R">
+        <strong>RATIFICADOR</strong><small>Fundadas suspeitas contra o conduzido</small>
+        <em>Persistem indícios de autoria e materialidade de crime militar (CPPM art. 246). <b>Nota de Culpa</b> em 24h, Certidão de Direitos, ECD, recolhimento à Unidade Militar Prisional, Relatório e remessa dos originais à AJME.</em>
+      </button>
+    </div>
+    <p class="muted">Quem decide é o Presidente do APF, depois das oitivas. Pode trocar a qualquer momento: roteiro, prazos, conferência e peças se ajustam sozinhos, sem perder dados.</p>
+  </section>
+
+  <!-- 2. UNIDADE -->
+  <section id="sec-unidade" class="card">
+    <h2><span>2</span> Sua Unidade <small>fica salva neste aparelho (dados não sigilosos)</small></h2>
+    <form id="form-unidade" autocomplete="off">
+      <label>Unidade<select id="uni-sel"></select></label>
+      <div class="g3">
+        <label class="span2">Nome da Unidade<input data-uni="nome" placeholder="ex.: 34º Batalhão de Polícia Militar"></label>
+        <label>Sigla<input data-uni="sigla" placeholder="ex.: 34º BPM"></label>
+        <label class="span3">Comando / Região (2ª linha do cabeçalho)<input data-uni="cab_comando" placeholder="ex.: 1ª Região de Polícia Militar"></label>
+        <label class="span2">Endereço (rua, nº e bairro)<input data-uni="endereco"></label>
+        <label>CEP<input data-uni="cep" inputmode="numeric"></label>
+        <label>Cidade<input data-uni="cidade"></label>
+        <label>Telefone (opcional)<input data-uni="telefone" inputmode="tel"></label>
+        <label>Comandante da Unidade <b class="obr">*</b><input data-uni="cmt" placeholder="ex.: Ten Cel PM NOME COMPLETO"></label>
+      </div>
+      <p class="muted">Prévia do cabeçalho: <b id="previa-cab"></b></p>
+    </form>
+  </section>
+
+  <section id="sec-dados" class="card">
+    <h2><span>&nbsp;</span> Dados do APF <small>preencha uma vez: todas as peças saem preenchidas</small></h2>
+    <div class="acoes-linha">
+      <button type="button" class="btn sec" id="abrir-reds">📄 Importar do REDS</button>
+      <button type="button" class="btn sec" id="abrir-audios">🎙 Oitivas em áudio (gravar / transcrever)</button>
+      <button type="button" class="btn sec" id="copiar-gdocs">📋 Copiar dados para o Google Docs</button>
+      <button type="button" class="btn sec" id="abrir-qr">📲 Passar o plantão (QR code)</button>
+    </div>
+    <form id="form-dados" autocomplete="off">
+      <div class="g3">
+        <label>Portaria nº<input data-campo="portaria" placeholder="001/2026-APF"></label>
+        <label>REDS nº<input data-campo="reds" placeholder="2026-000000000-001"></label>
+        <label>Data da lavratura<input type="date" data-campo="data"></label>
+        <label>Voz de prisão (data e hora)<input type="datetime-local" data-campo="voz_prisao"></label>
+        <label>Hora da apresentação do preso<input type="time" data-campo="hora_apresentacao"></label>
+        <label>Cidade da lavratura<input data-campo="cidade" placeholder="em branco = cidade da Unidade"></label>
+        <label>Início das oitivas<input type="time" data-campo="hora_oitivas_ini"></label>
+        <label>Término das oitivas<input type="time" data-campo="hora_oitivas_fim"></label>
+        <label>Hora do despacho final<input type="time" data-campo="hora_despacho"></label>
+      </div>
+      <div id="bloco-presidente"></div>
+      <div id="bloco-escrivao"></div>
+      <div id="bloco-condutor"></div>
+      <div id="lista-conduzidos"></div>
+      <button type="button" class="lnk" id="add-cond">+ adicionar conduzido</button>
+      <label>Ofendido (deixe em branco se não houver)<input data-campo="ofendido" placeholder="NOME DO OFENDIDO"></label>
+      <div id="lista-testemunhas"></div>
+      <button type="button" class="lnk" id="add-test">+ adicionar testemunha</button>
+      <div class="g3">
+        <label class="span3">Síntese do fato<textarea data-campo="fato" rows="2" placeholder="ex.: ter efetuado disparos de arma de fogo contra o ofendido durante confronto armado na Rua ..."></textarea></label>
+        <label>Tipificação (CPM)<input data-campo="artigos" placeholder="art. 209"></label>
+        <label>Local do fato<input data-campo="local_fato" placeholder="Rua, nº, bairro, cidade"></label>
+        <label>Data do fato<input type="date" data-campo="data_fato"></label>
+        <label>Hora do fato<input type="time" data-campo="hora_fato"></label>
+        <label>Juízo (AJME)<select data-campo="ajme"><option>1ª AJME</option><option>2ª AJME</option><option>3ª AJME</option><option>AJME (plantão)</option></select></label>
+      </div>
+    </form>
+    <p id="resumo" class="resumo"></p>
+  </section>
+
+  <!-- 3. ROTEIRO -->
+  <section id="sec-roteiro" class="card">
+    <h2><span>3</span> Roteiro na ordem das peças</h2>
+    <div class="progresso"><div id="barra"></div><span id="barra-txt"></span></div>
+    <div class="acoes-linha">
+      <button class="btn" id="baixar-todos">⬇ Baixar todas (.zip)</button>
+      <button class="btn sec" id="pdf-sicor">🖨 PDF único para o SICOR</button>
+      <label class="chk"><input type="checkbox" id="incluir-orient"> incluir as orientações do sistema nos .docx</label>
+    </div>
+    <p class="muted">Trechos em <mark>amarelo</mark> são para o escrivão redigir. Campos não preenchidos saem como <span class="vz">__________</span>.</p>
+    <div id="roteiro"></div>
+  </section>
+
+  <!-- 4. PRAZOS -->
+  <section id="sec-prazos" class="card">
+    <h2><span>4</span> Prazos <small>contados da VOZ DE PRISÃO, não do início da lavratura</small></h2>
+    <div id="prazos-out"></div>
+    <label class="chk"><input type="checkbox" id="alertas-on"> Avisar no celular quando faltar 3h e 1h (com o site aberto ou instalado)</label>
+    <h3>Linha do tempo do flagrante</h3>
+    <div id="linha-tempo" class="linha-tempo"></div>
+  </section>
+
+  <!-- 5. CONFERÊNCIA -->
+  <section id="sec-barema" class="card">
+    <h2><span>5</span> Conferência final</h2>
+    <h3>Validador automático</h3>
+    <div id="validador"></div>
+    <h3>Barema (marque antes da remessa)</h3>
+    <ol id="barema" class="barema"></ol>
+  </section>
+
+  <section class="card fim">
+    <button class="btn perigo" id="limpar">🗑 Apagar dados deste APF</button>
+    <p class="muted">Os dados do APF <b>nunca</b> são enviados a servidor do site. Em computador compartilhado, mantenha a <b>Sessão protegida</b>: tudo some ao fechar a aba (LGPD).</p>
+  </section>
+  <footer class="rodape">Desenvolvido por <b>Arêdes, Asp 26</b> · Sistema APF – 34º BPM · <a href="https://github.com/apf-pmmg/Sistema-APF-PMMG" target="_blank" rel="noopener">inspirado no Sistema APF – PMMG</a></footer>
+</main>
+
+<!-- PRÉ-VISUALIZAÇÃO -->
+<div id="previa" class="modal" hidden>
+  <div class="previa-in">
+    <aside class="previa-lista" id="previa-lista"></aside>
+    <div class="previa-centro">
+      <div class="previa-barra">
+        <button class="btn sec" id="pv-ant" title="Peça anterior">←</button>
+        <strong id="pv-titulo"></strong>
+        <button class="btn sec" id="pv-prox" title="Próxima peça">→</button>
+        <span class="esp"></span>
+        <button class="btn sec" id="pv-desfazer">↶ Desfazer</button>
+        <button class="btn sec" id="pv-restaurar">⟲ Restaurar do modelo</button>
+        <button class="btn" id="pv-word">Word</button>
+        <button class="btn" id="pv-gdocs">Google Docs</button>
+        <button class="btn sec" id="pv-imprimir">🖨</button>
+        <button class="btn sec" id="pv-fechar" aria-label="Fechar">✕</button>
+      </div>
+      <div class="previa-dica" id="pv-dica"></div>
+      <div class="previa-scroll"><div id="pv-folha" class="folha"></div></div>
+      <div class="previa-ia" id="pv-ia">
+        <div class="ia-cab"><b>🤖 Pedir à IA</b> <span id="ia-modo-txt" class="muted"></span>
+          <label class="chk"><input type="radio" name="ia-escopo" value="peca" checked> peça inteira</label>
+          <label class="chk"><input type="radio" name="ia-escopo" value="selecao"> só o parágrafo selecionado</label>
+          <button class="btn sec" id="ditar" title="Ditado por voz">🎤 Ditar</button>
+          <button class="btn sec" data-abrir-audios title="Gravar ou enviar áudio da oitiva">🎙 Áudio da oitiva</button>
+          <button class="btn sec" id="abrir-fund">§ Fundamentos</button>
+        </div>
+        <div class="atalhos" id="ia-atalhos"></div>
+        <div class="ia-linha">
+          <textarea id="ia-pedido" rows="2" placeholder="Ex.: redija o depoimento do condutor a partir da síntese do fato, em linguagem formal"></textarea>
+          <button class="btn" id="ia-aplicar">Aplicar com IA</button>
+        </div>
+        <div id="ia-colar" hidden>
+          <p class="muted">1) Copie o comando · 2) cole na IA gratuita que preferir · 3) cole a resposta aqui.</p>
+          <div class="acoes-linha">
+            <button class="btn" id="ia-copiar">📋 Copiar comando</button>
+            <a class="btn sec" href="https://gemini.google.com/app" target="_blank" rel="noopener">Abrir Gemini</a>
+            <a class="btn sec" href="https://chatgpt.com/" target="_blank" rel="noopener">Abrir ChatGPT</a>
+            <a class="btn sec" href="https://claude.ai/new" target="_blank" rel="noopener">Abrir Claude</a>
+          </div>
+          <textarea id="ia-resposta" rows="4" placeholder="Cole aqui a resposta da IA"></textarea>
+          <button class="btn" id="ia-processar">Aplicar resposta colada</button>
+        </div>
+        <div id="ia-diff" hidden></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAIS GENÉRICOS -->
+<div id="janela" class="modal" hidden><div class="janela-in"><button class="btn sec fechar" data-fechar>✕</button><div id="janela-corpo"></div></div></div>
+<div id="impressao" class="so-impressao"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script src="pizzip.min.js"></script>
+<script src="fluxo.js"></script>
+<script src="unidades.js"></script>
+<script src="modelos.js"></script>
+<script src="folha.js"></script>
+<script src="fundamentos.js"></script>
+<script src="core.js"></script>
+<script src="docx.js"></script>
+<script src="ia.js"></script>
+<script src="previa.js"></script>
+<script src="recursos.js"></script>
+<script src="qr.js"></script>
+<script src="audio.js"></script>
+<script src="config.js"></script>
+<script src="google.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

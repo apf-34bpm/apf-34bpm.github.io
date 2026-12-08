@@ -1,0 +1,243 @@
+/* Interface principal do Sistema APF. */
+(function () {
+  'use strict';
+  var A = window.APF, $ = A.$, $$ = A.$$, esc = A.esc;
+  var CAMPOS_UNI = ['nome', 'sigla', 'cab_comando', 'endereco', 'cep', 'cidade', 'telefone', 'cmt'];
+
+  // ---------------------------------------------------------- unidade
+  function renderUnidade() {
+    var u = A.unidade;
+    $('#uni-sel').innerHTML = window.UNIDADES.map(function (x) {
+      return '<option value="' + x.id + '"' + (x.id === u.id ? ' selected' : '') + '>' + esc(x.id === 'outra' ? 'Outra unidade (preencher)' : x.sigla + ' – ' + x.nome) + '</option>';
+    }).join('');
+    CAMPOS_UNI.forEach(function (k) { var el = $('[data-uni="' + k + '"]'); if (el) el.value = u[k] || ''; });
+    atualizarCab();
+  }
+  function atualizarCab() {
+    var c = A.cabecalho();
+    $('#previa-cab').textContent = [c.cmd, c.uni].filter(Boolean).join(' / ') || '—';
+    $('#uni-titulo').textContent = A.unidade.sigla ? 'Assistente do Escrivão de APF · ' + A.unidade.sigla : 'Assistente do Escrivão de Auto de Prisão em Flagrante';
+  }
+  function escolherUnidade(id) {
+    var p = window.UNIDADES.filter(function (x) { return x.id === id; })[0]; if (!p) return;
+    var cmt = A.unidade.id === id ? A.unidade.cmt : '';
+    A.unidade = Object.assign({}, p, { cmt: cmt }); A.salvarUnidade(); renderUnidade(); A.atualizarTudo();
+  }
+
+  // ---------------------------------------------------------- pessoas
+  function opcoesPosto(sel, civil) {
+    return (civil ? '<option value="">(civil / sem posto)</option>' : '<option value="">—</option>') +
+      A.POSTOS.map(function (p) { return '<option' + (p === sel ? ' selected' : '') + '>' + p + '</option>'; }).join('');
+  }
+  function bloco(grupo, obj, rotulo, idx, removivel, extra) {
+    return '<div class="pessoa" data-grupo="' + grupo + '"' + (idx != null ? ' data-i="' + idx + '"' : '') + '><div class="rot">' + rotulo +
+      (removivel ? '<button type="button" class="lnk rem" data-rem="' + grupo + '" data-i="' + idx + '">remover</button>' : '') + '</div>' +
+      '<div class="g4"><label>Posto/Grad.<select data-k="posto">' + opcoesPosto(obj.posto, grupo === 'testemunhas') + '</select></label>' +
+      '<label>Nome completo<input data-k="nome" value="' + esc(obj.nome || '') + '" autocapitalize="characters"></label>' +
+      '<label>Nº de polícia<input data-k="num" value="' + esc(obj.num || '') + '" inputmode="numeric"></label>' +
+      (extra || '<span></span>') + '</div></div>';
+  }
+  function renderPessoas() {
+    var d = A.estado.dados;
+    $('#bloco-presidente').innerHTML = bloco('presidente', d.presidente || {}, 'Presidente do APF (autoridade de PJM)');
+    $('#bloco-escrivao').innerHTML = bloco('escrivao', d.escrivao || {}, 'Escrivão');
+    $('#bloco-condutor').innerHTML = bloco('condutor', d.condutor || {}, 'Condutor');
+    $('#lista-conduzidos').innerHTML = A.estado.conduzidos.map(function (c, i) {
+      return bloco('conduzidos', c, (i + 1) + 'º conduzido', i, i > 0, '<label>Unidade<input data-k="unidade" value="' + esc(c.unidade || '') + '" placeholder="em branco = ' + esc(A.unidade.nome || 'a mesma do APF') + '"></label>');
+    }).join('');
+    $('#lista-testemunhas').innerHTML = A.estado.testemunhas.map(function (t, i) { return bloco('testemunhas', t, (i + 1) + 'ª testemunha', i, i > 0); }).join('');
+  }
+  function lerForm() {
+    var d = A.estado.dados;
+    $$('#form-dados [data-campo]').forEach(function (el) { d[el.dataset.campo] = el.value; });
+    ['presidente', 'escrivao', 'condutor'].forEach(function (g) {
+      var o = {}; $$('[data-grupo="' + g + '"] [data-k]').forEach(function (el) { o[el.dataset.k] = el.value; }); d[g] = o;
+    });
+    ['conduzidos', 'testemunhas'].forEach(function (g) {
+      A.estado[g] = $$('[data-grupo="' + g + '"]').map(function (box) { var o = {}; $$('[data-k]', box).forEach(function (el) { o[el.dataset.k] = el.value; }); return o; });
+    });
+    A.salvar();
+  }
+  A.preencherForm = function () {
+    var d = A.estado.dados;
+    $$('#form-dados [data-campo]').forEach(function (el) { if (d[el.dataset.campo] != null) el.value = d[el.dataset.campo]; else if (el.tagName !== 'SELECT') el.value = ''; });
+    renderPessoas();
+  };
+
+  // ---------------------------------------------------------- roteiro
+  function remessaHTML() {
+    var r = window.REMESSA;
+    return '<div class="remessa"><p><b>Expediente:</b> ' + esc(r.expediente) + '<br>📞 ' + r.telExpediente.map(esc).join(' · ') + '</p><p><b>Plantão:</b> ' + esc(r.plantao) + '<br>📞 ' + r.telPlantao.map(esc).join(' · ') + '</p><p class="muted">' + esc(r.fonte) + '</p></div>';
+  }
+  function renderRoteiro() {
+    var h = '', n = 0;
+    window.FASES.forEach(function (f) {
+      var ps = f.passos.filter(function (p) { return p.fluxo.indexOf(A.estado.tipo) >= 0; });
+      if (!ps.length) return;
+      h += '<div class="fase"><h3>' + esc(f.titulo) + '</h3>';
+      ps.forEach(function (p) {
+        n++;
+        var feito = !!A.estado.feitos[p.id], pc = A.estado.pecas[p.modelo] || {}, opc = p.opcional && f.id !== 'ipm' && f.id !== 'eventuais';
+        h += '<div class="passo' + (feito ? ' ok' : '') + '"><div class="num">' + n + '</div><div><div class="pt"><h4>' + esc(p.titulo) + '</h4>' +
+          (p.opcional ? '<span class="tag">se for o caso</span>' : '') + (p.prazo ? '<span class="tag red">prazo</span>' : '') + (pc.paragrafos ? '<span class="tag">✏️ editada</span>' : '') + '</div>' +
+          '<div class="meta"><b>Quem:</b> ' + esc(p.quem) + ' · <b>Base:</b> ' + esc(p.base) + '</div>' + (p.oque ? '<div>' + esc(p.oque) + '</div>' : '') +
+          (p.info === 'remessa' ? remessaHTML() : '') +
+          (p.erros && p.erros.length ? '<details class="erros"><summary>⚠️ Evite estes erros (' + p.erros.length + ')</summary><ul>' + p.erros.map(function (e) { return '<li>' + esc(e) + '</li>'; }).join('') + '</ul></details>' : '') +
+          (p.modelo ? '<div class="acoes-linha"><button class="btn mini" data-previa="' + p.modelo + '">👁 Pré-visualizar / editar</button>' +
+            '<button class="btn sec mini" data-abrir="' + p.modelo + '">Abrir (Word / Docs)</button>' +
+            '<button class="btn sec mini" data-branco="' + p.modelo + '">Em branco</button>' +
+            (p.modelo === '04' ? '<button class="btn sec mini" data-abrir-audios>🎙 Gravar / transcrever oitivas</button>' : '') +
+            (opc ? '<label class="chk"><input type="checkbox" data-incluir="' + p.modelo + '"' + (pc.incluir === false ? '' : ' checked') + '> incluir no .zip</label>' : '') + '</div>' : '') +
+          (f.id !== 'ipm' && f.id !== 'eventuais' ? '<label class="chk"><input type="checkbox" data-feito="' + p.id + '"' + (feito ? ' checked' : '') + '> pronta e assinada</label>' : '') +
+          '</div></div>';
+      });
+      h += '</div>';
+    });
+    $('#roteiro').innerHTML = h;
+    atualizarProgresso();
+  }
+  function atualizarProgresso() {
+    var ps = A.passos().filter(function (p) { return !p.opcional && p.fase !== 'ipm' && p.fase !== 'eventuais'; });
+    var ok = ps.filter(function (p) { return A.estado.feitos[p.id]; }).length, pct = ps.length ? Math.round(ok / ps.length * 100) : 0;
+    $('#barra').style.width = pct + '%'; $('#barra-txt').textContent = ok + ' de ' + ps.length + ' peças obrigatórias prontas (' + pct + '%)';
+  }
+  function renderBarema() {
+    var itens = window.BAREMA.filter(function (b) { return b.f.indexOf(A.estado.tipo) >= 0; });
+    $('#barema').innerHTML = itens.map(function (b) {
+      var k = 'b' + window.BAREMA.indexOf(b);
+      return '<li><label><input type="checkbox" data-bar="' + k + '"' + (A.estado.barema[k] ? ' checked' : '') + '> ' + esc(b.t) + '</label></li>';
+    }).join('');
+  }
+  function resumo() {
+    var c = A.contexto();
+    $('#resumo').innerHTML = '<b>Portaria:</b> ' + esc(c.portaria || '—') + ' · <b>Conduzido:</b> ' + esc(c.conduzido_posto_nome || '—') + ' · <b>Presidente:</b> ' + esc(c.presidente_posto_nome || '—');
+  }
+  function definirTipo(t) {
+    A.estado.tipo = t; A.salvar();
+    $$('.tipo-btn').forEach(function (b) { b.classList.toggle('ativo', b.dataset.tipo === t); b.setAttribute('aria-pressed', b.dataset.tipo === t); });
+    document.body.dataset.tipo = t;
+    $('#tipo-label').textContent = t === 'R' ? 'APF RATIFICADOR' : 'APF NÃO RATIFICADOR';
+    A.atualizarTudo(); renderRoteiro(); renderBarema();
+  }
+  A.atualizarTudo = function () { resumo(); A.atualizarPrazos(); A.desenharLinhaTempo(); A.renderValidador(); atualizarCab(); };
+  A.recarregarTela = function () { renderUnidade(); A.preencherForm(); definirTipo(A.estado.tipo || 'N'); faixa(); };
+
+  // ---------------------------------------------------------- privacidade / configurações
+  function faixa() {
+    var p = A.pref.persistir;
+    $('#faixa-privacidade').innerHTML = '<div class="wrap">' + (p
+      ? '<span>💾 <b>Uso pessoal:</b> os dados do APF ficam salvos neste aparelho e são apagados após 72h sem uso.</span> <button class="lnk" id="faixa-mudar">Mudar para Sessão protegida</button>'
+      : '<span>🔒 <b>Sessão protegida:</b> os dados do APF somem ao fechar esta aba (ideal para computador compartilhado).</span> <button class="lnk" id="faixa-mudar">Manter neste aparelho (uso pessoal)</button>') + '</div>';
+  }
+  function abrirConfig() {
+    var p = A.pref, temChave = !!A.chaveIA();
+    A.abrirJanela('<h2>⚙️ Configurações</h2>' +
+      '<h3>Privacidade</h3><label class="chk"><input type="checkbox" id="cf-persistir"' + (p.persistir ? ' checked' : '') + '> Manter os dados neste aparelho (somente celular/computador pessoal). Apagados após 72h sem uso.</label>' +
+      '<h3>Abrir peças em</h3><select id="cf-abrir"><option value="perguntar">Perguntar sempre</option><option value="word">Word (.docx)</option><option value="gdocs">Google Docs</option></select>' +
+      '<h3>Assistente de IA (opcional e gratuito)</h3><p class="muted">O site funciona por completo sem IA. Nenhum custo para ninguém: você usa a sua conta gratuita.</p>' +
+      '<select id="cf-ia"><option value="off">Desligada</option><option value="copiar">Copiar e colar (grátis, sem chave, funciona no celular)</option><option value="gemini">Minha chave gratuita do Gemini (automático)</option><option value="navegador">IA do próprio navegador (experimental, Chrome de computador)</option></select>' +
+      '<div id="cf-gemini"><label>Chave do Gemini (Google AI Studio)<input id="cf-chave" type="password" autocomplete="off" placeholder="' + (temChave ? '•••••• (salva)' : 'cole sua chave aqui') + '"></label>' +
+      '<div class="acoes-linha"><a class="btn sec mini" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Obter chave gratuita</a><button class="btn sec mini" id="cf-apagar-chave">Apagar minha chave</button></div>' +
+      '<label>Modelo<input id="cf-modelo" value="' + esc(p.gemini_modelo) + '"></label><p class="muted">O plano gratuito tem limite baixo de pedidos por minuto e por dia. A chave fica só neste aparelho.</p></div>' +
+      '<p id="cf-nav" class="muted"></p>' +
+      '<label class="chk"><input type="checkbox" id="cf-anon"' + (p.anonimizar ? ' checked' : '') + '> Anonimizar antes de enviar (recomendado)</label>' +
+      '<h3>Google Docs</h3><label>Client ID OAuth do Google (opcional, ver README)<input id="cf-gid" value="' + esc(p.google_client_id) + '" placeholder="xxxx.apps.googleusercontent.com"></label>' +
+      '<div class="acoes-linha"><button class="btn sec mini" id="cf-sair-google">Desconectar conta Google</button></div>' +
+      '<h3>Tudo</h3><div class="acoes-linha"><button class="btn perigo mini" id="cf-apagar-tudo">Apagar todos os dados do site neste aparelho</button></div>' +
+      '<div class="acoes-linha" style="justify-content:flex-end"><button class="btn" id="cf-salvar">Salvar</button></div>');
+    $('#cf-abrir').value = p.abrir_em; $('#cf-ia').value = p.ia;
+    function vis() {
+      $('#cf-gemini').hidden = $('#cf-ia').value !== 'gemini';
+      $('#cf-nav').textContent = '';
+      if ($('#cf-ia').value === 'navegador') A.navegadorTemIA().then(function (s) { $('#cf-nav').textContent = s === 'indisponivel' || s === 'unavailable' ? '⚠️ Este navegador não tem IA embutida disponível. Use "Copiar e colar".' : 'IA do navegador: ' + s + ' (o modelo pode ser baixado no 1º uso).'; });
+    }
+    $('#cf-ia').onchange = vis; vis();
+  }
+  function salvarConfig() {
+    var p = A.pref, persist = $('#cf-persistir').checked;
+    if (persist !== p.persistir) {
+      if (persist && !window.confirm('Manter os dados do APF neste aparelho? Use apenas no SEU celular ou computador pessoal, nunca em computador compartilhado.')) return;
+      A.mudarPersistencia(persist);
+    }
+    p.abrir_em = $('#cf-abrir').value; p.ia = $('#cf-ia').value; p.anonimizar = $('#cf-anon').checked;
+    if (!p.anonimizar && !window.confirm('Sem anonimização, nomes e números reais vão para o serviço de IA. Confirmar?')) { p.anonimizar = true; }
+    p.gemini_modelo = $('#cf-modelo').value.trim() || 'gemini-flash-latest';
+    p.google_client_id = $('#cf-gid').value.trim();
+    var ch = $('#cf-chave').value.trim(); if (ch) A.definirChaveIA(ch);
+    A.salvarPref(); A.fecharJanela(); faixa(); A.toast('Configurações salvas.');
+  }
+
+  /* Código para o complemento do Google Docs (Assistente APF): contexto + mapa de anonimização. Vai só para a área de transferência. */
+  function copiarParaDocs() {
+    var c = A.contexto(), ctx = {};
+    Object.keys(c).forEach(function (k) { if (typeof c[k] === 'string' && c[k]) ctx[k] = c[k]; });
+    var json = JSON.stringify({ app: 'apf34', tipo: A.estado.tipo, contexto: ctx, anonimizar: A.mapaAnonimizacao() });
+    var cod = btoa(unescape(encodeURIComponent(json)));
+    (navigator.clipboard ? navigator.clipboard.writeText(cod) : Promise.reject()).then(function () {
+      A.toast('Código copiado. No Google Docs: Extensões › Assistente APF › Abrir assistente › Dados › colar.', 7000);
+    }).catch(function () { A.abrirJanela('<h2>Código para o Google Docs</h2><p class="muted">Copie o código abaixo e cole no Assistente APF do Google Docs.</p><textarea rows="6" readonly>' + esc(cod) + '</textarea>'); });
+  }
+
+  // ---------------------------------------------------------- eventos
+  function ligar() {
+    document.addEventListener('submit', function (e) { e.preventDefault(); });
+    document.addEventListener('input', function (e) {
+      var t = e.target;
+      if (t.dataset.uni) { A.unidade[t.dataset.uni] = t.value; A.salvarUnidade(); atualizarCab(); return; }
+      if (t.closest('#form-dados')) { lerForm(); resumo(); if (/voz_prisao|hora_|data/.test(t.dataset.campo || '')) { A.atualizarPrazos(); A.desenharLinhaTempo(); } }
+    });
+    document.addEventListener('change', function (e) {
+      var t = e.target;
+      if (t.id === 'uni-sel') { escolherUnidade(t.value); return; }
+      if (t.closest('#form-dados') || t.closest('#form-unidade')) { if (t.closest('#form-dados')) lerForm(); A.atualizarTudo(); }
+      if (t.dataset.feito) { A.estado.feitos[t.dataset.feito] = t.checked; t.closest('.passo').classList.toggle('ok', t.checked); A.salvar(); atualizarProgresso(); }
+      if (t.dataset.incluir) { var pc = A.estado.pecas[t.dataset.incluir] = A.estado.pecas[t.dataset.incluir] || {}; pc.incluir = t.checked; A.salvar(); }
+      if (t.dataset.bar) { A.estado.barema[t.dataset.bar] = t.checked; A.salvar(); }
+      if (t.id === 'incluir-orient') { A.pref.incluir_orientacoes = t.checked; A.salvarPref(); A.renderValidador(); }
+      if (t.id === 'alertas-on') A.ativarAlertas(t.checked).then(function (on) { t.checked = on; });
+    });
+    document.addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b) return;
+      if (b.dataset.tipo) definirTipo(b.dataset.tipo);
+      if (b.dataset.previa) A.abrirPrevia(b.dataset.previa);
+      if (b.dataset.abrir) A.abrirPreferido(b.dataset.abrir);
+      if (b.dataset.branco) A.baixarPeca(b.dataset.branco, false);
+      if (b.dataset.rem) { lerForm(); A.estado[b.dataset.rem].splice(+b.dataset.i, 1); if (!A.estado[b.dataset.rem].length) A.estado[b.dataset.rem].push({}); A.salvar(); renderPessoas(); A.atualizarTudo(); }
+      if (b.id === 'add-cond') { lerForm(); A.estado.conduzidos.push({}); A.salvar(); renderPessoas(); }
+      if (b.id === 'add-test') { lerForm(); A.estado.testemunhas.push({}); A.salvar(); renderPessoas(); }
+      if (b.id === 'baixar-todos') { var r = A.validar().filter(function (x) { return x.n === 'erro'; }); if (r.length) A.toast('Atenção: o validador encontrou ' + r.length + ' erro(s). Confira a seção 5.', 6000); A.baixarZip(); }
+      if (b.id === 'pdf-sicor') A.pdfSicor();
+      if (b.id === 'abrir-previa-topo') A.abrirPrevia();
+      if (b.id === 'abrir-reds') A.abrirREDS();
+      if (b.id === 'abrir-qr') A.abrirQR();
+      if (b.id === 'copiar-gdocs') copiarParaDocs();
+      if (b.id === 'abrir-config') abrirConfig();
+      if (b.id === 'cf-salvar') salvarConfig();
+      if (b.id === 'cf-apagar-chave') { A.definirChaveIA(''); A.toast('Chave apagada deste aparelho.'); $('#cf-chave').placeholder = 'cole sua chave aqui'; }
+      if (b.id === 'cf-sair-google') A.sairGoogle();
+      if (b.id === 'cf-apagar-tudo') { if (window.confirm('Apagar TODOS os dados do site neste aparelho (APF, Unidade, preferências e chave)?')) { A.apagarTudo(); location.reload(); } }
+      if (b.id === 'faixa-mudar') {
+        var on = !A.pref.persistir;
+        if (on && !window.confirm('Manter os dados do APF neste aparelho? Use apenas no SEU celular ou computador pessoal.')) return;
+        A.mudarPersistencia(on); faixa(); A.toast(on ? 'Dados mantidos neste aparelho (apagados após 72h sem uso).' : 'Sessão protegida: os dados somem ao fechar a aba.');
+      }
+      if (b.id === 'limpar') { if (window.confirm('Apagar TODOS os dados deste APF? (A Unidade continua salva.)')) { A.apagarAPF(); A.salvar(); A.recarregarTela(); A.toast('Dados do APF apagados.'); } }
+      if (b.dataset.irCampo) { var alvo = $(b.dataset.irCampo); if (alvo) { alvo.scrollIntoView({ behavior: 'smooth', block: 'center' }); setTimeout(function () { alvo.focus(); }, 400); } }
+      if (b.dataset.ir) { var s = $('#' + b.dataset.ir); if (s) s.scrollIntoView({ behavior: 'smooth' }); }
+    });
+    $('#janela').addEventListener('click', function (e) { if (e.target.id === 'janela') A.fecharJanela(); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('#janela').hidden) A.fecharJanela(); });
+    setInterval(function () { A.atualizarPrazos(); }, 60000);
+    window.addEventListener('online', status); window.addEventListener('offline', status);
+  }
+  function status() { $('#offline-status').textContent = navigator.onLine ? '' : '📴 Sem internet: tudo funciona, exceto IA automática e Google Docs.'; }
+
+  document.addEventListener('DOMContentLoaded', function () {
+    A.carregar(); ligar();
+    $('#incluir-orient').checked = !!A.pref.incluir_orientacoes;
+    $('#alertas-on').checked = !!A.pref.alertas && 'Notification' in window && Notification.permission === 'granted';
+    A.recarregarTela(); status();
+    if (A._expirou) A.toast('Os dados do APF anterior foram apagados (mais de 72h sem uso).', 6000);
+    if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(function () {});
+  });
+})();

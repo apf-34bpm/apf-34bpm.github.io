@@ -1,0 +1,75 @@
+/* Geração do .docx sobre a folha-modelo (cabeçalho oficial na 1ª página de cada peça). Roda no navegador. */
+(function () {
+  'use strict';
+  var A = window.APF;
+  var MIME = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+  var folhaBytes = null;
+
+  function bytes(b64) { var bin = atob(b64), u = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u; }
+  function x(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+
+  var RPR_BASE = '<w:rFonts w:ascii="Rawline" w:hAnsi="Rawline" w:cs="Arial"/>';
+  function run(seg, opts) {
+    var hl = seg.hl && !opts.semDestaque;
+    var rpr = RPR_BASE + (seg.b ? '<w:b/><w:bCs/>' : '') + (hl ? '<w:highlight w:val="yellow"/>' : '') + '<w:sz w:val="24"/><w:szCs w:val="24"/>';
+    return '<w:r><w:rPr>' + rpr + '</w:rPr><w:t xml:space="preserve">' + x(seg.t) + '</w:t></w:r>';
+  }
+  function par(p, opts) {
+    var jc = { c: 'center', j: 'both', r: 'right', l: 'left' }[p.a] || 'left';
+    var txt = A.textoPar(p);
+    var assinatura = /^_{10,}$/.test(txt.trim());
+    var ppr = '<w:spacing w:before="' + (assinatura ? 720 : 0) + '" w:after="0" w:line="360" w:lineRule="auto"/>' +
+      (p.i ? '<w:ind w:firstLine="1418"/>' : '<w:ind w:left="0" w:right="0" w:firstLine="0"/>') +
+      (assinatura || p.t ? '<w:keepNext/>' : '') + '<w:jc w:val="' + jc + '"/>';
+    return '<w:p><w:pPr>' + ppr + '</w:pPr>' + p.s.map(function (s) { return run(s, opts); }).join('') + '</w:p>';
+  }
+
+  /* Gera o .docx (Uint8Array) de uma peça. opts: {preencher, semDestaque, incluirOrientacao} */
+  A.gerarDocx = function (id, opts) {
+    opts = opts || {};
+    if (!folhaBytes) folhaBytes = bytes(window.FOLHA_B64);
+    var zip = new window.PizZip(folhaBytes);
+    var xml = zip.file('word/document.xml').asText();
+    var cab = A.cabecalho();
+    var pars = opts.preencher === false ? A.preencher(id, false) : A.paragrafosDa(id);
+    var corpo = '<w:p><w:pPr><w:spacing w:after="0" w:line="360" w:lineRule="auto"/></w:pPr></w:p>' +
+      pars.map(function (p) { return par(p, opts); }).join('');
+    var m = window.MODELOS[id];
+    if (opts.incluirOrientacao && m.orientacao) {
+      corpo += par({ a: 'j', s: [{ t: 'ORIENTAÇÃO DO SISTEMA (apague antes de imprimir): ', b: true, hl: true }, { t: m.orientacao, hl: true }] }, {});
+    }
+    xml = xml.replace('{{CMD}}', x(cab.cmd || 'REGIÃO DE POLÍCIA MILITAR')).replace('{{UNI}}', x(cab.uni || 'UNIDADE'))
+      .replace('{{PORT}}', x(cab.port)).replace('{{CORPO}}', corpo);
+    zip.file('word/document.xml', xml);
+    var core = zip.file('docProps/core.xml');
+    if (core) zip.file('docProps/core.xml', core.asText().replace(/<dc:title>[^<]*<\/dc:title>/, '').replace(/<dc:creator>[^<]*<\/dc:creator>/, '<dc:creator>Sistema APF</dc:creator>').replace(/<cp:lastModifiedBy>[^<]*<\/cp:lastModifiedBy>/, '<cp:lastModifiedBy>Sistema APF</cp:lastModifiedBy>'));
+    return zip.generate({ type: 'uint8array', compression: 'DEFLATE' });
+  };
+  A.MIME_DOCX = MIME;
+
+  A.baixarArquivo = function (nome, dados, mime) {
+    var blob = dados instanceof Blob ? dados : new Blob([dados], { type: mime });
+    var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nome;
+    document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
+  };
+  A.baixarPeca = function (id, preencher) {
+    var nome = preencher === false ? window.MODELOS[id].arquivo + ' (em branco).docx' : A.nomeArquivo(id);
+    A.baixarArquivo(nome, A.gerarDocx(id, { preencher: preencher, incluirOrientacao: A.pref.incluir_orientacoes }), MIME);
+  };
+  A.idsDoPacote = function () {
+    return A.passos().filter(function (p) {
+      var pc = A.estado.pecas[p.modelo];
+      return p.modelo && p.fase !== 'ipm' && p.fase !== 'eventuais' && !(pc && pc.incluir === false);
+    }).map(function (p) { return p.modelo; });
+  };
+  A.baixarZip = function () {
+    var zip = new window.PizZip();
+    A.idsDoPacote().forEach(function (id, i) {
+      zip.file(String(i + 1).padStart(2, '0') + ' - ' + A.nomeArquivo(id), A.gerarDocx(id, { incluirOrientacao: A.pref.incluir_orientacoes }));
+    });
+    var tipo = A.estado.tipo === 'R' ? 'RATIFICADOR' : 'NAO RATIFICADOR';
+    var port = String(A.estado.dados.portaria || '').replace(/[^0-9A-Za-z.-]+/g, '-');
+    A.baixarArquivo('APF ' + tipo + (port ? ' - Portaria ' + port : '') + '.zip', zip.generate({ type: 'uint8array', compression: 'DEFLATE' }), 'application/zip');
+  };
+})();

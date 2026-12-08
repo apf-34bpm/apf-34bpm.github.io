@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'">
+<title>Roteiro APF – impressão</title>
+<style>
+@page { size: A4; margin: 12mm; }
+body { font-family: Arial, Helvetica, sans-serif; color: #222; font-size: 9.6pt; margin: 0 auto; max-width: 190mm; background: #fff; }
+.top { display: flex; align-items: center; gap: 10px; border-bottom: 3px solid #a08b5c; padding-bottom: 6px; margin-bottom: 8px; }
+.top img { height: 52px; } .top h1 { margin: 0; font-size: 16pt; color: #2b2a2b; } .top p { margin: 0; font-size: 9pt; color: #666; }
+.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+h2 { font-size: 11pt; margin: 6px 0 4px; padding: 3px 6px; color: #fff; background: #2b2a2b; }
+h2.n { background: #b8232a; } h2.r { background: #a08b5c; color: #111; }
+h3 { font-size: 9.6pt; margin: 6px 0 2px; }
+ol { margin: 0; padding-left: 18px; } li { margin: 1.5px 0; } li small { color: #666; }
+.bar li { list-style: none; margin-left: -18px; } .bar li::before { content: '☐ '; }
+.q { break-before: page; } .box { border: 1px solid #ccc; border-radius: 4px; padding: 5px 7px; margin: 6px 0; }
+.btn { position: fixed; top: 10px; right: 10px; padding: 8px 14px; } @media print { .btn { display: none; } }
+</style>
+</head>
+<body>
+<button class="btn" id="imp">Imprimir</button>
+<div class="top"><img src="brasao_34bpm.png" alt=""><div><h1>ROTEIRO DO APF – PMMG</h1><p>Contingência sem internet · Manual de PJM 2024 (BEPM nº 09/2024), ICC 02/2014 e Portaria Conjunta 01/2020 · Prazos contados da VOZ DE PRISÃO</p></div></div>
+<div id="conteudo"></div>
+<script src="fluxo.js"></script>
+<script src="imprimir.js"></script>
+</body>
+</html>
