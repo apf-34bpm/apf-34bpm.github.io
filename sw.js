@@ -1,7 +1,7 @@
 /* Service worker: guarda SOMENTE os arquivos do site para funcionar sem internet.
    Nunca guarda dados do APF nem peças geradas (elas são criadas na memória do navegador). */
-var CACHE = 'apf34-v3';
-var ARQUIVOS = ['./', 'index.html', 'imprimir.html', 'manifest.webmanifest', 'estilo.css',
+var CACHE = 'apf34-v4';
+var ARQUIVOS = ['ferramentas.css', 'tema34.css', 'ferramentas.js', 'fonts/barlow-condensed-latin-600-normal.woff2', 'fonts/barlow-condensed-latin-700-normal.woff2', 'fonts/inter-latin-400-normal.woff2', 'fonts/inter-latin-600-normal.woff2', 'fonts/inter-latin-700-normal.woff2', './', 'index.html', 'imprimir.html', 'manifest.webmanifest', 'estilo.css',
   'config.js', 'fluxo.js', 'unidades.js', 'modelos.js', 'folha.js', 'fundamentos.js', 'core.js', 'docx.js',
   'ia.js', 'previa.js', 'recursos.js', 'qr.js', 'audio.js', 'transcrever-worker.js', 'google.js', 'app.js', 'imprimir.js',
   'pizzip.min.js', 'qrcode.js', 'jsQR.js', 'pdf.min.js', 'pdf.worker.min.js',

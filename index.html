@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="pt-BR" data-f34="apf">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SISTEMA APF - 34º BPM</title>
 <meta name="description" content="Roteiro, prazos, conferência e peças do Auto de Prisão em Flagrante (PMMG), com pré-visualização e assistente de IA opcional.">
-<meta name="theme-color" content="#2b2a2b">
+<meta name="theme-color" content="#1B1D5C">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://cdn.jsdelivr.net https://generativelanguage.googleapis.com https://www.googleapis.com https://huggingface.co https://*.huggingface.co https://*.hf.co; frame-src https://accounts.google.com; worker-src 'self' blob:; media-src 'self' blob: mediastream:">
@@ -13,6 +13,8 @@
 <link rel="icon" href="favicon.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="stylesheet" href="estilo.css">
+<link rel="stylesheet" href="ferramentas.css">
+<link rel="stylesheet" href="tema34.css">
 </head>
 <body data-tipo="N">
 <header class="topo">
@@ -22,7 +24,12 @@
       <h1>SISTEMA APF - 34º BPM</h1>
       <p id="uni-titulo">Assistente do Escrivão de Auto de Prisão em Flagrante</p>
     </div>
-    <span id="tipo-label" class="tipo-label">APF NÃO RATIFICADOR</span>
+    <div class="topo-acoes">
+      <span id="offline-status"></span>
+      <span id="tipo-label" class="tipo-label">APF NÃO RATIFICADOR</span>
+      <button class="btn-topo" id="btn-info" title="Privacidade e avisos">🔒<span class="bt-txt">Sessão protegida</span></button>
+      <button class="f34-btn-ferr" data-f34-ferramentas title="Outras ferramentas do 34º BPM"><span class="f34-grade"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="bt-txt">Ferramentas</span></button>
+    </div>
   </div>
   <nav class="wrap nav" aria-label="Seções">
     <button data-ir="sec-tipo">1. Tipo</button>
@@ -38,8 +45,8 @@
 
 <div id="faixa-privacidade" class="faixa"></div>
 
-<main class="wrap">
-  <p class="aviso">Ferramenta de apoio ao escrivão. <b>Não substitui</b> o CPPM, a ICC 02/2014 nem o Manual de Polícia Judiciária Militar (BEPM nº 09/2024). Valide sempre com o NJD da Unidade. <span id="offline-status"></span></p>
+<main class="wrap apf-grid">
+  <aside class="lateral" id="lateral" aria-label="Andamento do APF"></aside>
 
   <!-- 1. TIPO -->
   <section id="sec-tipo" class="card">
@@ -151,7 +158,11 @@
     <button class="btn perigo" id="limpar">🗑 Apagar dados deste APF</button>
     <p class="muted">Os dados do APF <b>nunca</b> são enviados a servidor do site. Em computador compartilhado, mantenha a <b>Sessão protegida</b>: tudo some ao fechar a aba (LGPD).</p>
   </section>
-  <footer class="rodape">Desenvolvido por <b>Arêdes, Asp 26</b> · SISTEMA APF - 34º BPM · <a href="https://github.com/apf-pmmg/Sistema-APF-PMMG" target="_blank" rel="noopener">inspirado no Sistema APF – PMMG</a></footer>
+  <footer class="f34-rodape">
+    <div class="f34-links"><a href="https://apf-34bpm.github.io/doutrina-operacional/#/">📚 Doutrina Operacional</a><a href="https://pedrohenriquerodriguesaredes-prog.github.io/bizu-do-encarregado-34bpm/">⚖️ Bizu do Encarregado</a><a href="https://apf-34bpm.github.io/">🚔 Sistema APF</a><a href="https://34bpm.carrd.co/">🏠 34º BPM</a></div>
+    <b>SISTEMA APF - 34º BPM</b> · Ferramenta de apoio ao escrivão: não substitui o CPPM, a ICC 02/2014 nem o Manual de PJM (BEPM nº 09/2024); valide com o NJD.<br>
+    <a href="https://github.com/apf-pmmg/Sistema-APF-PMMG" target="_blank" rel="noopener">Inspirado no Sistema APF – PMMG</a> · Desenvolvido por <b>Arêdes, Asp 26</b>
+  </footer>
 </main>
 
 <!-- PRÉ-VISUALIZAÇÃO -->
@@ -208,6 +219,7 @@
 <div id="impressao" class="so-impressao"></div>
 <div id="toast" role="status" aria-live="polite"></div>
 
+<script src="ferramentas.js"></script>
 <script src="pizzip.min.js"></script>
 <script src="fluxo.js"></script>
 <script src="unidades.js"></script>

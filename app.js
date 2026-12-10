@@ -78,7 +78,7 @@
       ps.forEach(function (p) {
         n++;
         var feito = !!A.estado.feitos[p.id], pc = A.estado.pecas[p.modelo] || {}, opc = p.opcional && f.id !== 'ipm' && f.id !== 'eventuais';
-        h += '<div class="passo' + (feito ? ' ok' : '') + '"><div class="num">' + n + '</div><div><div class="pt"><h4>' + esc(p.titulo) + '</h4>' +
+        h += '<div class="passo' + (feito ? ' ok' : '') + '" id="passo-' + esc(p.id) + '"><div class="num">' + n + '</div><div><div class="pt"><h4>' + esc(p.titulo) + '</h4>' +
           (p.opcional ? '<span class="tag">se for o caso</span>' : '') + (p.prazo ? '<span class="tag red">prazo</span>' : '') + (pc.paragrafos ? '<span class="tag">✏️ editada</span>' : '') + '</div>' +
           '<div class="meta"><b>Quem:</b> ' + esc(p.quem) + ' · <b>Base:</b> ' + esc(p.base) + '</div>' + (p.oque ? '<div>' + esc(p.oque) + '</div>' : '') +
           (p.info === 'remessa' ? remessaHTML() : '') +
@@ -100,6 +100,7 @@
     var ps = A.passos().filter(function (p) { return !p.opcional && p.fase !== 'ipm' && p.fase !== 'eventuais'; });
     var ok = ps.filter(function (p) { return A.estado.feitos[p.id]; }).length, pct = ps.length ? Math.round(ok / ps.length * 100) : 0;
     $('#barra').style.width = pct + '%'; $('#barra-txt').textContent = ok + ' de ' + ps.length + ' peças obrigatórias prontas (' + pct + '%)';
+    renderLateral();
   }
   function renderBarema() {
     var itens = window.BAREMA.filter(function (b) { return b.f.indexOf(A.estado.tipo) >= 0; });
@@ -119,11 +120,77 @@
     $('#tipo-label').textContent = t === 'R' ? 'APF RATIFICADOR' : 'APF NÃO RATIFICADOR';
     A.atualizarTudo(); renderRoteiro(); renderBarema();
   }
-  A.atualizarTudo = function () { resumo(); A.atualizarPrazos(); A.desenharLinhaTempo(); A.renderValidador(); atualizarCab(); };
+  A.atualizarTudo = function () { resumo(); A.atualizarPrazos(); A.desenharLinhaTempo(); A.renderValidador(); atualizarCab(); renderLateral(); };
   A.recarregarTela = function () { renderUnidade(); A.preencherForm(); definirTipo(A.estado.tipo || 'N'); faixa(); };
 
   // ---------------------------------------------------------- privacidade / configurações
+  // ---------------------------------------------------------- coluna lateral, barra inferior e avisos (Ferramentas 34º BPM)
+  var SECOES = [['sec-tipo', '🔀', 'Tipo'], ['sec-unidade', '🏢', 'Unidade'], ['sec-dados', '📝', 'Dados'], ['sec-roteiro', '📄', 'Peças'], ['sec-prazos', '⏰', 'Prazos'], ['sec-barema', '✅', 'Conferência']];
+  var secAtual = 'sec-tipo';
+  function prazoMaisProximo() {
+    var zs = (A.listaPrazos ? A.listaPrazos() : []).slice().sort(function (a, b) { return a.lim - b.lim; }), agora = Date.now();
+    var z = zs.filter(function (x) { return x.lim >= agora; })[0] || zs[zs.length - 1]; if (!z) return null;
+    var h = Math.round((z.lim - agora) / 36e5);
+    return { rot: z.rot, lim: z.lim, h: h, cls: h < 0 ? 'venc' : h <= 6 ? 'alerta' : 'okp', txt: h < 0 ? 'vencido há ' + Math.abs(h) + ' h' : h === 0 ? 'vence agora' : 'faltam ' + h + ' h' };
+  }
+  function renderLateral() {
+    var el = $('#lateral'); if (!el || !A.estado) return;
+    var ps = A.passos().filter(function (p) { return !p.opcional && p.fase !== 'ipm' && p.fase !== 'eventuais'; });
+    var ok = ps.filter(function (p) { return A.estado.feitos[p.id]; }).length, pct = ps.length ? Math.round(ok / ps.length * 100) : 0;
+    var prox = ps.filter(function (p) { return !A.estado.feitos[p.id]; })[0], z = prazoMaisProximo();
+    var st = { 'sec-tipo': A.estado.tipo === 'R' ? 'ratificador' : 'não ratificador', 'sec-roteiro': ok + '/' + ps.length, 'sec-prazos': z ? z.txt : '' };
+    el.innerHTML = '<div class="lt-proc"><span class="lt-ic">🚔</span><span><b>APF</b><small>' + (A.estado.tipo === 'R' ? 'Ratificador' : 'Não ratificador') + '</small></span></div>' +
+      '<nav class="lt-passos">' + SECOES.map(function (s, i) {
+        return '<button data-ir="' + s[0] + '"' + (secAtual === s[0] ? ' class="ativo"' : '') + '><span class="lt-n">' + (i + 1) + '</span>' + s[2] + '<span class="lt-st">' + esc(st[s[0]] || '') + '</span></button>';
+      }).join('') + '</nav>' +
+      '<div class="lt-prog"><small>Progresso</small><span class="mini-barra"><i style="width:' + pct + '%"></i></span><span>' + ok + ' de ' + ps.length + ' peças obrigatórias (' + pct + '%)</span></div>' +
+      (prox ? '<div class="lt-prox"><small>Próximo passo</small><b>' + esc(prox.titulo) + '</b><button class="btn mini" data-ir-passo="passo-' + esc(prox.id) + '">Ir para este passo →</button></div>'
+        : '<div class="lt-prox"><small>Próximo passo</small><b>Peças obrigatórias prontas.</b><button class="btn mini" data-ir="sec-barema">Fazer a conferência →</button></div>') +
+      (z ? '<div class="lt-prazo ' + z.cls + '"><small>Prazo mais próximo</small><b>' + esc(z.rot) + '</b><span>' + z.txt + ' · ' + new Date(z.lim).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) + '</span></div>'
+        : '<div class="lt-prazo"><small>Prazos</small><span>Informe a data e a hora da voz de prisão em Dados.</span></div>');
+    if (window.F34) barra();
+  }
+  function irSecao(id) { var s = $('#' + id); if (s) s.scrollIntoView({ behavior: 'smooth' }); }
+  function barra() {
+    var z = prazoMaisProximo(), selo = z && z.h <= 6 ? (z.h < 0 ? '!' : z.h + 'h') : '';
+    var sel = { 'sec-tipo': 'sec-tipo', 'sec-unidade': 'sec-dados', 'sec-dados': 'sec-dados', 'sec-roteiro': 'sec-roteiro', 'sec-prazos': 'sec-prazos', 'sec-barema': 'mais' }[secAtual];
+    F34.barra([
+      { id: 'sec-tipo', ic: '🔀', txt: 'Tipo', clique: function () { irSecao('sec-tipo'); } },
+      { id: 'sec-dados', ic: '📝', txt: 'Dados', clique: function () { irSecao('sec-dados'); } },
+      { id: 'sec-roteiro', ic: '📄', txt: 'Peças', clique: function () { irSecao('sec-roteiro'); } },
+      { id: 'sec-prazos', ic: '⏰', txt: 'Prazos', selo: selo, clique: function () { irSecao('sec-prazos'); } },
+      { id: 'mais', ic: '☰', txt: 'Mais', clique: function () {
+        F34.folha('Mais opções', [
+          { ic: '✅', txt: 'Conferência final', clique: function () { irSecao('sec-barema'); } },
+          { ic: '🏢', txt: 'Unidade', clique: function () { irSecao('sec-unidade'); } },
+          { ic: '👁', txt: 'Pré-visualizar as peças', clique: '#abrir-previa-topo' },
+          { ic: '🗒', txt: 'Imprimir roteiro', clique: function () { window.open('imprimir.html', '_blank', 'noopener'); } },
+          { ic: A.pref.persistir ? '💾' : '🔒', txt: 'Privacidade e avisos', clique: abrirInfo },
+          { ic: '⚙️', txt: 'Configurações', clique: '#abrir-config' },
+          { ic: '🧰', txt: 'Outras ferramentas do 34º BPM', clique: function () { F34.abrirFerramentas(); } }]);
+      } }].map(function (it) { it.ativo = it.id === sel; return it; }));
+  }
+  function vigiarSecoes() {
+    if (!('IntersectionObserver' in window)) return;
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { if (e.isIntersecting && secAtual !== e.target.id) { secAtual = e.target.id; renderLateral(); } });
+    }, { rootMargin: '-35% 0px -60% 0px' });
+    SECOES.forEach(function (s) { var el = $('#' + s[0]); if (el) io.observe(el); });
+  }
+  function abrirInfo() {
+    var p = A.pref.persistir;
+    A.abrirJanela('<h2>' + (p ? '💾 Uso pessoal' : '🔒 Sessão protegida') + '</h2>' +
+      '<p>' + (p ? 'Os dados do APF ficam salvos <b>neste aparelho</b> e são apagados após 72h sem uso. Use só no seu celular ou computador pessoal.'
+        : 'Os dados do APF <b>somem ao fechar esta aba</b>. É o ideal para computador compartilhado.') + '</p>' +
+      '<div class="acoes-linha"><button class="btn sec" id="faixa-mudar">' + (p ? 'Mudar para Sessão protegida' : 'Manter neste aparelho (uso pessoal)') + '</button></div>' +
+      '<p class="muted">Os dados <b>nunca</b> são enviados a um servidor do site (LGPD). Só vão para a IA se você usar a IA, e com nomes e números anonimizados.</p>' +
+      '<h3>Aviso importante</h3><p class="aviso">Ferramenta de apoio ao escrivão. <b>Não substitui</b> o CPPM, a ICC 02/2014 nem o Manual de Polícia Judiciária Militar (BEPM nº 09/2024). Valide sempre com o NJD da Unidade.</p>' +
+      '<div class="acoes-linha" style="justify-content:flex-end"><button class="btn" data-fechar>Entendi</button></div>');
+  }
   function faixa() {
+    var bi = $('#btn-info');
+    if (bi) bi.innerHTML = (A.pref.persistir ? '💾' : '🔒') + '<span class="bt-txt">' + (A.pref.persistir ? 'Uso pessoal' : 'Sessão protegida') + '</span>';
+    if (!$('#janela').hidden && $('#janela-corpo #faixa-mudar')) abrirInfo();
     var p = A.pref.persistir;
     $('#faixa-privacidade').innerHTML = '<div class="wrap">' + (p
       ? '<span>💾 <b>Uso pessoal:</b> os dados do APF ficam salvos neste aparelho e são apagados após 72h sem uso.</span> <button class="lnk" id="faixa-mudar">Mudar para Sessão protegida</button>'
@@ -224,6 +291,8 @@
       if (b.id === 'limpar') { if (window.confirm('Apagar TODOS os dados deste APF? (A Unidade continua salva.)')) { A.apagarAPF(); A.salvar(); A.recarregarTela(); A.toast('Dados do APF apagados.'); } }
       if (b.dataset.irCampo) { var alvo = $(b.dataset.irCampo); if (alvo) { alvo.scrollIntoView({ behavior: 'smooth', block: 'center' }); setTimeout(function () { alvo.focus(); }, 400); } }
       if (b.dataset.ir) { var s = $('#' + b.dataset.ir); if (s) s.scrollIntoView({ behavior: 'smooth' }); }
+      if (b.id === 'btn-info') abrirInfo();
+      if (b.dataset.irPasso) { var ps = document.getElementById(b.dataset.irPasso); if (ps) { ps.scrollIntoView({ behavior: 'smooth', block: 'center' }); ps.classList.add('foco'); setTimeout(function () { ps.classList.remove('foco'); }, 2200); } }
     });
     $('#janela').addEventListener('click', function (e) { if (e.target.id === 'janela') A.fecharJanela(); });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('#janela').hidden) A.fecharJanela(); });
@@ -236,7 +305,8 @@
     A.carregar(); ligar();
     $('#incluir-orient').checked = !!A.pref.incluir_orientacoes;
     $('#alertas-on').checked = !!A.pref.alertas && 'Notification' in window && Notification.permission === 'granted';
-    A.recarregarTela(); status();
+    A.recarregarTela(); status(); vigiarSecoes();
+    if (window.F34 && F34.primeiraVez('apf34-intro-v2')) setTimeout(abrirInfo, 400);
     if (A._expirou) A.toast('Os dados do APF anterior foram apagados (mais de 72h sem uso).', 6000);
     if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(function () {});
   });
