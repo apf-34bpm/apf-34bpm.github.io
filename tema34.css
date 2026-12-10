@@ -186,3 +186,6 @@ details.uni-det[open] > summary h2::after { content: "▴"; }
 }
 html { scroll-padding-top: 100px; }
 @media (max-width: 760px) { html { scroll-padding-top: 70px; } }
+
+.lt-rel { width: 100%; justify-content: center; }
+@media (max-width: 430px) { #btn-info { display: none; } }

@@ -49,3 +49,34 @@
 .f34-rodape .f34-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 14px; margin-bottom: 6px; }
 .f34-rodape .f34-links a { color: inherit; font-weight: 600; text-decoration: none; }
 .f34-rodape .f34-links a:hover { text-decoration: underline; }
+
+/* painel, acessibilidade, leitura, novidades e tour */
+.f34-rot { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; opacity: .7; margin: 14px 2px 6px; }
+.f34-txt { font-size: 14.5px; margin: 4px 2px 8px; line-height: 1.5; }
+.f34-seg { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.f34-seg button { flex: 1 1 auto; min-height: 46px; border-radius: 10px; border: 1px solid var(--f34-borda, #D9D2C1); background: transparent; color: inherit; font: inherit; font-weight: 700; cursor: pointer; padding: 6px 12px; }
+.f34-seg button.on { background: var(--f34-forte, #373435); color: #fff; border-color: var(--f34-forte, #373435); }
+@media (prefers-color-scheme: dark) { .f34-seg button.on { background: #A08F63; color: #1E1C1C; border-color: #A08F63; } }
+.f34-nov { margin: 4px 0 10px; padding-left: 20px; font-size: 14.5px; line-height: 1.5; }
+.f34-nov li { margin: 6px 0; }
+.f34-btn-aa span { font-family: Rawline, Arial, sans-serif; font-weight: 800; font-size: 15px; letter-spacing: -.02em; }
+.f34-ler { border: 1px solid var(--f34-borda, #D9D2C1); background: transparent; border-radius: 8px; min-width: 36px; min-height: 34px; cursor: pointer; font-size: 15px; line-height: 1; vertical-align: middle; color: inherit; }
+.f34-ler:hover { border-color: var(--f34-acento, #A08F63); }
+.f34-ler.falando { background: #A08F63; border-color: #A08F63; animation: f34-pulso 1s infinite; }
+@keyframes f34-pulso { 50% { opacity: .6; } }
+.f34-aviso { position: fixed; left: 50%; bottom: 96px; transform: translateX(-50%); background: #373435; color: #fff; padding: 10px 16px; border-radius: 10px; z-index: 99; font-weight: 600; }
+.f34-tour { position: fixed; inset: 0; z-index: 95; }
+.f34-furo { position: fixed; border-radius: 12px; box-shadow: 0 0 0 9999px rgba(20,19,19,.62); outline: 3px solid #A08F63; pointer-events: none; transition: all .2s ease; }
+.f34-furo.f34-sem { left: 50%; top: 50%; width: 0; height: 0; outline: 0; }
+.f34-balao { position: fixed; width: min(320px, calc(100vw - 20px)); background: var(--f34-card, #fff); color: var(--f34-txt, #1E1C1C); border-radius: 14px; padding: 14px 16px; box-shadow: 0 12px 40px rgba(0,0,0,.35); border-top: 4px solid #A08F63; }
+.f34-balao small { font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; opacity: .65; }
+.f34-balao b { display: block; font-family: Teko, "Arial Narrow", sans-serif; font-weight: 600; font-size: 26px; line-height: 1; margin: 4px 0 6px; }
+.f34-balao p { margin: 0 0 6px; font-size: 14.5px; line-height: 1.45; }
+@media (prefers-reduced-motion: reduce) { .f34-furo { transition: none; } .f34-ler.falando { animation: none; } }
+/* alto contraste (uso sob sol forte) */
+html.f34-contraste { --muted: #000; --cinza: #000; --f34-muted: #000; --borda: #555; --linha: #555; --line: #555; --caqui-txt: #3D3420; --kh: #3D3420; }
+html.f34-contraste body { -webkit-font-smoothing: auto; }
+html.f34-contraste input, html.f34-contraste select, html.f34-contraste textarea { border-width: 2px !important; border-color: #333 !important; }
+html.f34-contraste .muted, html.f34-contraste small, html.f34-contraste .note, html.f34-contraste .dica, html.f34-contraste .ref { color: inherit !important; opacity: 1 !important; }
+@media (prefers-color-scheme: dark) { html.f34-contraste { --muted: #fff; --cinza: #fff; --f34-muted: #fff; --borda: #bbb; --linha: #bbb; --line: #bbb; --caqui-txt: #EDE3C6; --kh: #EDE3C6; } html.f34-contraste input, html.f34-contraste select, html.f34-contraste textarea { border-color: #ddd !important; } }
+@media print { .f34-ler, .f34-tour, .f34-btn-aa { display: none !important; } }

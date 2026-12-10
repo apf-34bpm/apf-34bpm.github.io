@@ -80,7 +80,7 @@
         var feito = !!A.estado.feitos[p.id], pc = A.estado.pecas[p.modelo] || {}, opc = p.opcional && f.id !== 'ipm' && f.id !== 'eventuais';
         h += '<div class="passo' + (feito ? ' ok' : '') + '" id="passo-' + esc(p.id) + '"><div class="num">' + n + '</div><div><div class="pt"><h4>' + esc(p.titulo) + '</h4>' +
           (p.opcional ? '<span class="tag">se for o caso</span>' : '') + (p.prazo ? '<span class="tag red">prazo</span>' : '') + (pc.paragrafos ? '<span class="tag">✏️ editada</span>' : '') + '</div>' +
-          '<div class="meta"><b>Quem:</b> ' + esc(p.quem) + ' · <b>Base:</b> ' + esc(p.base) + '</div>' + (p.oque ? '<div>' + esc(p.oque) + '</div>' : '') +
+          '<div data-f34-bloco><div class="meta"><b>Quem:</b> ' + esc(p.quem) + ' · <b>Base:</b> ' + esc(p.base) + '</div>' + (p.oque ? '<div>' + esc(p.oque) + '</div>' : '') + (window.F34 ? ' ' + F34.botaoLer('') : '') + '</div>' +
           (p.info === 'remessa' ? remessaHTML() : '') +
           (p.erros && p.erros.length ? '<details class="erros"><summary>⚠️ Evite estes erros (' + p.erros.length + ')</summary><ul>' + p.erros.map(function (e) { return '<li>' + esc(e) + '</li>'; }).join('') + '</ul></details>' : '') +
           (p.modelo ? '<div class="acoes-linha"><button class="btn mini" data-previa="' + p.modelo + '">👁 Pré-visualizar / editar</button>' +
@@ -147,7 +147,8 @@
       (prox ? '<div class="lt-prox"><small>Próximo passo</small><b>' + esc(prox.titulo) + '</b><button class="btn mini" data-ir-passo="passo-' + esc(prox.id) + '">Ir para este passo →</button></div>'
         : '<div class="lt-prox"><small>Próximo passo</small><b>Peças obrigatórias prontas.</b><button class="btn mini" data-ir="sec-barema">Fazer a conferência →</button></div>') +
       (z ? '<div class="lt-prazo ' + z.cls + '"><small>Prazo mais próximo</small><b>' + esc(z.rot) + '</b><span>' + z.txt + ' · ' + new Date(z.lim).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) + '</span></div>'
-        : '<div class="lt-prazo"><small>Prazos</small><span>Informe a data e a hora da voz de prisão em Dados.</span></div>');
+        : '<div class="lt-prazo"><small>Prazos</small><span>Informe a data e a hora da voz de prisão em Dados.</span></div>') +
+      '<button class="btn sec mini lt-rel" data-gerar-release title="Copia um rascunho e abre o Gerador de Releases">📣 Gerar release desta ocorrência</button>';
     if (window.F34) barra();
   }
   function irSecao(id) { var s = $('#' + id); if (s) s.scrollIntoView({ behavior: 'smooth' }); }
@@ -166,6 +167,9 @@
           { ic: '👁', txt: 'Pré-visualizar as peças', clique: '#abrir-previa-topo' },
           { ic: '🗒', txt: 'Imprimir roteiro', clique: function () { window.open('imprimir.html', '_blank', 'noopener'); } },
           { ic: A.pref.persistir ? '💾' : '🔒', txt: 'Privacidade e avisos', clique: abrirInfo },
+          { ic: '📣', txt: 'Gerar release desta ocorrência', desc: 'Copia um rascunho e abre o Gerador de Releases', clique: gerarRelease },
+          { ic: '♿', txt: 'Acessibilidade', desc: 'Letra maior, alto contraste e leitura em voz', clique: function () { F34.abrirAcess(); } },
+          { ic: '🧭', txt: 'Tour de apresentação', clique: function () { F34._tour && F34._tour(true); } },
           { ic: '⚙️', txt: 'Configurações', clique: '#abrir-config' },
           { ic: '🧰', txt: 'Outras ferramentas do 34º BPM', clique: function () { F34.abrirFerramentas(); } }]);
       } }].map(function (it) { it.ativo = it.id === sel; return it; }));
@@ -177,6 +181,26 @@
     }, { rootMargin: '-35% 0px -60% 0px' });
     SECOES.forEach(function (s) { var el = $('#' + s[0]); if (el) io.observe(el); });
   }
+  // ---------------------------------------------------------- integração: rascunho para o Gerador de Releases
+  var RELEASES_URL = 'https://claude.ai/artifact/PxndLhRQNx3Hffz1Yaejdk';
+  function textoRelease() {
+    var d = A.estado.dados || {}, br = function (v) { return v ? String(v).split('T')[0].split('-').reverse().join('/') : ''; };
+    var l = ['RASCUNHO PARA RELEASE – gerado pelo Sistema APF – 34º BPM', 'Tipo de release sugerido: Ocorrência de Destaque',
+      d.reds ? 'REDS: ' + d.reds : '', d.data_fato ? 'Data do fato: ' + br(d.data_fato) : '', d.hora_fato ? 'Hora: ' + d.hora_fato : '',
+      d.local_fato ? 'Local: ' + d.local_fato : '', d.artigos ? 'Natureza/tipificação: ' + d.artigos : '', d.fato ? '\nHistórico:\n' + d.fato : '',
+      '\nCUIDADOS: não identificar o policial militar conduzido, vítimas, testemunhas nem menores; usar apenas os fatos acima; não divulgar sem autorização do Comando.'];
+    return l.filter(Boolean).join('\n');
+  }
+  function gerarRelease() {
+    var d = A.estado.dados || {};
+    if (!d.fato) { A.toast('Preencha o fato (histórico) em Dados para gerar o rascunho do release.', 6000); var s = $('#sec-dados'); if (s) s.scrollIntoView({ behavior: 'smooth' }); return; }
+    var t = textoRelease();
+    var abrir = function () { var w = window.open(RELEASES_URL, '_blank', 'noopener'); if (!w) location.href = RELEASES_URL; };
+    (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () {
+      A.toast('Rascunho copiado. No Gerador de Releases, cole em "Ou cole o texto do documento" e toque em "Gerar release com IA".', 9000); abrir();
+    }).catch(function () { A.abrirJanela('<h2>📣 Rascunho para o Gerador de Releases</h2><p>Copie o texto abaixo, abra o Gerador e cole em "Ou cole o texto do documento".</p><textarea rows="12" style="width:100%">' + esc(t) + '</textarea><div class="acoes-linha"><a class="btn" href="' + RELEASES_URL + '" target="_blank" rel="noopener">Abrir o Gerador de Releases</a></div>'); });
+  }
+  A.gerarRelease = gerarRelease;
   function abrirInfo() {
     var p = A.pref.persistir;
     A.abrirJanela('<h2>' + (p ? '💾 Uso pessoal' : '🔒 Sessão protegida') + '</h2>' +
@@ -292,6 +316,7 @@
       if (b.dataset.irCampo) { var alvo = $(b.dataset.irCampo); if (alvo) { alvo.scrollIntoView({ behavior: 'smooth', block: 'center' }); setTimeout(function () { alvo.focus(); }, 400); } }
       if (b.dataset.ir) { var s = $('#' + b.dataset.ir); if (s) s.scrollIntoView({ behavior: 'smooth' }); }
       if (b.id === 'btn-info') abrirInfo();
+      if (b.dataset.gerarRelease != null) gerarRelease();
       if (b.dataset.irPasso) { var ps = document.getElementById(b.dataset.irPasso); if (ps) { ps.scrollIntoView({ behavior: 'smooth', block: 'center' }); ps.classList.add('foco'); setTimeout(function () { ps.classList.remove('foco'); }, 2200); } }
     });
     $('#janela').addEventListener('click', function (e) { if (e.target.id === 'janela') A.fecharJanela(); });
@@ -306,7 +331,22 @@
     $('#incluir-orient').checked = !!A.pref.incluir_orientacoes;
     $('#alertas-on').checked = !!A.pref.alertas && 'Notification' in window && Notification.permission === 'granted';
     A.recarregarTela(); status(); vigiarSecoes();
-    if (window.F34 && F34.primeiraVez('apf34-intro-v2')) setTimeout(abrirInfo, 400);
+    if (window.F34) {
+      var tour = F34.tour('apf34-tour-v1', [
+        { titulo: 'Bem-vindo ao Sistema APF', texto: 'Roteiro, peças e prazos do Auto de Prisão em Flagrante para o escrivão. É uma <b>ferramenta de apoio</b>: não substitui o CPPM, a ICC 02/2014 nem o Manual de PJM. Valide com o NJD.' },
+        { sel: '#sec-tipo', titulo: 'Comece pelo tipo', texto: 'Ratificador ou não ratificador: o roteiro, os prazos e as peças se ajustam sozinhos.' },
+        { sel: '#lateral', titulo: 'Andamento', texto: 'Aqui você vê o progresso, o próximo passo e o prazo que vence primeiro. Daqui também sai o rascunho do release para a P5.' },
+        { sel: '#f34-barra', titulo: 'Navegação', texto: 'No celular, use a barra de baixo para ir a Tipo, Dados, Peças e Prazos.' },
+        { sel: '[data-f34-acess]', titulo: 'Acessibilidade', texto: 'Letra maior, alto contraste e leitura em voz alta (🔊) das orientações de cada peça.' },
+        { sel: '#btn-info', titulo: 'Seus dados', texto: 'Por padrão, os dados somem ao fechar a aba. No aparelho pessoal, você pode mantê-los salvos.' },
+        { sel: '[data-f34-ferramentas]', titulo: 'Outras ferramentas', texto: 'Doutrina Operacional, Bizu do Encarregado e Gerador de Releases a um toque.' }]);
+      var nov = F34.novidades('apf34-novidades', '10/12/2026', [
+        '<b>Identidade visual da PMMG</b> (MIV 2025): cores cáqui e preto e fontes Rawline e Teko.',
+        '<b>Gerar release desta ocorrência</b>: copia um rascunho (sem identificar o militar) e abre o Gerador de Releases.',
+        '<b>Acessibilidade</b> (botão Aa): letra maior, alto contraste e leitura em voz alta (🔊).',
+        '<b>Tour</b> de apresentação para quem chega pela primeira vez.']);
+      setTimeout(function () { if (tour()) F34.LS.set('apf34-novidades', '10/12/2026'); else nov(); }, 500);
+    }
     if (A._expirou) A.toast('Os dados do APF anterior foram apagados (mais de 72h sem uso).', 6000);
     if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(function () {});
   });
