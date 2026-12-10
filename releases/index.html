@@ -557,7 +557,7 @@ async function gemini(chave,modelo,prompt,imgs,doSite){
     :await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(modelo||'gemini-flash-latest')+':generateContent',{method:'POST',referrerPolicy:doSite?'strict-origin-when-cross-origin':'no-referrer',headers:{'Content-Type':'application/json','x-goog-api-key':chave},body:JSON.stringify({contents:[{role:'user',parts}],generationConfig:{temperature:.3}})})}
   catch(e){const er=new Error('Sem conexão com a IA.');er.rede=1;throw er}
   if(r.status===429||r.status===503){const er=new Error('Limite do Gemini atingido. Tente mais tarde ou use outra IA.');er.cota=1;throw er}
-  if(doSite&&(r.status>=400)){const er=new Error('A IA do site está indisponível agora (erro '+r.status+').');er.rede=1;throw er}
+  if(doSite&&(r.status>=400)){const er=new Error('A IA do site está indisponível agora (erro '+r.status+').');if(r.status===429||r.status===503)er.cota=1;else er.rede=1;throw er}
   if(r.status===400||r.status===403)throw new Error('Chave do Gemini recusada. Confira em 🔑 Chaves.');
   if(!r.ok)throw new Error('Erro '+r.status+' ao chamar o Gemini.');
   const j=await r.json(),t=j&&j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts.map(p=>p.text||'').join('');
@@ -619,7 +619,7 @@ async function pedirIA(prompt,imgs,stId,soImg){
   msg(stId,'A IA está escrevendo…');
   if(modo==='site'){
     const S=window.IA_SITE||{};
-    if(S.gemini||S.proxy){try{return await gemini(S.gemini,S.modelo,prompt,imgs,true)}catch(e){if(!e.cota&&!e.rede)throw e;msg(stId,(e.cota?'A cota gratuita do dia da IA do site acabou':'Sem conexão com a IA do site')+': usando a IA no aparelho…')}}
+    if(S.gemini||S.proxy){try{try{return await gemini(S.gemini,S.modelo,prompt,imgs,true)}catch(e1){if(!e1.cota&&!e1.rede)throw e1;msg(stId,'IA do site ocupada: tentando o modelo reserva…');return await gemini(S.gemini,'gemini-flash-lite-latest',prompt,imgs,true)}}catch(e){if(!e.cota&&!e.rede)throw e;msg(stId,(e.cota?'A cota gratuita do dia da IA do site acabou':'Sem conexão com a IA do site')+': usando a IA no aparelho…')}}
     try{return await aparelho(prompt,imgs,stId,soImg)}
     catch(e){if(!e.semAparelho)throw e;msg(stId,'A IA do site ainda não está disponível neste aparelho: abrindo o copiar e colar no Claude (grátis)…');return copiarColar(prompt,imgs,'claude')}
   }
