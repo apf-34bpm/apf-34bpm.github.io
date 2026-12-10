@@ -1,10 +1,10 @@
 /* "IA do site" do Gerador de Releases – 34º BPM.
-   Coloque aqui a chave GRATUITA do Gemini criada pelo batalhão (https://aistudio.google.com/apikey).
-   OBRIGATÓRIO: no Google Cloud (APIs e serviços > Credenciais > a chave > Restrições do aplicativo),
-   marque "Sites" e permita somente: https://apf-34bpm.github.io/*
-   Assim a chave só funciona a partir do nosso endereço, mesmo estando visível no código.
-   Sem chave (ou com a cota do dia esgotada), o Gerador usa a IA que roda no próprio aparelho. */
+   Os pedidos vão para o intermediário do batalhão no Cloudflare (conta ferramentas34bpm@gmail.com),
+   que guarda a chave gratuita do Gemini como segredo e só aceita pedidos vindos de https://apf-34bpm.github.io.
+   Código do intermediário: releases/worker-ia-site.js. Nenhuma chave fica neste arquivo.
+   Se o intermediário falhar ou a cota do dia acabar, o Gerador usa a IA no aparelho (ou o copiar e colar). */
 window.IA_SITE = {
+  proxy: 'https://ia-releases-34bpm.ferramentas34bpm.workers.dev/',
   gemini: '',
   modelo: 'gemini-flash-latest'
 };

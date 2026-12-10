@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>GERADOR DE RELEASES - 34º BPM</title>
 <meta name="theme-color" content="#373435">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://generativelanguage.googleapis.com https://api.anthropic.com https://api.openai.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://huggingface.co https://*.huggingface.co https://*.hf.co https://raw.githubusercontent.com; worker-src 'self' blob: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://ia-releases-34bpm.ferramentas34bpm.workers.dev https://generativelanguage.googleapis.com https://api.anthropic.com https://api.openai.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://huggingface.co https://*.huggingface.co https://*.hf.co https://raw.githubusercontent.com; worker-src 'self' blob: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; base-uri 'self'; form-action 'none'">
 <link rel="icon" href="escudo.png">
 <style>@font-face{font-family:Rawline;font-weight:400;font-display:swap;src:url(../fonts/rawline-latin-400-normal.woff2) format("woff2")}
 @font-face{font-family:Rawline;font-weight:600;font-display:swap;src:url(../fonts/rawline-latin-600-normal.woff2) format("woff2")}
@@ -552,10 +552,13 @@ $('cpOk').addEventListener('click',()=>{const t=tr($('cpResp').value);if(!t||t==
 $('cpCanc').addEventListener('click',()=>{$('cpModal').classList.add('hidden');const p=cpPend;cpPend=null;if(p)p.no(new Error('Pedido à IA cancelado.'))});
 async function gemini(chave,modelo,prompt,imgs,doSite){
   const parts=[{text:prompt}];for(const b of imgs)parts.push({inlineData:{mimeType:b.type||'image/jpeg',data:await paraB64(b)}});
-  let r;try{r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(modelo||'gemini-flash-latest')+':generateContent',{method:'POST',referrerPolicy:doSite?'strict-origin-when-cross-origin':'no-referrer',headers:{'Content-Type':'application/json','x-goog-api-key':chave},body:JSON.stringify({contents:[{role:'user',parts}],generationConfig:{temperature:.3}})})}
+  const PX=doSite&&window.IA_SITE&&window.IA_SITE.proxy;
+  let r;try{r=PX?await fetch(PX,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({modelo:modelo||'gemini-flash-latest',contents:[{role:'user',parts}]})})
+    :await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(modelo||'gemini-flash-latest')+':generateContent',{method:'POST',referrerPolicy:doSite?'strict-origin-when-cross-origin':'no-referrer',headers:{'Content-Type':'application/json','x-goog-api-key':chave},body:JSON.stringify({contents:[{role:'user',parts}],generationConfig:{temperature:.3}})})}
   catch(e){const er=new Error('Sem conexão com a IA.');er.rede=1;throw er}
   if(r.status===429||r.status===503){const er=new Error('Limite do Gemini atingido. Tente mais tarde ou use outra IA.');er.cota=1;throw er}
-  if(r.status===400||r.status===403)throw new Error(doSite?'A chave da IA do site foi recusada (confira a restrição de endereço no Google Cloud).':'Chave do Gemini recusada. Confira em 🔑 Chaves.');
+  if(doSite&&(r.status>=400)){const er=new Error('A IA do site está indisponível agora (erro '+r.status+').');er.rede=1;throw er}
+  if(r.status===400||r.status===403)throw new Error('Chave do Gemini recusada. Confira em 🔑 Chaves.');
   if(!r.ok)throw new Error('Erro '+r.status+' ao chamar o Gemini.');
   const j=await r.json(),t=j&&j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts.map(p=>p.text||'').join('');
   if(!t)throw new Error('O Gemini não devolveu texto.');return t;
@@ -616,7 +619,7 @@ async function pedirIA(prompt,imgs,stId,soImg){
   msg(stId,'A IA está escrevendo…');
   if(modo==='site'){
     const S=window.IA_SITE||{};
-    if(S.gemini){try{return await gemini(S.gemini,S.modelo,prompt,imgs,true)}catch(e){if(!e.cota&&!e.rede)throw e;msg(stId,(e.cota?'A cota gratuita do dia da IA do site acabou':'Sem conexão com a IA do site')+': usando a IA no aparelho…')}}
+    if(S.gemini||S.proxy){try{return await gemini(S.gemini,S.modelo,prompt,imgs,true)}catch(e){if(!e.cota&&!e.rede)throw e;msg(stId,(e.cota?'A cota gratuita do dia da IA do site acabou':'Sem conexão com a IA do site')+': usando a IA no aparelho…')}}
     try{return await aparelho(prompt,imgs,stId,soImg)}
     catch(e){if(!e.semAparelho)throw e;msg(stId,'A IA do site ainda não está disponível neste aparelho: abrindo o copiar e colar no Claude (grátis)…');return copiarColar(prompt,imgs,'claude')}
   }
