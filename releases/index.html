@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>GERADOR DE RELEASES - 34º BPM</title>
 <meta name="theme-color" content="#373435">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://generativelanguage.googleapis.com https://api.anthropic.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; worker-src 'self' blob: https://cdnjs.cloudflare.com; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://generativelanguage.googleapis.com https://api.anthropic.com https://api.openai.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; worker-src 'self' blob: https://cdnjs.cloudflare.com; base-uri 'self'; form-action 'none'">
 <link rel="icon" href="escudo.png">
 <style>@font-face{font-family:Rawline;font-weight:400;font-display:swap;src:url(../fonts/rawline-latin-400-normal.woff2) format("woff2")}
 @font-face{font-family:Rawline;font-weight:600;font-display:swap;src:url(../fonts/rawline-latin-600-normal.woff2) format("woff2")}
@@ -127,6 +127,7 @@ details{margin:6px 0 12px}summary{cursor:pointer;font-weight:600;color:var(--kh)
       <details><summary>Ou cole o texto do documento</summary><textarea id="docTxt" class="big" placeholder="Cole aqui o histórico do REDS, BOS ou RAT"></textarea></details>
       <label class="chk"><input type="checkbox" id="humano" checked> Melhorar a escrita mantendo um tom humanizado</label>
       <div class="iasel"><label for="iaSel">IA:</label><select id="iaSel" aria-label="Escolher a IA"></select><button type="button" class="btn ghost mini" id="iaChaves" title="Chaves e privacidade da IA">🔑 Chaves</button></div>
+      <p class="note iadica" id="iaDica"></p>
       <div class="actions"><button class="btn pri" id="gerar" type="button">Gerar release com IA</button><button class="btn ghost" id="limpar" type="button">Limpar esta aba</button></div>
       <div id="iaSt" class="msg" role="status"></div>
     </section>
@@ -270,6 +271,7 @@ progress{width:100%;height:10px;accent-color:#A08F63}
 </main>
 
 <style>
+.iadica{margin:8px 0 0}.iadica a{color:var(--kh);font-weight:700}
 .iasel{display:flex;align-items:center;gap:8px;margin:12px 0 0;flex-wrap:wrap}.iasel label{font-weight:700;color:var(--ink);font-size:15px;margin:0}.iasel select{flex:1;min-width:200px;margin:0}.btn.mini{min-height:44px;padding:0 12px;font-size:14px}
 .cp ol{margin:6px 0 10px;padding-left:20px;font-size:15px}.cp .links{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.cp .links a{flex:1}
 .conf{border-radius:12px;padding:10px 12px;margin:12px 0 0;font-size:14px;border:1px solid var(--line);background:var(--card)}
@@ -309,6 +311,8 @@ footer p{margin:0 0 8px;max-width:80ch}footer .f34-links{display:flex;flex-wrap:
     <p class="note">O documento anexado é enviado à IA que você escolher, conforme os termos dela. Não envie documentos sigilosos. O Gerador não guarda nada em servidor.</p>
     <label>Chave gratuita do Gemini <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">(obter)</a><input id="chGem" type="password" autocomplete="off" placeholder="cole a chave aqui"></label>
     <label>Chave da API do Claude, paga por uso <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">(obter)</a><input id="chCla" type="password" autocomplete="off" placeholder="cole a chave aqui"></label>
+    <label>Chave da API da OpenAI (ChatGPT), paga por uso <a href="https://platform.openai.com/api-keys" target="_blank" rel="noopener">(obter)</a><input id="chOai" type="password" autocomplete="off" placeholder="cole a chave aqui"></label>
+    <label>Modelo do ChatGPT<input id="chOaiM" autocomplete="off" placeholder="gpt-4.1-mini"></label>
     <label class="chk"><input type="checkbox" id="chLembrar"> Lembrar as chaves neste aparelho (só no seu aparelho pessoal)</label>
     <div class="actions"><button class="btn ghost" id="chApagar" type="button">Apagar as chaves</button><button class="btn ghost" id="chCanc" type="button">Fechar</button><button class="btn pri" id="chOk" type="button">Salvar</button></div>
     <div class="msg" id="chSt" role="status"></div>
@@ -323,7 +327,7 @@ footer p{margin:0 0 8px;max-width:80ch}footer .f34-links{display:flex;flex-wrap:
     <div class="msg" id="edSt" role="status"></div>
   </div>
 </div>
-<footer><p class="f34-links"><a href="https://apf-34bpm.github.io/doutrina-operacional/#/">📚 Doutrina Operacional</a><a href="https://pedrohenriquerodriguesaredes-prog.github.io/bizu-do-encarregado-34bpm/">⚖️ Bizu do Encarregado</a><a href="https://apf-34bpm.github.io/">🚔 Sistema APF</a><a href="https://34bpm.carrd.co/">🏠 34º BPM</a></p><p>Rascunhos e preferências ficam só neste aparelho. A IA (ler documentos, melhorar a escrita, textos do vídeo) usa a IA escolhida no seletor “IA:”: Gemini ou Claude automáticos com a sua chave, ou copiar e colar, grátis e sem chave. Sem IA, preencha os campos à mão: prévia, conferência, artes, envio e vídeo continuam funcionando.</p><p class="cred"><b>GERADOR DE RELEASES - 34º BPM</b> · Seção de Comunicação Organizacional · Desenvolvido por <b>Arêdes, Asp 26</b></p></footer>
+<footer><p class="f34-links"><a href="https://apf-34bpm.github.io/doutrina-operacional/#/">📚 Doutrina Operacional</a><a href="https://pedrohenriquerodriguesaredes-prog.github.io/bizu-do-encarregado-34bpm/">⚖️ Bizu do Encarregado</a><a href="https://apf-34bpm.github.io/">🚔 Sistema APF</a><a href="https://34bpm.carrd.co/">🏠 34º BPM</a></p><p>Rascunhos e preferências ficam só neste aparelho. A IA (ler documentos, melhorar a escrita, textos do vídeo) usa a IA escolhida no seletor “IA:”: Claude, ChatGPT ou Gemini, automáticos com a sua chave ou por copiar e colar, grátis e sem chave. Sem IA, preencha os campos à mão: prévia, conferência, artes, envio e vídeo continuam funcionando.</p><p class="cred"><b>GERADOR DE RELEASES - 34º BPM</b> · Seção de Comunicação Organizacional · Desenvolvido por <b>Arêdes, Asp 26</b></p></footer>
 
 <script src="../ferramentas.js"></script>
 <script>
@@ -510,19 +514,23 @@ const REGRAS=`REGRAS DE REDAÇÃO
 - Não use emojis nem asteriscos dentro dos valores.`;
 /* ---------- IA: escolha igual aos demais sistemas (Gemini, Claude, copiar e colar, IA do navegador) ---------- */
 const IAK='releases34-ia',CHK='releases34-chaves';
-const OPC_IA=[['gemini','✨ Gemini (automático, grátis)'],['claude','🟠 Claude (automático, chave paga)'],['copiar:claude','📋 Copiar e colar no Claude'],['copiar:gemini','📋 Copiar e colar no Gemini'],['copiar:chatgpt','📋 Copiar e colar no ChatGPT'],['navegador','🧪 IA do navegador'],['off','⛔ IA desligada']];
+const CAP=(window.claude&&claude.use)?n=>claude.use(n).catch(()=>null):null;
+let OPC_IA=[...(CAP?[['conta','🟣 Claude da sua conta (automático, recomendado)']]:[]),['copiar:claude','📋 Copiar e colar no Claude'+(CAP?'':' (recomendado)')],['claude','🟠 Claude automático (chave da API, paga)'],['gemini','✨ Gemini (automático, grátis)'],['openai','🟢 ChatGPT automático (chave da OpenAI, paga)'],['copiar:gemini','📋 Copiar e colar no Gemini'],['copiar:chatgpt','📋 Copiar e colar no ChatGPT'],['navegador','🧪 IA do navegador'],['off','⛔ IA desligada']];
 const LINKS_IA={gemini:['Gemini','https://gemini.google.com/app'],chatgpt:['ChatGPT','https://chatgpt.com/'],claude:['Claude','https://claude.ai/new']};
-const iaModo=()=>{try{return localStorage.getItem(IAK)||'copiar:gemini'}catch(e){return 'copiar:gemini'}};
+if(CAP)for(let i=OPC_IA.length-1;i>=0;i--)if(['claude','gemini','openai'].includes(OPC_IA[i][0]))OPC_IA.splice(i,1);
+const IA_PADRAO=CAP?'conta':'copiar:claude';
+const iaModo=()=>{let v=null;try{v=localStorage.getItem(IAK)}catch(e){}return v&&OPC_IA.some(o=>o[0]===v)?v:IA_PADRAO};
 function chaves(){for(const st of[sessionStorage,localStorage]){try{const v=JSON.parse(st.getItem(CHK)||'null');if(v)return v}catch(e){}}return{}}
 function salvaChaves(c,lembrar){try{sessionStorage.removeItem(CHK);localStorage.removeItem(CHK);(lembrar?localStorage:sessionStorage).setItem(CHK,JSON.stringify(c))}catch(e){}}
 $('iaSel').innerHTML=OPC_IA.map(o=>`<option value="${o[0]}">${o[1]}</option>`).join('');$('iaSel').value=iaModo();
+$('iaDica').innerHTML=CAP?'Usando o Claude da sua conta: mesma escrita de sempre, sem chave.':'Para a escrita do Claude: use <b>Copiar e colar no Claude</b> (grátis) ou <a href="https://claude.ai/artifact/PxndLhRQNx3Hffz1Yaejdk" target="_blank" rel="noopener">abra esta mesma página dentro do Claude</a> para o Claude automático com a sua conta.';
 $('iaSel').addEventListener('change',()=>{const v=$('iaSel').value;try{localStorage.setItem(IAK,v)}catch(e){}
-  const c=chaves();if((v==='gemini'&&!c.gemini)||(v==='claude'&&!c.claude))abrirChaves();msg('iaSt','IA: '+OPC_IA.find(o=>o[0]===v)[1].replace(/^\S+\s/,''),'ok')});
-function abrirChaves(){const c=chaves();$('chGem').value=c.gemini||'';$('chCla').value=c.claude||'';let lem=false;try{lem=!!localStorage.getItem(CHK)}catch(e){}$('chLembrar').checked=lem;msg('chSt','');$('chModal').classList.remove('hidden')}
+  const c=chaves();if((v==='gemini'&&!c.gemini)||(v==='claude'&&!c.claude)||(v==='openai'&&!c.openai))abrirChaves();msg('iaSt','IA: '+OPC_IA.find(o=>o[0]===v)[1].replace(/^\S+\s/,''),'ok')});
+function abrirChaves(){const c=chaves();$('chGem').value=c.gemini||'';$('chCla').value=c.claude||'';$('chOai').value=c.openai||'';$('chOaiM').value=c.openaiModelo||'';let lem=false;try{lem=!!localStorage.getItem(CHK)}catch(e){}$('chLembrar').checked=lem;msg('chSt','');$('chModal').classList.remove('hidden')}
 $('iaChaves').addEventListener('click',abrirChaves);
 $('chCanc').addEventListener('click',()=>$('chModal').classList.add('hidden'));
-$('chOk').addEventListener('click',()=>{salvaChaves({gemini:tr($('chGem').value),claude:tr($('chCla').value)},$('chLembrar').checked);$('chModal').classList.add('hidden');msg('iaSt','Chaves salvas'+($('chLembrar').checked?' neste aparelho.':' até fechar a aba.'),'ok')});
-$('chApagar').addEventListener('click',()=>{try{sessionStorage.removeItem(CHK);localStorage.removeItem(CHK)}catch(e){}$('chGem').value='';$('chCla').value='';msg('chSt','Chaves apagadas deste aparelho.','ok')});
+$('chOk').addEventListener('click',()=>{salvaChaves({gemini:tr($('chGem').value),claude:tr($('chCla').value),openai:tr($('chOai').value),openaiModelo:tr($('chOaiM').value)},$('chLembrar').checked);$('chModal').classList.add('hidden');msg('iaSt','Chaves salvas'+($('chLembrar').checked?' neste aparelho.':' até fechar a aba.'),'ok')});
+$('chApagar').addEventListener('click',()=>{try{sessionStorage.removeItem(CHK);localStorage.removeItem(CHK)}catch(e){}$('chGem').value='';$('chCla').value='';$('chOai').value='';msg('chSt','Chaves apagadas deste aparelho.','ok')});
 const paraB64=b=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.onerror=no;r.readAsDataURL(b)});
 let cpPend=null;
 function copiarColar(prompt,imgs,alvo){
@@ -541,6 +549,13 @@ $('cpCanc').addEventListener('click',()=>{$('cpModal').classList.add('hidden');c
 async function pedirIA(prompt,imgs,stId,soImg){
   const modo=iaModo(),c=chaves();imgs=(imgs||[]).slice(0,8);
   if(modo==='off')throw new Error('A IA está desligada. Escolha uma IA no seletor "IA:" (o copiar e colar é grátis e sem chave) ou preencha os campos à mão.');
+  if(modo==='conta'){
+    const sample=CAP&&await CAP('sample');
+    if(!sample)throw new Error('O Claude da conta não está disponível aqui. Escolha outra IA no seletor.');
+    let usar=[];if(imgs.length){const lim=sample.limits?await sample.limits().catch(()=>null):null;if(lim&&lim.images)usar=imgs;else if(soImg)throw new Error('Esta visualização não aceita imagens para a IA. Cole o texto do documento.')}
+    const r=await sample(prompt,{images:usar.length?usar:undefined,modelTier:'default',onText:({text})=>{msg(stId,'Escrevendo… '+Math.min(99,Math.round(text.length/25))+'%')}});
+    return r.text;
+  }
   if(modo.startsWith('copiar'))return copiarColar(prompt,imgs,modo.split(':')[1]);
   if(modo==='navegador'){
     if(!('LanguageModel' in window))throw new Error('Este navegador não tem IA embutida. Escolha outra IA no seletor.');
@@ -568,6 +583,17 @@ async function pedirIA(prompt,imgs,stId,soImg){
     if(r.status===400&&/credit/i.test(em))throw new Error('Sem créditos na conta da API do Claude. Use o copiar e colar no Claude (grátis).');
     if(!r.ok)throw new Error('Erro '+r.status+' ao chamar o Claude'+em+'.');
     const t=(j.content||[]).filter(x=>x.type==='text').map(x=>x.text).join('');if(!t)throw new Error('O Claude não devolveu texto.');return t;
+  }
+  if(modo==='openai'){
+    if(!c.openai){abrirChaves();throw new Error('Informe a chave da API da OpenAI (🔑 Chaves).')}
+    const content=[{type:'text',text:prompt}];for(const b of imgs)content.push({type:'image_url',image_url:{url:'data:'+(b.type||'image/jpeg')+';base64,'+await paraB64(b)}});
+    const r=await fetch('https://api.openai.com/v1/chat/completions',{method:'POST',referrerPolicy:'no-referrer',headers:{'Content-Type':'application/json','Authorization':'Bearer '+c.openai},body:JSON.stringify({model:c.openaiModelo||'gpt-4.1-mini',temperature:.3,messages:[{role:'user',content}]})});
+    const j=await r.json().catch(()=>({})),em=j&&j.error&&j.error.message?' ('+j.error.message+')':'';
+    if(r.status===401)throw new Error('Chave da OpenAI recusada. Confira em 🔑 Chaves.');
+    if(r.status===429)throw new Error('Limite ou créditos da OpenAI esgotados'+em+'. Use o copiar e colar no ChatGPT (grátis).');
+    if(r.status===404)throw new Error('Modelo do ChatGPT indisponível'+em+'. Troque o modelo em 🔑 Chaves.');
+    if(!r.ok)throw new Error('Erro '+r.status+' ao chamar o ChatGPT'+em+'.');
+    const t=j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content;if(!t)throw new Error('O ChatGPT não devolveu texto.');return t;
   }
   throw new Error('Escolha uma IA no seletor.');
 }
@@ -716,6 +742,7 @@ $('fmt').addEventListener('change',arte);
 document.querySelectorAll('[data-arte]').forEach(b=>b.addEventListener('click',()=>{modoArte=b.dataset.arte;$('fmtL').classList.toggle('hidden',modoArte!=='fotos');document.querySelectorAll('[data-arte]').forEach(o=>o.setAttribute('aria-selected',String(o===b)));arte()}));
 const blobArte=()=>new Promise(ok=>{arte();cvArte.toBlob(ok,'image/png')});
 async function baixar(nome,data,stId){
+  if(CAP){const dl=await CAP('downloads');if(dl){try{await dl.save({filename:nome,data});msg(stId,'Arquivo salvo.','ok')}catch(e){msg(stId,e.code==='declined'?'Download cancelado.':'Não foi possível salvar ('+(e.code||'erro')+').','err')}return}}
   try{const u=URL.createObjectURL(data),a=document.createElement('a');a.href=u;a.download=nome;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);msg(stId,'Arquivo salvo em Downloads.','ok')}
   catch(e){msg(stId,'Não foi possível salvar: toque e segure na imagem para salvar.','err')}
 }
