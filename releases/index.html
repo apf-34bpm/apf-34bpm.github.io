@@ -1,0 +1,1306 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-f34="releases">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GERADOR DE RELEASES - 34º BPM</title>
+<meta name="theme-color" content="#373435">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://generativelanguage.googleapis.com https://api.anthropic.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; worker-src 'self' blob: https://cdnjs.cloudflare.com; base-uri 'self'; form-action 'none'">
+<link rel="icon" href="escudo.png">
+<style>@font-face{font-family:Rawline;font-weight:400;font-display:swap;src:url(../fonts/rawline-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:Rawline;font-weight:600;font-display:swap;src:url(../fonts/rawline-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:Rawline;font-weight:700;font-display:swap;src:url(../fonts/rawline-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:Rawline;font-weight:800;font-display:swap;src:url(../fonts/rawline-latin-800-normal.woff2) format("woff2")}
+@font-face{font-family:Rawline;font-weight:900;font-display:swap;src:url(../fonts/rawline-latin-900-normal.woff2) format("woff2")}
+@font-face{font-family:Teko;font-weight:600;font-display:swap;src:url(../fonts/teko-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:Teko;font-weight:700;font-display:swap;src:url(../fonts/teko-latin-700-normal.woff2) format("woff2")}
+</style>
+<style>
+/* VOICE: sóbrio, operacional, de sala de comunicação do batalhão
+   IDEA: a prancheta da P5 — o documento entra à esquerda, o release sai pronto à direita, em balão de WhatsApp e em arte
+   PICTURE: a prévia da mensagem e a arte com o escudo, sempre à vista
+   COLOUR and TYPE: Manual de Identidade Visual da PMMG (2025): cáqui #A08F63, preto #373435, vermelho #AB2328 só para alertas; Rawline (texto) + Teko (títulos)
+   LAYOUT: faixa preta com abas, duas colunas (formulário | prévia fixa), empilha no celular */
+:root{color-scheme:light dark;
+--bg:light-dark(#F1EEE8,#181717);--card:light-dark(#fff,#232121);--ink:light-dark(#1E1C1C,#EEEBE4);
+--muted:light-dark(#655C49,#ADA593);--line:light-dark(#D9D2C1,#3A3734);--pri:light-dark(#373435,#A08F63);--onpri:light-dark(#F1EEE8,#1E1C1C);
+--kh:light-dark(#6E5F3A,#D9D2C1);--red:#AB2328;--caqui:#A08F63;--preto:#373435;--chat:light-dark(#e7f6dc,#1d3b2a);--chatbg:light-dark(#efe7dd,#0b141a);--in:light-dark(#fff,#151411)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rawline,Arial,system-ui,sans-serif;overflow-x:clip}
+h2{font:600 27px/1 Teko,"Arial Narrow",sans-serif;margin:0 0 10px;color:var(--kh)}
+.hidden{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<link rel="stylesheet" href="../ferramentas.css">
+<style>
+:root{--f34-card:var(--card);--f34-txt:var(--ink);--f34-borda:var(--line);--f34-acento:#A08F63;--f34-barra-fundo:#2A2828}
+</style>
+</head>
+<body>
+<style>
+header{background:linear-gradient(180deg,#373435,#2A2828);color:#fff;padding:16px max(4vw,16px) 0;border-bottom:5px solid #A08F63;position:relative}
+header::after{content:"";position:absolute;right:max(4vw,16px);bottom:-5px;width:120px;height:5px;background:repeating-linear-gradient(115deg,#373435 0 10px,#A08F63 10px 20px)}
+.marca{display:flex;align-items:center;gap:16px;max-width:1320px;margin:0 auto}
+.marca .tit{flex:1}.marca .f34-btn-ferr{align-self:flex-start}
+@media(max-width:700px){header p{display:none}.marca .f34-btn-ferr .bt-txt{display:none}.marca img{width:46px}}
+.marca img{width:clamp(54px,7vw,74px);height:auto;flex:none;filter:drop-shadow(0 2px 4px rgba(0,0,0,.5))}
+header h1{color:#F1EEE8;font:700 clamp(34px,4.6vw,54px)/.95 Teko,"Arial Narrow",sans-serif;margin:0 0 2px;letter-spacing:.01em}
+header h1 span{color:#A08F63}
+header p{margin:0;color:#D9D2C1;font-size:15px}
+.tabs{display:flex;gap:4px;overflow-x:auto;max-width:1320px;margin:16px auto 0;scrollbar-width:thin}
+.tabs button{flex:none;font:600 15px Rawline,Arial,sans-serif;border:0;padding:12px 16px;min-height:46px;border-radius:10px 10px 0 0;background:rgba(160,143,99,.2);color:#F1EEE8;cursor:pointer}
+.tabs button[aria-selected=true]{background:#A08F63;color:#373435}
+.tabs button:focus-visible{outline:3px solid #D9D2C1;outline-offset:-3px}
+</style>
+<header>
+  <div class="marca"><img src="escudo.png" alt="Escudo do 34º BPM" width="74" height="83">
+    <div class="tit"><h1>GERADOR DE RELEASES <span>· 34º BPM</span></h1><p>Anexe o BO, BOS ou RAT, confira os dados e envie o release pronto no padrão do batalhão.</p></div>
+    <button class="f34-btn-ferr" data-f34-ferramentas type="button" title="Outras ferramentas do 34º BPM"><span class="f34-grade"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="bt-txt">Ferramentas</span></button></div>
+  <nav class="tabs" role="tablist" aria-label="Tipo de release">
+    <button role="tab" data-tab="destaque" aria-selected="true">Ocorrência de Destaque</button>
+    <button role="tab" data-tab="tco" aria-selected="false">TCO</button>
+    <button role="tab" data-tab="folga" aria-selected="false">Militar de folga</button>
+    <button role="tab" data-tab="boas" aria-selected="false">Boas Práticas</button>
+    <button role="tab" data-tab="comunitaria" aria-selected="false">Ações Comunitárias</button>
+    <button role="tab" data-tab="turno" aria-selected="false">Passagem do turno</button>
+    <button role="tab" data-tab="video" aria-selected="false">Produção de vídeo</button>
+  </nav>
+</header>
+
+<style>
+.wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;padding:24px max(4vw,16px) 40px;max-width:1320px;margin:0 auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px}
+.card h2 small{font:600 14px Rawline,Arial,sans-serif;color:var(--muted);margin-left:6px}
+.note{font-size:14px;color:var(--muted);margin:0 0 12px}
+label{display:block;font-size:13px;font-weight:600;color:var(--muted);margin-bottom:10px}
+input,select,textarea{display:block;width:100%;margin-top:4px;font:16px Rawline,Arial,sans-serif;color:var(--ink);background:var(--in);border:1px solid var(--line);border-radius:9px;padding:9px 10px;min-height:44px}
+textarea{min-height:70px;resize:vertical}textarea.big{min-height:190px}
+input:focus,select:focus,textarea:focus,.btn:focus-visible,.drop:focus-within{outline:3px solid #A08F63;outline-offset:1px}
+.fgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}.fgrid .w{grid-column:1/-1}
+.drop{display:grid;gap:2px;justify-items:center;text-align:center;border:2px dashed var(--kh);border-radius:12px;padding:18px;cursor:pointer;color:var(--ink);margin:0 0 10px}
+.drop.on{background:light-dark(#F1EEE8,#2E2B25)}
+.drop input{position:absolute;opacity:0;width:1px;height:1px;min-height:0}
+.drop b{font:700 19px Teko,"Arial Narrow",sans-serif;color:var(--kh)}.drop span{font-weight:500}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+.chips span{background:var(--in);border:1px solid var(--line);border-radius:20px;padding:4px 4px 4px 12px;display:inline-flex;align-items:center;gap:6px;font-size:14px;max-width:100%}
+.chips span i{font-style:normal;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chips button,.x{border:0;background:transparent;color:var(--red);font:700 18px Rawline,Arial,sans-serif;cursor:pointer;min-width:36px;min-height:36px}
+details{margin:6px 0 12px}summary{cursor:pointer;font-weight:600;color:var(--kh);min-height:32px}
+.chk{display:flex;gap:10px;align-items:center;font-size:15px;color:var(--ink);font-weight:500}
+.chk input{width:22px;min-height:22px;height:22px;margin:0;flex:none;accent-color:#6E5F3A}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.btn{font:600 16px Rawline,Arial,sans-serif;min-height:46px;padding:0 18px;border-radius:10px;border:0;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+.pri{background:var(--pri);color:var(--onpri)}.wa{background:#25d366;color:#0b2a17}.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
+.btn:disabled{opacity:.5;cursor:wait}
+.msg{font-size:14px;color:var(--muted);min-height:20px;margin-top:8px}
+.msg.err{color:var(--red)}.msg.ok{color:light-dark(#145c2c,#9fe0b4)}
+.item{border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px}
+.ihead{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.add{font:600 15px Rawline,Arial,sans-serif;min-height:44px;padding:0 14px;border-radius:9px;border:1px dashed var(--kh);background:transparent;color:var(--kh);cursor:pointer}
+.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+.thumbs figure{margin:0;position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;border:1px solid var(--line)}
+.thumbs img{width:100%;height:100%;object-fit:cover;display:block}
+.thumbs .tb{position:absolute;inset:auto 0 0 0;display:flex;justify-content:space-between;background:rgba(0,0,0,.6)}
+.thumbs .tb button{border:0;background:transparent;color:#fff;font:700 16px Rawline,Arial,sans-serif;min-height:34px;min-width:34px;cursor:pointer}
+.side{position:sticky;top:12px;align-self:start}
+.phone{background:var(--chatbg);border-radius:16px;border:1px solid var(--line);overflow:hidden}
+.wahead{display:flex;gap:10px;align-items:center;background:light-dark(#075e54,#1f2c34);color:#fff;padding:10px 14px}
+.wahead img{width:34px;height:auto}.wahead b{display:block;font-size:15px}.wahead span{font-size:12px;opacity:.8}
+.chat{padding:14px;max-height:56vh;overflow:auto}
+.bubble{background:var(--chat);border-radius:10px 0 10px 10px;padding:10px 12px 18px;white-space:pre-wrap;font-size:14.5px;line-height:1.45;box-shadow:0 1px 1px rgba(0,0,0,.15);margin-left:6%;overflow-wrap:anywhere;position:relative}
+.bubble::after{content:attr(data-h) " ✓✓";position:absolute;right:10px;bottom:3px;font-size:11px;color:#53bdeb}
+.seg{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+.seg button{flex:1;font:600 15px Rawline,Arial,sans-serif;min-height:44px;border-radius:9px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+.seg button[aria-selected=true]{background:var(--pri);color:var(--onpri);border-color:var(--pri)}
+#arteImg{display:block;width:100%;height:auto;border-radius:8px;border:1px solid var(--line);max-height:70vh;object-fit:contain;background:#373435}
+@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}.side{position:static}.chat{max-height:none}}
+@media(max-width:560px){.fgrid{grid-template-columns:minmax(0,1fr)}}
+</style>
+<main id="rel" class="wrap">
+  <div>
+    <section class="card">
+      <h2>1 · Documento da ocorrência</h2>
+      <p class="note">Anexe o BO, BOS ou RAT (PDF, Word, foto ou texto). A IA escolhida lê o documento e preenche o release desta aba.</p>
+      <label class="drop" id="dropDoc"><input type="file" id="docs" multiple accept=".pdf,.docx,.txt,image/*"><b>Escolher ou arrastar arquivos</b><span>PDF, DOCX, TXT, JPG ou PNG</span></label>
+      <div id="docList" class="chips"></div>
+      <details><summary>Ou cole o texto do documento</summary><textarea id="docTxt" class="big" placeholder="Cole aqui o histórico do REDS, BOS ou RAT"></textarea></details>
+      <label class="chk"><input type="checkbox" id="humano" checked> Melhorar a escrita mantendo um tom humanizado</label>
+      <div class="iasel"><label for="iaSel">IA:</label><select id="iaSel" aria-label="Escolher a IA"></select><button type="button" class="btn ghost mini" id="iaChaves" title="Chaves e privacidade da IA">🔑 Chaves</button></div>
+      <div class="actions"><button class="btn pri" id="gerar" type="button">Gerar release com IA</button><button class="btn ghost" id="limpar" type="button">Limpar esta aba</button></div>
+      <div id="iaSt" class="msg" role="status"></div>
+    </section>
+    <section class="card">
+      <h2>2 · Dados do release <small id="tipoNome"></small></h2>
+      <p class="note">Confira e ajuste. A prévia atualiza enquanto você digita e o rascunho fica salvo neste aparelho.</p>
+      <form id="campos" autocomplete="off"></form>
+    </section>
+    <section class="card">
+      <h2>3 · Fotos da ocorrência</h2>
+      <label class="drop" id="dropFoto"><input type="file" id="fotos" multiple accept="image/*"><b>Adicionar fotos</b><span>Até 9 entram na montagem; use ◀ ▶ para mudar a ordem</span></label>
+      <div id="thumbs" class="thumbs"></div>
+      <div class="actions"><button class="btn ghost" id="blurAuto" type="button">🫥 Desfocar rostos automaticamente</button></div>
+      <p class="note">A detecção roda no próprio aparelho: as fotos não saem dele. Toque no ✎ de uma foto para esconder à mão placas, documentos ou rostos que não foram detectados. Confira sempre antes de publicar.</p>
+      <div class="msg" id="blurSt" role="status"></div>
+    </section>
+    <section class="card" id="histCard">
+      <h2>4 · Releases feitos <small>neste aparelho</small></h2>
+      <div class="seg" role="tablist" aria-label="Histórico e estatística"><button role="tab" data-hv="hist" aria-selected="true">Histórico</button><button role="tab" data-hv="est" aria-selected="false">Estatística do mês</button></div>
+      <div id="hvHist">
+        <p class="note">Cada release copiado ou enviado fica registrado aqui. Se houve erro ou precisa corrigir, apague o registro e gere de novo.</p>
+        <label>Buscar por REDS, natureza ou texto<input id="hBusca" type="search" placeholder="Ex.: 2026-057111823 ou rixa"></label>
+        <div class="actions"><button class="btn ghost" id="hApUlt" type="button">🗑 Apagar o último registrado</button><button class="btn ghost" id="hApHoje" type="button">🗑 Apagar os de hoje</button></div>
+        <div id="hLista"></div>
+      </div>
+      <div id="hvEst" class="hidden">
+        <label>Mês<input id="eMes" type="month"></label>
+        <div id="eTab"></div>
+        <div class="actions"><button class="btn pri" id="eCop" type="button">Copiar resumo para o Comando</button></div>
+        <div class="msg" id="eSt" role="status"></div>
+      </div>
+    </section>
+  </div>
+  <aside class="side">
+    <div class="phone" aria-label="Prévia da mensagem no WhatsApp">
+      <div class="wahead"><img src="escudo.png" alt=""><div><b>Comunicação 34º BPM</b><span>prévia da mensagem</span></div><button type="button" class="f34-ler ouvir" data-f34-ler="#prev" title="Ouvir em voz alta" aria-label="Ouvir o release em voz alta" aria-pressed="false">🔊</button></div>
+      <div class="chat"><div class="bubble" id="prev"></div></div>
+    </div>
+    <div id="conf" class="conf" aria-live="polite"></div>
+    <div class="actions">
+      <button class="btn pri" id="copiar" type="button">Copiar mensagem</button>
+      <a class="btn wa" id="wa" href="#" target="_blank" rel="noopener">Enviar no WhatsApp</a>
+      <button class="btn ghost" id="melhorar" type="button">Melhorar escrita (IA)</button>
+    </div>
+    <div class="msg" id="st" role="status"></div><div id="stReg"></div>
+    <section class="card" style="margin-top:16px">
+      <div class="seg" role="tablist" aria-label="Tipo de arte">
+        <button role="tab" data-arte="fotos" aria-selected="true">Montagem das fotos</button>
+        <button role="tab" data-arte="unico" aria-selected="false">Release único (texto + fotos)</button>
+      </div>
+      <label class="fmt" id="fmtL">Formato da montagem<select id="fmt"><option value="1350">Feed 4:5 (1080×1350)</option><option value="1920">Stories 9:16 (1080×1920)</option><option value="1080">Quadrado 1:1 (1080×1080)</option></select></label>
+      <img id="arteImg" alt="Arte gerada para o WhatsApp">
+      <div class="actions"><button class="btn pri" id="baixar" type="button">Baixar imagem</button><button class="btn ghost" id="copImg" type="button">Copiar imagem</button></div>
+      <div class="msg" id="arteSt" role="status"></div>
+      <p class="note" style="margin-top:8px">O link do WhatsApp leva só o texto: baixe ou copie a arte e anexe na mesma conversa.</p>
+    </section>
+  </aside>
+</main>
+
+<style>
+.tela{background:#000;border-radius:14px;overflow:hidden;aspect-ratio:9/16;max-height:72vh;margin:0 auto}
+.tela canvas{width:100%;height:100%;display:block}
+progress{width:100%;height:10px;accent-color:#A08F63}
+.vitem{display:grid;grid-template-columns:92px minmax(0,1fr);gap:12px;border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:10px}
+.vitem .mini{width:92px;aspect-ratio:9/16;object-fit:cover;border-radius:8px;background:#000;display:block}
+.vtop{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px}
+.vtop b{flex:1;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vtop button{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:8px;min-width:40px;min-height:40px;cursor:pointer;font-size:16px}
+.tag{font:700 12px Rawline,Arial,sans-serif;background:#A08F63;color:#373435;border-radius:6px;padding:2px 7px}
+.g3{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:0 10px}
+.chips .sug{color:var(--kh);font:600 14px Rawline,Arial,sans-serif;padding:0 10px 0 0;min-height:36px}
+#vCmd{min-height:260px;font:13px/1.45 ui-monospace,Menlo,Consolas,monospace}
+.vout{width:100%;max-height:60vh;border-radius:12px;background:#000;margin-top:10px}
+@media(max-width:560px){.vitem{grid-template-columns:64px minmax(0,1fr)}.vitem .mini{width:64px}}
+</style>
+<main id="vid" class="wrap hidden">
+  <div>
+    <section class="card">
+      <h2>1 · Tipo e identidade do vídeo</h2>
+      <p class="note">O tipo ajusta o tom, a trilha, os cuidados de imagem e as hashtags. Formato Reels 9:16, com o brasão na abertura e a vinheta oficial “PMMG 251 anos” no final.</p>
+      <div class="fgrid">
+        <label>Tipo de ocorrência<select id="vTipo"></select></label>
+        <label>Título da abertura<input id="vTitulo"></label>
+        <label>Apresentador (lower third, opcional)<input id="vNome" placeholder="Ex.: ASPIRANTE ARÊDES"></label>
+        <label>Rodapé da moldura REC<input id="vTag"></label>
+        <label class="w">Legenda do post<textarea id="vPost"></textarea></label>
+      </div>
+      <div class="actions"><button class="btn ghost" id="vIA" type="button">Gerar textos com IA a partir do release da aba</button></div>
+      <div class="msg" id="vIASt" role="status"></div>
+    </section>
+    <section class="card">
+      <h2>2 · Fotos e takes, na ordem do vídeo</h2>
+      <p class="note">Use ↑ ↓ para definir a sequência. Na fala, digite o que foi dito no take (o navegador não transcreve o áudio): o texto vira legenda karaokê, 2 a 3 palavras por vez. Escreva *palavra* para destacá-la em cáqui claro.</p>
+      <label class="drop" id="dropVid"><input type="file" id="vMidia" multiple accept="image/*,video/*"><b>Adicionar fotos e vídeos</b><span>JPG, PNG, MP4, MOV</span></label>
+      <div id="vLista"></div>
+    </section>
+    <section class="card">
+      <h2>3 · Trilha e acabamento</h2>
+      <label>Trilha sonora livre de direitos autorais (opcional: YouTube Audio Library, Pixabay Music)<input type="file" id="vMus" accept="audio/*"></label>
+      <div class="g3">
+        <label class="chk"><input type="checkbox" id="vDin" checked> Cortes dinâmicos (punch-in)</label>
+        <label class="chk"><input type="checkbox" id="vMarca" checked> Marca d'água do brasão</label>
+        <label class="chk"><input type="checkbox" id="vSfx" checked> Impacto sonoro na abertura</label>
+        <label>Resolução<select id="vRes"><option value="1080">1080×1920 (padrão)</option><option value="720">720×1280 (mais leve)</option></select></label>
+      </div>
+    </section>
+  </div>
+  <aside class="side">
+    <div class="tela"><canvas id="vc" width="1080" height="1920" aria-label="Prévia do vídeo"></canvas></div>
+    <div class="actions">
+      <button class="btn ghost" id="vPrev" type="button">Pré-visualizar</button>
+      <button class="btn pri" id="vGerar" type="button">Gerar vídeo</button>
+      <button class="btn ghost hidden" id="vParar" type="button">Parar</button>
+    </div>
+    <progress id="vProg" value="0" max="1" class="hidden"></progress>
+    <div class="msg" id="vSt" role="status">O vídeo é gravado em tempo real: mantenha esta aba aberta e visível até terminar.</div>
+    <video id="vOut" class="vout hidden" controls playsinline></video>
+    <div class="actions hidden" id="vOutAc"><button class="btn pri" id="vBaixar" type="button">Baixar vídeo</button><button class="btn ghost" id="vSrt" type="button">Copiar legendas (.srt)</button><button class="btn ghost" id="vCopPost" type="button">Copiar legenda do post</button></div>
+    <section class="card" style="margin-top:16px">
+      <h2>Comando de edição adaptado</h2>
+      <p class="note">O comando-base de edição, reescrito para este tipo de ocorrência e para o material na ordem escolhida. Use-o com um editor profissional (CapCut, Premiere) ou com uma IA de edição.</p>
+      <textarea id="vCmd" aria-label="Comando de edição"></textarea>
+      <div class="msg" id="vCmdInfo"></div>
+      <label style="margin-top:12px">O que você quer mudar no comando?<textarea id="vPed" placeholder="Ex.: deixe o vídeo com 30 segundos, tom mais emotivo, e adicione uma cartela com o resultado da ocorrência"></textarea></label>
+      <div class="chips" id="vSug">
+        <span><button type="button" class="sug">Encurtar para 30 s</button></span>
+        <span><button type="button" class="sug">Tom mais emotivo e humano</button></span>
+        <span><button type="button" class="sug">Versão para Stories e TikTok</button></span>
+        <span><button type="button" class="sug">Mais cartelas com os dados da ocorrência</button></span>
+        <span><button type="button" class="sug">Trilha mais tensa e cinematográfica</button></span>
+      </div>
+      <div class="actions">
+        <button class="btn pri" id="vAjIA" type="button">Ajustar comando com IA</button>
+        <button class="btn ghost" id="vDesf" type="button" disabled>Desfazer</button>
+        <button class="btn ghost" id="vRest" type="button">Voltar ao automático</button>
+        <button class="btn ghost" id="vCopCmd" type="button">Copiar comando</button>
+      </div>
+      <div class="msg" id="vAjSt" role="status"></div>
+    </section>
+  </aside>
+</main>
+
+<style>
+.iasel{display:flex;align-items:center;gap:8px;margin:12px 0 0;flex-wrap:wrap}.iasel label{font-weight:700;color:var(--ink);font-size:15px;margin:0}.iasel select{flex:1;min-width:200px;margin:0}.btn.mini{min-height:44px;padding:0 12px;font-size:14px}
+.cp ol{margin:6px 0 10px;padding-left:20px;font-size:15px}.cp .links{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.cp .links a{flex:1}
+.conf{border-radius:12px;padding:10px 12px;margin:12px 0 0;font-size:14px;border:1px solid var(--line);background:var(--card)}
+.conf.ok{border-color:#2f7a45;color:light-dark(#145c2c,#9fe0b4)}
+.conf b{display:block;margin-bottom:4px}.conf ul{margin:0;padding-left:18px}.conf li{margin:3px 0}
+.conf li.err{color:var(--red);font-weight:600}.conf li.av{color:light-dark(#7a5200,#f0cf86)}
+.wahead .ouvir{margin-left:auto;color:#fff;border-color:rgba(255,255,255,.35)}
+.fmt{margin-bottom:10px}
+#hLista .h{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:8px}
+#hLista .h b{font-size:14.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#hLista .h small{color:var(--muted);font-size:12.5px}
+#hLista .hac{grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap}#hLista .hac button{font:600 14px Rawline,Arial,sans-serif;min-height:38px;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+#hLista .hac .del{color:var(--red);border-color:color-mix(in srgb,var(--red) 40%,transparent)}
+#stReg .reg{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:14px;margin-top:6px}#stReg button{font:600 14px Rawline,Arial,sans-serif;min-height:38px;padding:0 12px;border-radius:8px;border:1px solid var(--red);background:transparent;color:var(--red);cursor:pointer}
+.etab{width:100%;border-collapse:collapse;font-size:14px;margin:8px 0}.etab th,.etab td{border-bottom:1px solid var(--line);padding:6px 4px;text-align:left}.etab td.n,.etab th.n{text-align:right}
+.modal{position:fixed;inset:0;z-index:80;background:rgba(20,19,19,.7);display:grid;place-items:center;padding:12px}
+.mbox{background:var(--card);color:var(--ink);border-radius:14px;padding:16px;width:min(900px,100%);max-height:96vh;overflow:auto}
+.edwrap{display:grid;place-items:center;background:#111;border-radius:10px;overflow:hidden}
+#edCv{max-width:100%;max-height:62vh;touch-action:none;cursor:crosshair;display:block}
+.thumbs .tb button[data-ed]{font-size:14px}
+footer{max-width:1320px;margin:0 auto;padding:0 max(4vw,16px) 40px;font-size:14px;color:var(--muted)}
+footer p{margin:0 0 8px;max-width:80ch}footer .f34-links{display:flex;flex-wrap:wrap;gap:4px 14px;max-width:none}footer .f34-links a{color:inherit;font-weight:600;text-decoration:none}footer .cred b{color:var(--kh)}
+@media(max-width:760px){.tabs{display:none}footer{padding-bottom:110px}}
+</style>
+<div id="cpModal" class="modal hidden" role="dialog" aria-modal="true" aria-label="Usar a IA por copiar e colar">
+  <div class="mbox cp">
+    <h2>Copiar e colar na IA</h2>
+    <ol><li>O pedido já foi <b>copiado</b>. Abra a IA abaixo e <b>cole</b> (segure o dedo e toque em Colar).</li><li id="cpImgs" class="hidden"></li><li>Copie a resposta da IA e <b>cole aqui embaixo</b>.</li></ol>
+    <div class="links" id="cpLinks"></div>
+    <div class="actions"><button class="btn ghost mini" id="cpRecopiar" type="button">📋 Copiar o pedido de novo</button></div>
+    <label>Resposta da IA<textarea id="cpResp" class="big" placeholder="Cole aqui a resposta inteira da IA"></textarea></label>
+    <div class="actions"><button class="btn ghost" id="cpCanc" type="button">Cancelar</button><button class="btn pri" id="cpOk" type="button">Usar esta resposta</button></div>
+  </div>
+</div>
+<div id="chModal" class="modal hidden" role="dialog" aria-modal="true" aria-label="Chaves da IA">
+  <div class="mbox">
+    <h2>IA: chaves e privacidade</h2>
+    <p class="note">O documento anexado é enviado à IA que você escolher, conforme os termos dela. Não envie documentos sigilosos. O Gerador não guarda nada em servidor.</p>
+    <label>Chave gratuita do Gemini <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">(obter)</a><input id="chGem" type="password" autocomplete="off" placeholder="cole a chave aqui"></label>
+    <label>Chave da API do Claude, paga por uso <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">(obter)</a><input id="chCla" type="password" autocomplete="off" placeholder="cole a chave aqui"></label>
+    <label class="chk"><input type="checkbox" id="chLembrar"> Lembrar as chaves neste aparelho (só no seu aparelho pessoal)</label>
+    <div class="actions"><button class="btn ghost" id="chApagar" type="button">Apagar as chaves</button><button class="btn ghost" id="chCanc" type="button">Fechar</button><button class="btn pri" id="chOk" type="button">Salvar</button></div>
+    <div class="msg" id="chSt" role="status"></div>
+  </div>
+</div>
+<div id="edBlur" class="modal hidden" role="dialog" aria-modal="true" aria-label="Desfocar à mão">
+  <div class="mbox">
+    <h2>Desfocar à mão</h2>
+    <p class="note">Arraste o dedo ou o mouse sobre o que deve ser escondido: rosto, placa, documento, tatuagem.</p>
+    <div class="edwrap"><canvas id="edCv"></canvas></div>
+    <div class="actions"><button class="btn ghost" id="edDesf" type="button">Desfazer último</button><button class="btn ghost" id="edAuto" type="button">Detectar rostos</button><button class="btn ghost" id="edOrig" type="button">Voltar à foto original</button><button class="btn ghost" id="edCanc" type="button">Cancelar</button><button class="btn pri" id="edOk" type="button">Aplicar</button></div>
+    <div class="msg" id="edSt" role="status"></div>
+  </div>
+</div>
+<footer><p class="f34-links"><a href="https://apf-34bpm.github.io/doutrina-operacional/#/">📚 Doutrina Operacional</a><a href="https://pedrohenriquerodriguesaredes-prog.github.io/bizu-do-encarregado-34bpm/">⚖️ Bizu do Encarregado</a><a href="https://apf-34bpm.github.io/">🚔 Sistema APF</a><a href="https://34bpm.carrd.co/">🏠 34º BPM</a></p><p>Rascunhos e preferências ficam só neste aparelho. A IA (ler documentos, melhorar a escrita, textos do vídeo) usa a IA escolhida no seletor “IA:”: Gemini ou Claude automáticos com a sua chave, ou copiar e colar, grátis e sem chave. Sem IA, preencha os campos à mão: prévia, conferência, artes, envio e vídeo continuam funcionando.</p><p class="cred"><b>GERADOR DE RELEASES - 34º BPM</b> · Seção de Comunicação Organizacional · Desenvolvido por <b>Arêdes, Asp 26</b></p></footer>
+
+<script src="../ferramentas.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KEY='releases-34bpm-v1';
+
+/* ---------- Modelos ---------- */
+const RODAPE_CIA='34º BATALHÃO: O GUARDIÃO DAS REGIÕES NOROESTE E PAMPULHA\n\nPOLÍCIA MILITAR DE MINAS GERAIS 251 ANOS: A FORÇA DO POVO MINEIRO, PRESENÇA QUE PROTEGE\n\n@pmmg.cpc.34bpm';
+const RODAPE_BOAS='34º BATALHÃO: O GUARDIÃO DA REGIÃO NOROESTE E PAMPULHA\n\nPOLÍCIA MILITAR DE MINAS GERAIS 251 ANOS: FORÇA DO POVO MINEIRO, PRESENÇA QUE PROTEGE\n\n@pmmg.cpc.34bpm';
+const ITEM_T=[['natureza','Natureza','text','Ex.: Roubo consumado mediante emprego de arma branca',1],['unidade','Unidade','text','Ex.: 8ª Cia PM/34º BPM'],['reds','REDS','text','2026-000000000-001'],['data','Data','date'],['hora','Hora','time'],['local','Local','text','Rua, nº, bairro, Belo Horizonte/MG',1],['vitima','Vítima','text','',1],['sintese','Síntese','areaG','',1],['fonte','Fonte','text','Ex.: 8ª Cia PM/34º BPM',1]];
+const itemVazio=()=>Object.fromEntries(ITEM_T.map(f=>[f[0],'']));
+const ITEM_TCO=[['natureza','Natureza','text','Ex.: Porte de arma branca; Rixa; Vias de fato'],['reds','REDS','text','2026-000000000-001'],['unidade','Unidade (só para a estatística, não entra no texto)','text','Ex.: 8ª Cia PM/34º BPM',1],['sintese','Síntese / breve histórico','areaG','Patrulhamento ou acionamento, dinâmica do fato e providências (lavratura do TCO, compromisso de comparecimento ao JECRIM)',1]];
+const tcoVazio=()=>Object.fromEntries(ITEM_TCO.map(f=>[f[0],'']));
+const MOD_TCO=['Detalhado (natureza, REDS e síntese)','Resumo do turno (breve histórico)'];
+const TIPOS={
+ destaque:{nome:'Ocorrência de Destaque',
+  pad:()=>({titulo:'',unidade:'',reds:'',data:'',hora:'',local:'',vitimas:'',autores:'',historico:'',resultado:'',fonte:'REDS.'}),
+  campos:[['titulo','Natureza / título','text','Ex.: ROUBO CONSUMADO MEDIANTE EMPREGO DE ARMA BRANCA',1],['unidade','Unidade','text','Ex.: 8ª Cia/34º BPM'],['reds','REDS','text','2026-000000000-001'],['data','Data do fato','date'],['hora','Hora','time'],['local','Local','text','Av. Engenheiros, nº 351, bairro Castelo – BH/MG',1],['vitimas','Vítima(s)','text','Nome, idade',1],['autores','Autor(es) (opcional)','area','Qualificação ou descrição física',1],['historico','Histórico','areaG','Parágrafos separados por linha em branco',1],['resultado','Resultado (opcional)','text','Ex.: Dois autores presos, veículo e materiais recuperados.',1],['fonte','Fonte','text','REDS.',1]],
+  ia:'titulo (natureza em CAIXA ALTA, podendo acrescentar o resultado, ex.: "ROUBO CONSUMADO MEDIANTE EMPREGO DE ARMA BRANCA – PRISÃO DE AUTORES E RECUPERAÇÃO DE VEÍCULO"), unidade (ex.: "8ª Cia/34º BPM"), reds, data (AAAA-MM-DD), hora (HH:MM), local (endereço completo; em Belo Horizonte termine com "– BH/MG"), vitimas (nomes e idades), autores (qualificação ou descrição física; "" se não houver), historico, resultado (frase curta com o desfecho; "" se não houver), fonte (ex.: "REDS.")'},
+ folga:{nome:'Ocorrência envolvendo militar de folga',
+  pad:()=>({titulo:'',unidade:'',reds:'',data:'',hora:'',chamada:'',local:'',condicao:'VÍTIMA',militar:'',outros:'',historico:'',fonte:'REDS e militares envolvidos no atendimento.'}),
+  campos:[['titulo','Natureza / título','text','Ex.: SINISTRO DE TRÂNSITO COM VÍTIMA',1],['unidade','Unidade que atendeu','text','Ex.: 9ª Cia/34º BPM'],['reds','REDS','text','2026-000000000-001'],['data','Data do fato','date'],['hora','Hora','time'],['chamada','Chamada (opcional)','text','2026-000000000'],['local','Local','text','Rua, nº, bairro – BH/MG'],['condicao','O militar é','sel',['VÍTIMA','AUTOR','MILITAR ENVOLVIDO']],['militar','Militar','text','Nº 125.569-4, 2º Sgt PM Nome, lotado na 132ª Cia/39º BPM',1],['outros','Outros envolvidos (opcional)','text','Autor ou vítima civil',1],['historico','Histórico','areaG','Parágrafos separados por linha em branco',1],['fonte','Fonte','text','REDS.',1]],
+  ia:'titulo (natureza em CAIXA ALTA, sem a expressão "policial militar de folga", que é acrescentada automaticamente), unidade (Cia/BPM que atendeu), reds, data (AAAA-MM-DD), hora (HH:MM), chamada (número da chamada/CAD; "" se não houver), local, condicao (exatamente "VÍTIMA", "AUTOR" ou "MILITAR ENVOLVIDO", conforme a situação do militar de folga), militar (número de polícia, posto/graduação, nome e lotação, ex.: "Nº 125.569-4, 2º Sgt PM Walace Geraldo Horta, lotado na 132ª Cia/39º BPM"), outros (demais envolvidos; "" se não houver), historico, fonte'},
+ boas:{nome:'Boas Práticas',
+  pad:()=>({cia:'',titulo:'',data:'',local:'34º BPM',historico:'',lema:RODAPE_BOAS}),
+  campos:[['cia','Fração','text','Ex.: 21ª CIA ou 2ª CIA TM'],['data','Data','date'],['titulo','Título','text','Ex.: BOAS PRÁTICAS E NIVELAMENTO GEPAR PPL',1],['local','Local','text','34º BPM',1],['historico','Texto','areaG','Objetivo, o que foi feito e o resultado esperado',1],['lema','Assinatura','area','',1]],
+  ia:'cia (fração em CAIXA ALTA, ex.: "21ª CIA" ou "2ª CIA TM"), titulo (CAIXA ALTA, curto, ex.: "INSTRUÇÃO SOBRE ORGANIZAÇÕES CRIMINOSAS E LEI ANTIFACÇÃO"), data (AAAA-MM-DD), local, historico (2 a 3 parágrafos: o que foi feito, a finalidade e o compromisso que a iniciativa reforça)'},
+ comunitaria:{nome:'Ações Comunitárias',
+  pad:()=>({cia:'',titulo:'',local:'',data:'',rats:'',vp:'',equipe:'',historico:'',fecho:'🚔 PMMG: PRESENÇA QUE PROTEGE.\n\n#34BpmMaisSeguro',lema:RODAPE_CIA}),
+  campos:[['cia','Fração','text','Ex.: 8ª CIA PM'],['data','Data','date'],['titulo','Título da ação','text','Ex.: PATRULHAMENTO PREVENTIVO / VISITAS PREVENTIVAS',1],['local','Local','text','Bairro Castelo, Belo Horizonte/MG',1],['rats','RAT (um por linha)','area','2026-055880489-001'],['vp','Viatura / base','text','Ex.: VP 37604 ou Base Ermelinda (25437)'],['equipe','Equipe (um por linha)','area','Sgt Antunes\nF: Cb Luma  (F: = policial feminina)',1],['historico','Histórico','areaG','O que foi feito, o contato com a comunidade e o resultado',1],['fecho','Fechamento e hashtags','area','',1],['lema','Assinatura','area','',1]],
+  ia:'cia (ex.: "8ª CIA PM"), titulo (CAIXA ALTA), local, data (AAAA-MM-DD), rats (números de RAT, um por linha), vp (prefixo da viatura ou nome da base), equipe (um militar por linha, posto/graduação e nome de guerra; prefixe com "F: " as policiais femininas), historico'},
+ tco:{nome:'TCO – Termo Circunstanciado de Ocorrência',lista:1,item:ITEM_TCO,vazio:tcoVazio,rotItem:'TCO',
+  pad:()=>({modelo:MOD_TCO[0],itens:[tcoVazio()]}),
+  ia:'natureza (primeira letra maiúscula, sem artigo, ex.: "Porte de arma branca", "Rixa", "Vias de fato", "Posse de drogas para consumo pessoal"), reds, sintese (um único parágrafo objetivo, sem nomes de autores, vítimas ou testemunhas: contexto do patrulhamento ou acionamento, dinâmica do fato, apreensões e providências; termine com a lavratura do TCO e, se constar no documento, o compromisso de comparecimento ao Juizado Especial Criminal e as orientações da Lei nº 9.099/1995)'},
+ turno:{nome:'Anúncio de passagem do turno',lista:1,item:ITEM_T,vazio:itemVazio,rotItem:'Ocorrência',
+  pad:()=>({itens:[itemVazio()]}),
+  ia:'natureza (primeira letra maiúscula, ex.: "Roubo consumado mediante emprego de arma branca"), unidade (ex.: "8ª Cia PM/34º BPM"), reds, data (AAAA-MM-DD), hora (HH:MM), local, vitima, sintese (um único parágrafo objetivo com o fato e as providências/resultado), fonte (ex.: "8ª Cia PM/34º BPM")'}
+};
+const TIPO_IDS=Object.keys(TIPOS);
+
+/* ---------- Estado ---------- */
+let ST={};
+try{ST=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){ST={}}
+TIPO_IDS.forEach(t=>{ST[t]=Object.assign(TIPOS[t].pad(),ST[t]||{})});
+TIPO_IDS.filter(t=>TIPOS[t].lista).forEach(t=>{if(!Array.isArray(ST[t].itens)||!ST[t].itens.length)ST[t].itens=[TIPOS[t].vazio()]});
+if(!MOD_TCO.includes(ST.tco.modelo))ST.tco.modelo=MOD_TCO[0];
+let tipo=TIPO_IDS.includes(ST._aba)?ST._aba:'destaque';
+const FOTOS=Object.fromEntries(TIPO_IDS.map(t=>[t,[]]));
+let DOCS=[];
+const salvar=()=>{try{localStorage.setItem(KEY,JSON.stringify(ST))}catch(e){}};
+const get=p=>p.split('.').reduce((o,k)=>o?.[k],ST[tipo]);
+function set(p,v){const ks=p.split('.');let o=ST[tipo];ks.slice(0,-1).forEach(k=>o=o[k]);o[ks.at(-1)]=v}
+
+/* ---------- Texto ---------- */
+const up=s=>String(s||'').trim().toUpperCase();
+const tr=s=>String(s||'').trim();
+const ponto=s=>{s=tr(s);return s&&!/[.!?…]$/.test(s)?s+'.':s};
+const dBR=(iso,curto)=>{if(!iso)return '';const[a,m,d]=iso.split('-');return `${d}/${m}/${curto?a.slice(2):a}`};
+const hBR=h=>h?h.replace(':','h')+'min':'';
+const paras=t=>tr(t).split(/\n\s*\n/).map(p=>p.replace(/\s*\n\s*/g,' ').trim()).filter(Boolean).join('\n\n');
+const plural=(s,a,b)=>/,| e /.test(s)?b:a;
+const L=(rot,v)=>tr(v)?`*${rot}:* ${tr(v)}`:null;
+const junta=a=>a.filter(x=>x!==null&&x!==undefined).join('\n').replace(/\n{3,}/g,'\n\n').trim();
+const membro=l=>{l=l.trim();if(!l)return null;if(/^\p{Extended_Pictographic}/u.test(l))return l;const f=l.match(/^f\s*[:\-]\s*/i);return f?'👮‍♀️ '+l.slice(f[0].length):'👮🏻‍♂️ '+l};
+
+const TEXTO={
+ destaque:S=>{const dt=[dBR(S.data,true),S.hora?'às '+hBR(S.hora):''].filter(Boolean).join(', ');
+  return junta([`*${up(S.titulo)||'NATUREZA DA OCORRÊNCIA'}*`,'',L('UNIDADE',S.unidade),L('DATA FATO',ponto(dt)),L('LOCAL',ponto(S.local)),L(plural(S.vitimas,'VÍTIMA','VÍTIMAS'),ponto(S.vitimas)),L(plural(S.autores,'AUTOR','AUTORES'),ponto(S.autores)),L('REDS',ponto(S.reds)),'',paras(S.historico),'',S.resultado?L('RESULTADO',ponto(S.resultado)):null,S.resultado?'':null,L('Fonte',S.fonte)])},
+ folga:S=>{const dt=[dBR(S.data,true),S.hora?'às '+hBR(S.hora):''].filter(Boolean).join(', ');
+  const t=up(S.titulo)||'NATUREZA DA OCORRÊNCIA',tit=/FOLGA/.test(t)?t:t+' – POLICIAL MILITAR DE FOLGA';
+  const rot=S.condicao==='AUTOR'?'VÍTIMA':S.condicao==='VÍTIMA'?'AUTOR':'ENVOLVIDOS';
+  return junta([`*${tit}*`,'',L('UNIDADE',S.unidade),L('DATA FATO',ponto(dt)),L('LOCAL',ponto(S.local)),L(S.condicao||'MILITAR ENVOLVIDO',ponto(S.militar)),L(rot,ponto(S.outros)),L('CHAMADA',S.chamada),L('REDS',ponto(S.reds)),'',paras(S.historico),'',L('Fonte',S.fonte)])},
+ boas:S=>junta([`🏛️ 34º BPM/${up(S.cia)||'__ª CIA'}: ${up(S.titulo)||'TÍTULO DA ATIVIDADE'} 🏛️`,'',tr(S.data)?`📆 DATA: ${dBR(S.data,true)}`:null,tr(S.local)?`📌 LOCAL: ${tr(S.local)}`:null,'',paras(S.historico),'',tr(S.lema)]),
+ comunitaria:S=>{const rats=tr(S.rats).split('\n').map(x=>x.trim()).filter(Boolean).map(x=>'📋 '+(/^RAT/i.test(x)?x:'RAT '+x));
+  const eq=tr(S.equipe).split('\n').map(membro).filter(Boolean);const vp=tr(S.vp);
+  return junta(['🔺🚔 34º BPM / 1ª RPM 🚔🔺','',`🚔 ${up(S.cia)||'__ª CIA PM'} 🚔`,'',up(S.titulo)||'TÍTULO DA AÇÃO','',tr(S.local)?`📍 LOCAL: ${ponto(S.local)}`:null,tr(S.data)?`📆 DATA: ${dBR(S.data)}`:null,...rats,'',(vp||eq.length)?'EQUIPE POLICIAL':null,vp?`🚔 ${/^(VP|BASE)/i.test(vp)?vp:'VP '+vp}`:null,...eq,'','HISTÓRICO','',paras(S.historico),'',tr(S.fecho),'',tr(S.lema)])},
+ tco:S=>{const res=S.modelo===MOD_TCO[1],um=s=>tr(s).replace(/\s*\n\s*/g,' ');
+  return '🚨 TCO 🚨\n\n'+S.itens.map(it=>res
+   ?junta([`- ${tr(it.natureza)||'Natureza'}, REDS ${ponto(it.reds)||'2026-000000000-001.'}`,'','- *Breve Histórico*','',`- ${um(it.sintese)}`])
+   :junta([`- NATUREZA: ${tr(it.natureza)}`,`- REDS: ${tr(it.reds)}`,`- SÍNTESE: ${um(it.sintese)}`])).join('\n\n\n')},
+ turno:S=>S.itens.map(it=>{const dh=[dBR(it.data),hBR(it.hora)].filter(Boolean).join(' – ');
+  return junta([`- NATUREZA: ${tr(it.natureza)}`,`- UNIDADE: ${tr(it.unidade)}`,`- DATA/HORA: ${dh}`,`- LOCAL: ${tr(it.local)}`,tr(it.vitima)?`- VÍTIMA: ${tr(it.vitima)}`:null,`- REDS: ${tr(it.reds)}`,`- SÍNTESE: ${tr(it.sintese).replace(/\s*\n\s*/g,' ')}`,`- FONTE: ${tr(it.fonte)}`])}).join('\n\n\n')
+};
+const texto=(t=tipo)=>TEXTO[t](ST[t]);
+const waHTML=s=>esc(s).replace(/\*([^*\n]+)\*/g,'<b>$1</b>').replace(/(^|\s)_([^_\n]+)_/g,'$1<i>$2</i>').replace(/~([^~\n]+)~/g,'<s>$1</s>');
+
+/* ---------- Formulário ---------- */
+function campo([k,l,t,ph,w],pre=''){
+  const key=pre+k,c=w?' class="w"':'';
+  if(t==='sel')return `<label${c}>${l}<select data-k="${key}">${ph.map(o=>`<option>${o}</option>`).join('')}</select></label>`;
+  if(t.startsWith('area'))return `<label${c}>${l}<textarea data-k="${key}"${t==='areaG'?' class="big"':''} placeholder="${esc(ph||'')}"></textarea></label>`;
+  return `<label${c}>${l}<input type="${t}" data-k="${key}" placeholder="${esc(ph||'')}"></label>`;
+}
+function montaForm(){
+  $('tipoNome').textContent='· '+TIPOS[tipo].nome;
+  const T=TIPOS[tipo];
+  if(T.lista){const its=ST[tipo].itens;
+    $('campos').innerHTML=(tipo==='tco'?`<div class="fgrid">${campo(['modelo','Modelo da mensagem','sel',MOD_TCO,1])}</div>`:'')+its.map((it,i)=>`<div class="item"><div class="ihead"><b>${T.rotItem} ${i+1}</b>${its.length>1?`<button type="button" class="x" data-del="${i}" aria-label="Remover ${T.rotItem} ${i+1}">×</button>`:''}</div><div class="fgrid">${T.item.map(f=>campo(f,`itens.${i}.`)).join('')}</div></div>`).join('')+`<button type="button" class="add" id="addItem">+ Adicionar ${tipo==='tco'?'outro TCO':'ocorrência ao anúncio'}</button>`;
+  }else $('campos').innerHTML=`<div class="fgrid">${TIPOS[tipo].campos.map(f=>campo(f)).join('')}</div>`;
+  document.querySelectorAll('#campos [data-k]').forEach(e=>{e.value=get(e.dataset.k)??''});
+}
+let artT;
+function render(){
+  const m=texto();
+  $('prev').innerHTML=waHTML(m);
+  const n=new Date();$('prev').dataset.h=String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0');
+  $('wa').href='https://wa.me/?text='+encodeURIComponent(m);
+  salvar();clearTimeout(artT);artT=setTimeout(arte,350);
+}
+$('campos').addEventListener('input',e=>{const k=e.target.dataset.k;if(!k)return;set(k,e.target.value);render()});
+$('campos').addEventListener('submit',e=>e.preventDefault());
+$('campos').addEventListener('click',e=>{
+  if(e.target.id==='addItem'){ST[tipo].itens.push(TIPOS[tipo].vazio());montaForm();render();return}
+  const d=e.target.dataset.del;if(d!==undefined){ST[tipo].itens.splice(+d,1);montaForm();render()}
+});
+
+/* ---------- Abas ---------- */
+function aba(t){
+  if(window.F34)setTimeout(barra,0);
+  document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===t)));
+  $('rel').classList.toggle('hidden',t==='video');$('vid').classList.toggle('hidden',t!=='video');
+  if(t==='video'){vAtualiza();return}
+  tipo=t;ST._aba=t;montaForm();thumbs();render();
+  $('iaSt').textContent='';$('st').textContent='';
+}
+document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>aba(b.dataset.tab)));
+
+/* ---------- Copiar / WhatsApp ---------- */
+$('copiar').addEventListener('click',async()=>{
+  try{await navigator.clipboard.writeText(texto());msg('st','Mensagem copiada. É só colar no WhatsApp.','ok')}
+  catch(e){const r=document.createRange();r.selectNodeContents($('prev'));const s=getSelection();s.removeAllRanges();s.addRange(r);msg('st','Não deu para copiar automaticamente: o texto foi selecionado, use Ctrl+C (ou Copiar no celular).')}
+});
+function msg(id,t,cls){const e=$(id);e.textContent=t;e.className='msg'+(cls?' '+cls:'')}
+$('limpar').addEventListener('click',e=>{
+  const b=e.currentTarget;if(!b.dataset.conf){b.dataset.conf='1';b.textContent='Confirmar limpeza';setTimeout(()=>{delete b.dataset.conf;b.textContent='Limpar esta aba'},4000);return}
+  delete b.dataset.conf;b.textContent='Limpar esta aba';ST[tipo]=TIPOS[tipo].pad();FOTOS[tipo]=[];montaForm();thumbs();render();msg('iaSt','Aba limpa.');
+});
+
+/* ---------- Documentos ---------- */
+const PDFJS='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
+const libs={};
+function lib(url){return libs[url]||(libs[url]=new Promise((ok,no)=>{const s=document.createElement('script');s.src=url;s.onload=ok;s.onerror=()=>{delete libs[url];no(new Error('Não foi possível carregar o leitor de arquivos.'))};document.head.appendChild(s)}))}
+function arrasta(zona,input){
+  const z=$(zona);['dragenter','dragover'].forEach(ev=>z.addEventListener(ev,e=>{e.preventDefault();z.classList.add('on')}));
+  ['dragleave','drop'].forEach(ev=>z.addEventListener(ev,()=>z.classList.remove('on')));
+  z.addEventListener('drop',e=>{e.preventDefault();const inp=$(input);inp.dispatchEvent(Object.assign(new Event('change'),{arquivos:[...e.dataTransfer.files]}))});
+}
+arrasta('dropDoc','docs');arrasta('dropFoto','fotos');arrasta('dropVid','vMidia');
+const arquivos=e=>e.arquivos||[...e.target.files];
+$('docs').addEventListener('change',e=>{DOCS.push(...arquivos(e));$('docs').value='';listaDocs()});
+function listaDocs(){$('docList').innerHTML=DOCS.map((f,i)=>`<span><i>${esc(f.name)}</i><button type="button" data-rm="${i}" aria-label="Remover ${esc(f.name)}">×</button></span>`).join('')}
+$('docList').addEventListener('click',e=>{const i=e.target.dataset.rm;if(i!==undefined){DOCS.splice(+i,1);listaDocs()}});
+function reduz(src,max=1600,q=.85){return new Promise(ok=>{const c=document.createElement('canvas');const w=src.naturalWidth||src.width,h=src.naturalHeight||src.height,s=Math.min(1,max/Math.max(w,h));c.width=Math.round(w*s);c.height=Math.round(h*s);c.getContext('2d').drawImage(src,0,0,c.width,c.height);c.toBlob(ok,'image/jpeg',q)})}
+const carregaImg=url=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>no(new Error('Imagem inválida'));i.src=url});
+async function lerDocs(lista=DOCS,comColado=true){
+  let txt='';const imgs=[];
+  for(const f of lista){
+    const nm=f.name.toLowerCase();
+    if(f.type.startsWith('image/')){const u=URL.createObjectURL(f);try{imgs.push(await reduz(await carregaImg(u)))}finally{URL.revokeObjectURL(u)}}
+    else if(nm.endsWith('.pdf')){
+      await lib(PDFJS+'pdf.min.js');pdfjsLib.GlobalWorkerOptions.workerSrc=PDFJS+'pdf.worker.min.js';
+      const doc=await pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise;let t='';
+      for(let i=1;i<=doc.numPages;i++){const pg=await doc.getPage(i);const it=(await pg.getTextContent()).items;let ly=null;it.forEach(x=>{t+=(ly!==null&&Math.abs(ly-x.transform[5])>3?'\n':' ')+x.str;ly=x.transform[5]});t+='\n'}
+      if(t.replace(/\s/g,'').length<80){for(let i=1;i<=Math.min(4,doc.numPages);i++){const pg=await doc.getPage(i),vp=pg.getViewport({scale:1.7}),c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;imgs.push(await reduz(c))}}
+      else txt+=`\n--- ${f.name} ---\n${t}`;
+    }else if(nm.endsWith('.docx')){
+      await lib('https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js');
+      const r=await mammoth.extractRawText({arrayBuffer:await f.arrayBuffer()});txt+=`\n--- ${f.name} ---\n${r.value}`;
+    }else txt+=`\n--- ${f.name} ---\n${await f.text()}`;
+  }
+  const col=comColado?tr($('docTxt').value):'';if(col)txt+='\n--- texto colado ---\n'+col;
+  return{txt:txt.trim().slice(0,60000),imgs};
+}
+
+/* ---------- IA ---------- */
+const REGRAS=`REGRAS DE REDAÇÃO
+- Use somente fatos que estão no documento. Nunca invente nomes, horários, números, resultados ou detalhes. Campo sem informação: "".
+- Escreva em português do Brasil, terceira pessoa, linguagem institucional da PMMG, clara e humanizada: frases fluidas, verbos ativos, sem jargão excessivo, sem juízo de valor e sem sensacionalismo.
+- Organize o histórico em parágrafos curtos (2 a 4 frases), separados por uma linha em branco, na ordem: acionamento/contexto, dinâmica do fato, providências e diligências, desfecho.
+- Preserve exatamente números de REDS, RAT, chamada, placas e números de polícia.
+- Não cite nomes de crianças ou adolescentes (use "um adolescente", "uma criança"). Omita CPF, RG, telefones e endereço residencial de vítimas.
+- Não use emojis nem asteriscos dentro dos valores.`;
+/* ---------- IA: escolha igual aos demais sistemas (Gemini, Claude, copiar e colar, IA do navegador) ---------- */
+const IAK='releases34-ia',CHK='releases34-chaves';
+const OPC_IA=[['gemini','✨ Gemini (automático, grátis)'],['claude','🟠 Claude (automático, chave paga)'],['copiar:claude','📋 Copiar e colar no Claude'],['copiar:gemini','📋 Copiar e colar no Gemini'],['copiar:chatgpt','📋 Copiar e colar no ChatGPT'],['navegador','🧪 IA do navegador'],['off','⛔ IA desligada']];
+const LINKS_IA={gemini:['Gemini','https://gemini.google.com/app'],chatgpt:['ChatGPT','https://chatgpt.com/'],claude:['Claude','https://claude.ai/new']};
+const iaModo=()=>{try{return localStorage.getItem(IAK)||'copiar:gemini'}catch(e){return 'copiar:gemini'}};
+function chaves(){for(const st of[sessionStorage,localStorage]){try{const v=JSON.parse(st.getItem(CHK)||'null');if(v)return v}catch(e){}}return{}}
+function salvaChaves(c,lembrar){try{sessionStorage.removeItem(CHK);localStorage.removeItem(CHK);(lembrar?localStorage:sessionStorage).setItem(CHK,JSON.stringify(c))}catch(e){}}
+$('iaSel').innerHTML=OPC_IA.map(o=>`<option value="${o[0]}">${o[1]}</option>`).join('');$('iaSel').value=iaModo();
+$('iaSel').addEventListener('change',()=>{const v=$('iaSel').value;try{localStorage.setItem(IAK,v)}catch(e){}
+  const c=chaves();if((v==='gemini'&&!c.gemini)||(v==='claude'&&!c.claude))abrirChaves();msg('iaSt','IA: '+OPC_IA.find(o=>o[0]===v)[1].replace(/^\S+\s/,''),'ok')});
+function abrirChaves(){const c=chaves();$('chGem').value=c.gemini||'';$('chCla').value=c.claude||'';let lem=false;try{lem=!!localStorage.getItem(CHK)}catch(e){}$('chLembrar').checked=lem;msg('chSt','');$('chModal').classList.remove('hidden')}
+$('iaChaves').addEventListener('click',abrirChaves);
+$('chCanc').addEventListener('click',()=>$('chModal').classList.add('hidden'));
+$('chOk').addEventListener('click',()=>{salvaChaves({gemini:tr($('chGem').value),claude:tr($('chCla').value)},$('chLembrar').checked);$('chModal').classList.add('hidden');msg('iaSt','Chaves salvas'+($('chLembrar').checked?' neste aparelho.':' até fechar a aba.'),'ok')});
+$('chApagar').addEventListener('click',()=>{try{sessionStorage.removeItem(CHK);localStorage.removeItem(CHK)}catch(e){}$('chGem').value='';$('chCla').value='';msg('chSt','Chaves apagadas deste aparelho.','ok')});
+const paraB64=b=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.onerror=no;r.readAsDataURL(b)});
+let cpPend=null;
+function copiarColar(prompt,imgs,alvo){
+  return new Promise((ok,no)=>{
+    const copia=()=>navigator.clipboard?navigator.clipboard.writeText(prompt):Promise.reject();
+    copia().catch(()=>{$('cpResp').value=prompt;});
+    const pref=LINKS_IA[alvo]||LINKS_IA.gemini;
+    $('cpLinks').innerHTML=[alvo,...Object.keys(LINKS_IA).filter(k=>k!==alvo)].map((k,i)=>`<a class="btn ${i?'ghost':'pri'}" href="${LINKS_IA[k][1]}" target="_blank" rel="noopener">Abrir ${LINKS_IA[k][0]}</a>`).join('');
+    $('cpImgs').classList.toggle('hidden',!imgs.length);$('cpImgs').innerHTML=imgs.length?`Na IA, <b>anexe também</b> as ${imgs.length} imagem(ns) ou PDF do documento que você enviou aqui (o texto copiado não leva imagens).`:'';
+    $('cpResp').value='';cpPend={ok,no,prompt};$('cpModal').classList.remove('hidden');
+  });
+}
+$('cpRecopiar').addEventListener('click',async()=>{if(!cpPend)return;try{await navigator.clipboard.writeText(cpPend.prompt);$('cpRecopiar').textContent='✅ Copiado'}catch(e){$('cpResp').value=cpPend.prompt;$('cpResp').select()}setTimeout(()=>$('cpRecopiar').textContent='📋 Copiar o pedido de novo',2500)});
+$('cpOk').addEventListener('click',()=>{const t=tr($('cpResp').value);if(!t||t===cpPend.prompt){$('cpResp').focus();return}$('cpModal').classList.add('hidden');const p=cpPend;cpPend=null;p.ok(t)});
+$('cpCanc').addEventListener('click',()=>{$('cpModal').classList.add('hidden');const p=cpPend;cpPend=null;if(p)p.no(new Error('Pedido à IA cancelado.'))});
+async function pedirIA(prompt,imgs,stId,soImg){
+  const modo=iaModo(),c=chaves();imgs=(imgs||[]).slice(0,8);
+  if(modo==='off')throw new Error('A IA está desligada. Escolha uma IA no seletor "IA:" (o copiar e colar é grátis e sem chave) ou preencha os campos à mão.');
+  if(modo.startsWith('copiar'))return copiarColar(prompt,imgs,modo.split(':')[1]);
+  if(modo==='navegador'){
+    if(!('LanguageModel' in window))throw new Error('Este navegador não tem IA embutida. Escolha outra IA no seletor.');
+    if(imgs.length&&soImg)throw new Error('A IA do navegador não lê imagens. Cole o texto do documento ou escolha outra IA.');
+    const ss=await LanguageModel.create();try{return await ss.prompt(prompt)}finally{try{ss.destroy()}catch(e){}}
+  }
+  msg(stId,'A IA está escrevendo…');
+  if(modo==='gemini'){
+    if(!c.gemini){abrirChaves();throw new Error('Informe a chave gratuita do Gemini (🔑 Chaves).')}
+    const parts=[{text:prompt}];for(const b of imgs)parts.push({inlineData:{mimeType:b.type||'image/jpeg',data:await paraB64(b)}});
+    const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent',{method:'POST',referrerPolicy:'no-referrer',headers:{'Content-Type':'application/json','x-goog-api-key':c.gemini},body:JSON.stringify({contents:[{role:'user',parts}],generationConfig:{temperature:.3}})});
+    if(r.status===429)throw new Error('Limite gratuito do Gemini atingido. Tente mais tarde ou use o copiar e colar.');
+    if(r.status===400||r.status===403)throw new Error('Chave do Gemini recusada. Confira em 🔑 Chaves.');
+    if(!r.ok)throw new Error('Erro '+r.status+' ao chamar o Gemini.');
+    const j=await r.json(),t=j&&j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts.map(p=>p.text||'').join('');
+    if(!t)throw new Error('O Gemini não devolveu texto.');return t;
+  }
+  if(modo==='claude'){
+    if(!c.claude){abrirChaves();throw new Error('Informe a chave da API do Claude (🔑 Chaves).')}
+    const content=[];for(const b of imgs)content.push({type:'image',source:{type:'base64',media_type:b.type||'image/jpeg',data:await paraB64(b)}});content.push({type:'text',text:prompt});
+    const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',referrerPolicy:'no-referrer',headers:{'content-type':'application/json','x-api-key':c.claude,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:'claude-sonnet-5-5',max_tokens:8000,temperature:.3,messages:[{role:'user',content}]})});
+    const j=await r.json().catch(()=>({})),em=j&&j.error&&j.error.message?' ('+j.error.message+')':'';
+    if(r.status===401)throw new Error('Chave do Claude recusada. Confira em 🔑 Chaves.');
+    if(r.status===429)throw new Error('Limite de uso do Claude atingido. Tente mais tarde ou troque de IA.');
+    if(r.status===400&&/credit/i.test(em))throw new Error('Sem créditos na conta da API do Claude. Use o copiar e colar no Claude (grátis).');
+    if(!r.ok)throw new Error('Erro '+r.status+' ao chamar o Claude'+em+'.');
+    const t=(j.content||[]).filter(x=>x.type==='text').map(x=>x.text).join('');if(!t)throw new Error('O Claude não devolveu texto.');return t;
+  }
+  throw new Error('Escolha uma IA no seletor.');
+}
+const json=t=>{const a=t.indexOf('{'),b=t.lastIndexOf('}');if(a<0||b<a)throw new Error('A IA não devolveu os dados no formato esperado. Tente de novo.');return JSON.parse(t.slice(a,b+1))};
+const normData=v=>{v=tr(v);let m=v.match(/^(\d{4})-(\d{2})-(\d{2})/);if(m)return m[0];m=v.match(/(\d{1,2})\/(\d{1,2})\/(\d{2,4})/);if(m){const a=m[3].length===2?'20'+m[3]:m[3];return `${a}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`}return ''};
+const normHora=v=>{const m=tr(v).match(/(\d{1,2})\s*[:hH]\s*(\d{2})/);return m?`${m[1].padStart(2,'0')}:${m[2]}`:''};
+function aplica(o,alvo){Object.keys(alvo).forEach(k=>{if(typeof o[k]!=='string')return;let v=o[k];if(k==='data')v=normData(v);if(k==='hora')v=normHora(v);if(v||!['fonte','local','lema','fecho'].includes(k))alvo[k]=v})}
+$('gerar').addEventListener('click',async()=>{
+  const b=$('gerar');
+  if(!DOCS.length&&!tr($('docTxt').value)){msg('iaSt','Anexe o BO, BOS ou RAT, ou cole o texto do documento.','err');return}
+  b.disabled=true;msg('iaSt','Lendo o documento…');
+  if(TIPOS[tipo].lista&&DOCS.length>1){try{await gerarVarios()}catch(e){msg('iaSt',e.message||'Não foi possível gerar.','err')}b.disabled=false;return}
+  try{
+    const{txt,imgs}=await lerDocs();
+    if(!txt&&!imgs.length)throw new Error('Não encontrei texto no documento. Tente uma foto mais nítida ou cole o texto.');
+    msg('iaSt','A IA está redigindo o release…');
+    const T=TIPOS[tipo];
+    const p=`Você é o redator da Seção de Comunicação Organizacional (P5) do 34º Batalhão de Polícia Militar de Minas Gerais (34º BPM / 1ª RPM, regiões Noroeste e Pampulha de Belo Horizonte). Transforme o documento policial abaixo (REDS/BO, BOS ou RAT) em dados para um release do tipo "${T.nome}".
+${$('humano').checked?'Reescreva o histórico melhorando a escrita, com tom humanizado e acolhedor, mantendo a sobriedade institucional.':'Mantenha a redação do histórico o mais próxima possível do documento, corrigindo apenas erros de português.'}
+
+${REGRAS}
+
+Responda APENAS com um objeto JSON (sem comentários e sem markdown) com estas chaves, todas com valores do tipo texto:
+${T.ia}${T.lista?'':', historico (texto em parágrafos separados por \\n\\n)'}
+
+DOCUMENTO:
+"""
+${txt}
+"""${imgs.length?'\n(Também há imagens do documento anexadas: leia-as.)':''}`;
+    const o=json(await pedirIA(p,imgs,'iaSt',!txt));
+    if(T.lista){const its=ST[tipo].itens,ult=its.at(-1),vazio=Object.values(ult).every(v=>!tr(v));const novo=T.vazio();aplica(o,novo);if(vazio)its[its.length-1]=novo;else its.push(novo)}
+    else aplica(o,ST[tipo]);
+    montaForm();render();msg('iaSt','Release gerado. Confira os dados antes de enviar.','ok');
+  }catch(e){msg('iaSt',e.message||'Não foi possível gerar o release.','err')}
+  b.disabled=false;
+});
+$('melhorar').addEventListener('click',async()=>{
+  const b=$('melhorar');const alvo=TIPOS[tipo].lista?ST[tipo].itens:[ST[tipo]];const chave=TIPOS[tipo].lista?'sintese':'historico';
+  const txts=alvo.map(o=>tr(o[chave]));if(!txts.some(Boolean)){msg('st','Escreva o histórico primeiro.','err');return}
+  b.disabled=true;msg('st','Melhorando a escrita…');
+  try{
+    const p=`Você é revisor de textos da comunicação do 34º BPM da PMMG. Melhore a escrita de cada texto abaixo: corrija gramática e pontuação, deixe a leitura fluida e humanizada, mantendo a linguagem institucional. Não acrescente, remova nem altere fatos, nomes, números, horários ou locais. ${chave==='sintese'?'Cada texto deve ser um único parágrafo.':'Use parágrafos curtos separados por \\n\\n.'}
+Responda APENAS com JSON: {"textos": [lista com o mesmo número de textos, na mesma ordem]}.
+TEXTOS:
+${JSON.stringify(txts)}`;
+    const o=json(await pedirIA(p,[],'st'));
+    if(!Array.isArray(o.textos))throw new Error('Resposta inesperada da IA.');
+    alvo.forEach((x,i)=>{if(txts[i]&&typeof o.textos[i]==='string'&&o.textos[i].trim())x[chave]=o.textos[i].trim()});
+    montaForm();render();msg('st','Texto melhorado. Confira antes de enviar.','ok');
+  }catch(e){msg('st',e.message||'Não foi possível melhorar o texto.','err')}
+  b.disabled=false;
+});
+
+/* ---------- Fotos ---------- */
+$('fotos').addEventListener('change',async e=>{
+  for(const f of arquivos(e)){if(!f.type.startsWith('image/'))continue;const url=URL.createObjectURL(f);try{FOTOS[tipo].push({url,img:await carregaImg(url)})}catch(err){URL.revokeObjectURL(url)}}
+  $('fotos').value='';thumbs();arte();
+});
+function thumbs(){$('thumbs').innerHTML=FOTOS[tipo].map((f,i)=>`<figure><img src="${f.url}" alt="Foto ${i+1}"><div class="tb"><button type="button" data-mv="${i}.-1" aria-label="Mover para antes">◀</button><button type="button" data-ed="${i}" aria-label="Desfocar à mão">✎</button><button type="button" data-fx="${i}" aria-label="Remover foto">×</button><button type="button" data-mv="${i}.1" aria-label="Mover para depois">▶</button></div></figure>`).join('')}
+$('thumbs').addEventListener('click',e=>{
+  const F=FOTOS[tipo],x=e.target.dataset.fx,mv=e.target.dataset.mv;
+  if(x!==undefined){URL.revokeObjectURL(F[x].url);F.splice(+x,1)}
+  if(mv){const[i,d]=mv.split('.').map(Number),j=i+d;if(j<0||j>=F.length)return;[F[i],F[j]]=[F[j],F[i]]}
+  thumbs();arte();
+});
+
+/* ---------- Artes (canvas) ---------- */
+let LOGO=null;carregaImg('escudo.png').then(i=>{LOGO=i;arte()}).catch(()=>{});
+const fontes=document.fonts?Promise.all(['700 40px Teko','600 40px Teko','400 30px Rawline','600 30px Rawline','700 30px Rawline','800 40px Rawline','900 40px Rawline'].map(f=>document.fonts.load(f))).catch(()=>{}):Promise.resolve();
+fontes.then(()=>arte());
+const FT=(w,s,f='Rawline')=>`${w} ${s}px "${f}", system-ui, sans-serif`;
+function cover(x,img,X,Y,W,H,z=1,px=.5,py=.5){
+  const iw=img.naturalWidth||img.videoWidth||img.width,ih=img.naturalHeight||img.videoHeight||img.height;if(!iw||!ih)return;
+  const s=Math.max(W/iw,H/ih)*z,dw=iw*s,dh=ih*s;x.save();x.beginPath();x.rect(X,Y,W,H);x.clip();x.drawImage(img,X+(W-dw)*px,Y+(H-dh)*py,dw,dh);x.restore();
+}
+function grade(n,X,Y,W,H,g,largo){
+  const R=[],row=(y,h,k)=>{const w=(W-g*(k-1))/k;for(let i=0;i<k;i++)R.push([X+i*(w+g),y,w,h])};
+  n=Math.min(n,9);
+  if(n===1)R.push([X,Y,W,H]);
+  else if(n===2){if(largo)row(Y,H,2);else{const h=(H-g)/2;row(Y,h,1);row(Y+h+g,h,1)}}
+  else if(n===3){if(largo){const w1=(W-g)*.6,h=(H-g)/2;R.push([X,Y,w1,H],[X+w1+g,Y,W-w1-g,h],[X+w1+g,Y+h+g,W-w1-g,h])}else{const h1=(H-g)*.58;row(Y,h1,1);row(Y+h1+g,H-g-h1,2)}}
+  else if(n===4){const h=(H-g)/2;row(Y,h,2);row(Y+h+g,h,2)}
+  else if(n===5){const h1=(H-g)*.55;row(Y,h1,2);row(Y+h1+g,H-g-h1,3)}
+  else if(n===6){if(largo){const h=(H-g)/2;row(Y,h,3);row(Y+h+g,h,3)}else{const h=(H-2*g)/3;for(let i=0;i<3;i++)row(Y+i*(h+g),h,2)}}
+  else{const rows=Math.ceil(n/3),h=(H-g*(rows-1))/rows;for(let i=0;i<rows;i++)row(Y+i*(h+g),h,Math.min(3,n-i*3))}
+  return R;
+}
+function cabecalho(x,W,h){
+  x.fillStyle='#373435';x.fillRect(0,0,W,h);
+  let tx=44;if(LOGO){const lh=h-44,lw=lh*LOGO.width/LOGO.height;x.drawImage(LOGO,40,22,lw,lh);tx=40+lw+26}
+  x.fillStyle='#D9D2C1';x.font=FT(800,82,'Teko');x.textBaseline='alphabetic';x.fillText('34º BPM',tx,h*.52);
+  x.fillStyle='#D9D2C1';x.font=FT(600,24);x.fillText('POLÍCIA MILITAR DE MINAS GERAIS',tx,h*.52+38);
+  x.fillStyle='#fff';x.font=FT(700,26,'Teko');x.fillText(TIPOS[tipo].nome.toUpperCase(),tx,h*.52+72);
+  x.fillStyle='#A08F63';x.fillRect(0,h-8,W,8);
+  const SEL={destaque:'DESTAQUE',tco:'TCO',folga:'MILITAR DE FOLGA',boas:'BOAS PRÁTICAS',comunitaria:'POLÍCIA COMUNITÁRIA',turno:'TURNO'}[tipo];
+  if(SEL){x.font=FT(700,34,'Teko');const tw=x.measureText(SEL).width+36,bx=W-tw-34,by=30;x.fillStyle=tipo==='tco'?'#373435':'#A08F63';x.fillRect(bx,by,tw,50);x.strokeStyle='#A08F63';x.lineWidth=3;x.strokeRect(bx+1.5,by+1.5,tw-3,47);x.fillStyle=tipo==='tco'?'#F1EEE8':'#1E1C1C';x.textAlign='center';x.fillText(SEL,bx+tw/2,by+38);x.textAlign='left'}
+}
+function rodape(x,W,Y,h){
+  x.fillStyle='#A08F63';x.fillRect(0,Y,W,h);x.fillStyle='#373435';x.textAlign='center';
+  x.font=FT(800,34,'Teko');x.fillText('PMMG 251 ANOS · PRESENÇA QUE PROTEGE',W/2,Y+h/2+4);
+  x.font=FT(600,20);x.fillText('@pmmg.cpc.34bpm  ·  Emergência: 190',W/2,Y+h/2+34);x.textAlign='left';
+}
+function fotosEm(x,X,Y,W,H,largo){
+  const F=FOTOS[tipo];
+  if(!F.length){x.fillStyle='#2E2C2C';x.fillRect(X,Y,W,H);x.fillStyle='#a89f8a';x.textAlign='center';x.font=FT(600,30);x.fillText('Adicione as fotos da ocorrência',X+W/2,Y+H/2);x.textAlign='left';return}
+  grade(F.length,X,Y,W,H,12,largo).forEach((r,i)=>cover(x,F[i].img,...r));
+}
+function desenhaFotos(c){
+  const W=1080,H=+($('fmt')?$('fmt').value:1350)||1350;c.width=W;c.height=H;const x=c.getContext('2d');
+  x.fillStyle='#373435';x.fillRect(0,0,W,H);cabecalho(x,W,200);
+  fotosEm(x,24,224,W-48,H-224-24-120,false);rodape(x,W,H-120,120);
+}
+function linhasRicas(x,linha,max,tam){
+  const segs=[];linha.split(/(\*[^*\n]+\*)/).forEach(p=>{if(!p)return;const b=/^\*[^*]+\*$/.test(p),t=b?p.slice(1,-1):p;t.split(/(\s+)/).forEach(w=>{if(w)segs.push({t:w,b})})});
+  const rows=[];let row=[],w=0;
+  for(const s of segs){x.font=FT(s.b?700:400,tam);const sw=x.measureText(s.t).width;const esp=!s.t.trim();
+    if(w+sw>max&&row.length&&!esp){rows.push(row);row=[];w=0}
+    if(!row.length&&esp)continue;row.push({...s,w:sw});w+=sw}
+  if(row.length||!rows.length)rows.push(row);return rows;
+}
+function desenhaUnico(c){
+  const W=1080,P=60,TW=W-2*P,x=c.getContext('2d');
+  const linhas=texto().split('\n');const iT=linhas.findIndex(l=>l.trim());
+  const titulo=tipo==='tco'?'TCO – TERMO CIRCUNSTANCIADO DE OCORRÊNCIA':(linhas[iT]||'').replace(/\*/g,'').replace(/[\p{Extended_Pictographic}\uFE0F]/gu,'').replace(/\s+/g,' ').trim(),corpo=linhas.slice(iT+1);
+  while(corpo.length&&!corpo[0].trim())corpo.shift();
+  x.font=FT(800,60,'Teko');
+  const tRows=[];{let r='';titulo.split(/\s+/).forEach(w=>{const t=r?r+' '+w:w;if(x.measureText(t).width>TW&&r){tRows.push(r);r=w}else r=t});if(r)tRows.push(r)}
+  const TAM=31,LH=45;const cRows=corpo.map(l=>l.trim()?linhasRicas(x,l,TW,TAM):null);
+  const nF=FOTOS[tipo].length,hF=nF?(nF>3?760:640):0;
+  let H=210+40+tRows.length*64+28+(hF?hF+44:0);cRows.forEach(r=>{H+=r?r.length*LH:LH*.55});H+=40+120;
+  c.width=W;c.height=Math.ceil(H);
+  x.fillStyle='#F1EEE8';x.fillRect(0,0,W,H);cabecalho(x,W,210);
+  let y=210+40+50;x.fillStyle='#373435';x.font=FT(800,60,'Teko');tRows.forEach(r=>{x.fillText(r,P,y);y+=64});
+  x.fillStyle='#A08F63';x.fillRect(P,y-34,160,6);y+=8;
+  if(hF){fotosEm(x,P,y,TW,hF,true);y+=hF+44}
+  y+=TAM;
+  cRows.forEach(r=>{if(!r){y+=LH*.55;return}r.forEach(row=>{let xx=P;row.forEach(s=>{x.font=FT(s.b?700:400,TAM);x.fillStyle=s.b?'#6E5F3A':'#1b1a16';x.fillText(s.t,xx,y);xx+=s.w});y+=LH})});
+  rodape(x,W,H-120,120);
+}
+let modoArte='fotos';const cvArte=document.createElement('canvas');
+function arte(){
+  if($('rel').classList.contains('hidden'))return;
+  try{(modoArte==='fotos'?desenhaFotos:desenhaUnico)(cvArte);$('arteImg').src=cvArte.toDataURL('image/jpeg',.9)}catch(e){msg('arteSt','Não foi possível desenhar a arte: '+e.message,'err')}
+}
+$('fmt').addEventListener('change',arte);
+document.querySelectorAll('[data-arte]').forEach(b=>b.addEventListener('click',()=>{modoArte=b.dataset.arte;$('fmtL').classList.toggle('hidden',modoArte!=='fotos');document.querySelectorAll('[data-arte]').forEach(o=>o.setAttribute('aria-selected',String(o===b)));arte()}));
+const blobArte=()=>new Promise(ok=>{arte();cvArte.toBlob(ok,'image/png')});
+async function baixar(nome,data,stId){
+  try{const u=URL.createObjectURL(data),a=document.createElement('a');a.href=u;a.download=nome;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);msg(stId,'Arquivo salvo em Downloads.','ok')}
+  catch(e){msg(stId,'Não foi possível salvar: toque e segure na imagem para salvar.','err')}
+}
+const slug=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\w]+/g,'-').replace(/^-|-$/g,'').toLowerCase().slice(0,50);
+$('baixar').addEventListener('click',async()=>{const b=await blobArte();baixar(`release-34bpm-${tipo}-${modoArte}-${slug(texto().split('\n')[0])||'arte'}.png`,b,'arteSt')});
+$('copImg').addEventListener('click',async()=>{try{const b=await blobArte();await navigator.clipboard.write([new ClipboardItem({'image/png':b})]);msg('arteSt','Imagem copiada: cole na conversa do WhatsApp.','ok')}catch(e){msg('arteSt','Este navegador não permite copiar imagens. Use Baixar imagem.','err')}});
+
+/* =========================================================
+   PRODUÇÃO DE VÍDEO
+   ========================================================= */
+const PRE={
+ destaque:{tit:'OCORRÊNCIA DE DESTAQUE',tag:'34º BPM // OCORRÊNCIA',obj:'Vídeo curto, factual e confiável que informe a população sobre uma ocorrência relevante atendida pelo 34º BPM, destacando a resposta rápida da tropa e o resultado alcançado (prisões, recuperação de bens, apoio às vítimas).',tom:'sóbrio, firme e informativo, sem sensacionalismo',trilha:'instrumental cinematográfica, com leve tensão no início (percussão grave, cordas em staccato, 100–120 BPM) que se resolve em tom de conquista no desfecho',cuid:'Desfoque rostos de vítimas, testemunhas, crianças, adolescentes e autores (salvo autorização formal), placas de veículos particulares e dados pessoais em documentos. Exiba armas e materiais apreendidos em plano fixo e informativo, nunca de forma espetacularizada.',hash:'#PMMG #34BPM #OcorrênciaDeDestaque #PresençaQueProtege #Ligue190',post:'O 34º BPM atuou com rapidez e deu uma resposta firme à ocorrência. Atitude suspeita? Ligue 190.'},
+ folga:{tit:'POLICIAL MILITAR DE FOLGA',tag:'34º BPM // 24 HORAS POLICIAL',obj:'Vídeo curto que registre, com respeito e sobriedade, uma ocorrência envolvendo policial militar de folga, reforçando o compromisso permanente do policial com a sociedade e o apoio institucional à tropa.',tom:'respeitoso, sóbrio e humano',trilha:'instrumental reflexiva (piano + cordas suaves, 80–95 BPM), sem batidas agressivas',cuid:'Preserve a identidade do policial militar de folga (rosto desfocado, sem nome completo, número de polícia, lotação, residência ou família), salvo autorização expressa do militar e do Comando. Não exponha vítimas, autores nem menores.',hash:'#PMMG #34BPM #PolicialMilitar #CompromissoPermanente #PresençaQueProtege',post:'Mesmo de folga, o compromisso com a sociedade continua. A PMMG está ao lado de quem protege Minas.'},
+ boas:{tit:'BOAS PRÁTICAS',tag:'34º BPM // CAPACITAÇÃO',obj:'Vídeo curto que valorize a capacitação e as boas práticas dos militares do 34º BPM, mostrando a busca contínua por excelência no serviço prestado à comunidade.',tom:'inspirador, profissional e motivador',trilha:'corporativa/inspiracional moderna (piano + sintetizador/cordas + batida eletrônica leve, 95–115 BPM), confiante e positiva',cuid:'Não exiba conteúdo de instrução reservado, telas de sistemas policiais, técnicas operacionais sigilosas nem dados pessoais de instrutores e instruendos sem autorização.',hash:'#PMMG #34BPM #BoasPráticas #Capacitação #PresençaQueProtege',post:'Capacitação contínua para servir cada vez melhor. O 34º BPM investe em quem protege a comunidade.'},
+ comunitaria:{tit:'POLÍCIA E COMUNIDADE',tag:'34º BPM // POLÍCIA COMUNITÁRIA',obj:'Vídeo curto, alegre e acolhedor que mostre a aproximação entre o 34º BPM e a comunidade, reforçando a parceria e a sensação de segurança. Mensagem central: "Segurança se faz em parceria: Polícia Militar e comunidade."',tom:'próximo, caloroso e positivo',trilha:'instrumental leve e alegre (violão + palmas + batida suave, 100–120 BPM)',cuid:'Só exiba rostos de crianças e adolescentes com autorização dos responsáveis; caso contrário, desfoque. Evite placas de veículos e fachadas que identifiquem residências.',hash:'#PMMG #34BPM #PolíciaComunitária #RedeDeVizinhosProtegidos #SegurançaÉParceria',post:'Presença, diálogo e parceria: o 34º BPM perto de você. Atitude suspeita? Ligue 190.'},
+ tco:{tit:'TERMO CIRCUNSTANCIADO',tag:'34º BPM // TCO',obj:'Vídeo curto e informativo que mostre a atuação preventiva do 34º BPM em infrações de menor potencial ofensivo resolvidas com a lavratura do Termo Circunstanciado de Ocorrência (TCO), reforçando a presença policial e a orientação ao cidadão.',tom:'objetivo, educativo e institucional',trilha:'instrumental de noticiário, discreta e firme (pulsação eletrônica, 100–115 BPM)',cuid:'Não identifique autores, vítimas nem testemunhas (rostos desfocados, sem nomes, placas ou endereços). Objetos apreendidos em plano fixo e informativo. Não trate o autor do fato como condenado: o TCO é encaminhado ao Juizado Especial Criminal.',hash:'#PMMG #34BPM #TCO #PresençaQueProtege #Ligue190',post:'Presença que previne: o 34º BPM atua também nas ocorrências de menor potencial ofensivo, com a lavratura do TCO no local. Atitude suspeita? Ligue 190.'},
+ turno:{tit:'RESUMO DO TURNO',tag:'34º BPM // PASSAGEM DE TURNO',obj:'Vídeo curto que resuma, de forma clara e objetiva, as principais ocorrências do turno no 34º BPM, prestando contas à população.',tom:'objetivo, claro e institucional',trilha:'instrumental de noticiário (pulsação eletrônica e sintetizador, 105–120 BPM)',cuid:'Desfoque rostos de vítimas, testemunhas, menores e autores, placas de veículos particulares e dados pessoais.',hash:'#PMMG #34BPM #ResumoDoTurno #PresençaQueProtege #Ligue190',post:'Confira o resumo das principais ocorrências do turno no 34º BPM. Atitude suspeita? Ligue 190.'}
+};
+const VK='video-34bpm-v1';
+let V={tipo:'destaque',titulo:'',nome:'',tag:'',post:'',din:true,marca:true,sfx:true,res:'1080'};
+try{Object.assign(V,JSON.parse(localStorage.getItem(VK)||'{}'))}catch(e){}
+const VI=[];let vMus=null,vBlob=null,vSRT='',idSeq=0;
+$('vTipo').innerHTML=TIPO_IDS.map(t=>`<option value="${t}">${TIPOS[t].nome}</option>`).join('');
+function vPadrao(t){const P=PRE[t];return{titulo:P.tit,tag:P.tag,post:P.post+'\n\n'+P.hash}}
+if(!V.titulo){Object.assign(V,vPadrao(V.tipo))}
+const VMAP={vTipo:'tipo',vTitulo:'titulo',vNome:'nome',vTag:'tag',vPost:'post',vRes:'res'};
+function vCampos(){Object.entries(VMAP).forEach(([id,k])=>$(id).value=V[k]??'');$('vDin').checked=V.din;$('vMarca').checked=V.marca;$('vSfx').checked=V.sfx}
+const vSalvar=()=>{try{localStorage.setItem(VK,JSON.stringify(V))}catch(e){}};
+Object.entries(VMAP).forEach(([id,k])=>$(id).addEventListener('input',()=>{
+  const antes=V.tipo;V[k]=$(id).value;
+  if(k==='tipo'&&antes!==V.tipo){const a=vPadrao(antes),n=vPadrao(V.tipo);['titulo','tag','post'].forEach(c=>{if(!tr(V[c])||V[c]===a[c])V[c]=n[c]});vCampos()}
+  vSalvar();vComando();if(!RUN)vQuadro();
+}));
+[['vDin','din'],['vMarca','marca'],['vSfx','sfx']].forEach(([id,k])=>$(id).addEventListener('change',()=>{V[k]=$(id).checked;vSalvar();if(!RUN)vQuadro()}));
+$('vMus').addEventListener('change',()=>{vMus=$('vMus').files[0]||null;vComando()});
+
+const durDe=it=>it.kind==='img'?Math.max(.5,+it.dur||3):Math.max(.3,(+it.fim||it.total)-(+it.ini||0));
+$('vMidia').addEventListener('change',async e=>{
+  for(const f of arquivos(e)){
+    const url=URL.createObjectURL(f),base={id:++idSeq,url,nome:f.name,fala:'',cTit:'',cItens:'',rec:false,lt:false};
+    if(f.type.startsWith('image/')){try{VI.push({...base,kind:'img',img:await carregaImg(url),dur:3})}catch(err){URL.revokeObjectURL(url)}}
+    else if(f.type.startsWith('video/')||/\.(mp4|mov|m4v|webm)$/i.test(f.name)){
+      const v=document.createElement('video');v.preload='metadata';v.muted=true;v.src=url;
+      const d=await new Promise(ok=>{v.onloadedmetadata=()=>ok(v.duration);v.onerror=()=>ok(0)});
+      if(!d||!isFinite(d)){URL.revokeObjectURL(url);msg('vSt',`Não consegui abrir ${f.name} neste navegador.`,'err');continue}
+      VI.push({...base,kind:'vid',total:+d.toFixed(2),ini:0,fim:+d.toFixed(2),lt:!VI.some(x=>x.kind==='vid')&&!!tr(V.nome)});
+    }else URL.revokeObjectURL(url);
+  }
+  $('vMidia').value='';vLista();vComando();vQuadro();
+});
+function vLista(){
+  $('vLista').innerHTML=VI.map((it,i)=>`<div class="vitem">${it.kind==='img'?`<img class="mini" src="${it.url}" alt="">`:`<video class="mini" src="${it.url}#t=0.5" muted playsinline preload="metadata"></video>`}
+  <div><div class="vtop"><span class="tag">${i+1} · ${it.kind==='img'?'FOTO':'TAKE'}</span><b>${esc(it.nome)}</b><button type="button" data-vm="${i}.-1" aria-label="Subir">↑</button><button type="button" data-vm="${i}.1" aria-label="Descer">↓</button><button type="button" data-vx="${i}" aria-label="Remover">×</button></div>
+  <div class="g3">${it.kind==='img'?`<label>Duração (s)<input type="number" min="0.5" step="0.5" data-vi="${i}.dur" value="${it.dur}"></label>`:`<label>Início (s)<input type="number" min="0" step="0.1" max="${it.total}" data-vi="${i}.ini" value="${it.ini}"></label><label>Fim (s)<input type="number" min="0" step="0.1" max="${it.total}" data-vi="${i}.fim" value="${it.fim}"></label>`}</div>
+  <label>${it.kind==='img'?'Legenda na tela':'Fala do take (transcrição)'}<textarea data-vi="${i}.fala" placeholder="${it.kind==='img'?'Ex.: Equipe recupera *veículo* roubado':'Digite o que foi dito. *Palavra* = destaque cáqui'}">${esc(it.fala)}</textarea></label>
+  <div class="fgrid"><label>Cartela: título<input data-vi="${i}.cTit" value="${esc(it.cTit)}" placeholder="Ex.: DICA 1 | TRANQUE TUDO ou EMERGÊNCIA: 190"></label><label>Cartela: itens (separe por ;)<input data-vi="${i}.cItens" value="${esc(it.cItens)}" placeholder="Portas; Janelas; Portões"></label></div>
+  <div class="g3"><label class="chk"><input type="checkbox" data-vi="${i}.rec"${it.rec?' checked':''}> Moldura REC (B-roll)</label>${it.kind==='vid'?`<label class="chk"><input type="checkbox" data-vi="${i}.lt"${it.lt?' checked':''}> Nome do apresentador</label>`:''}</div></div></div>`).join('')||'<p class="note">Nenhuma mídia ainda. A abertura com o brasão e a vinheta final entram automaticamente.</p>';
+}
+$('vLista').addEventListener('input',e=>{const p=e.target.dataset.vi;if(!p)return;const[i,k]=p.split('.');const it=VI[+i];
+  if(e.target.type==='checkbox')it[k]=e.target.checked;else if(e.target.type==='number'){let v=parseFloat(e.target.value);if(isNaN(v))return;if(it.kind==='vid')v=Math.min(Math.max(0,v),it.total);it[k]=v}else it[k]=e.target.value;
+  vComando();if(!RUN)vQuadro(+i);
+});
+$('vLista').addEventListener('click',e=>{const m=e.target.dataset.vm,x=e.target.dataset.vx;
+  if(x!==undefined){URL.revokeObjectURL(VI[x].url);VI.splice(+x,1)}
+  if(m){const[i,d]=m.split('.').map(Number),j=i+d;if(j<0||j>=VI.length)return;[VI[i],VI[j]]=[VI[j],VI[i]]}
+  if(x!==undefined||m){vLista();vComando();vQuadro()}
+});
+
+/* --- desenho dos quadros (coordenadas em 1080×1920) --- */
+const AMAR='#E3CB86',NAVY='#373435',OURO='#A08F63';
+const ABERT=2.8;
+function quebra(x,t,max){const out=[];let r='';t.split(/\s+/).filter(Boolean).forEach(w=>{const n=r?r+' '+w:w;if(x.measureText(n).width>max&&r){out.push(r);r=w}else r=n});if(r)out.push(r);return out}
+function espac(x,v){if('letterSpacing' in x)x.letterSpacing=v}
+function vAbertura(x,t){
+  const g=x.createRadialGradient(540,820,40,540,820,1250);g.addColorStop(0,'#5a5350');g.addColorStop(.45,NAVY);g.addColorStop(1,'#141313');
+  x.fillStyle=g;x.fillRect(0,0,1080,1920);
+  x.globalAlpha=.06;x.fillStyle='#fff';for(let i=0;i<1920;i+=6)x.fillRect(0,i,1080,1);x.globalAlpha=1;
+  const p=Math.min(1,t/.6),e=1-Math.pow(1-p,3),s=.8+.2*e+t*.015;
+  if(LOGO){const lw=520*s,lh=lw*LOGO.height/LOGO.width;x.save();x.globalAlpha=p;x.shadowColor='rgba(160,143,99,.8)';x.shadowBlur=70;x.drawImage(LOGO,540-lw/2,800-lh/2,lw,lh);x.restore()}
+  const fl=Math.max(0,1-Math.abs(t-.55)/.22);if(fl>0){x.fillStyle=`rgba(255,255,255,${fl*.6})`;x.fillRect(0,0,1080,1920)}
+  if(t>.8){const a=Math.min(1,(t-.8)/.45);x.save();x.globalAlpha=a;x.textAlign='center';x.font=FT(800,96,'Teko');espac(x,'6px');
+    const ls=quebra(x,up(V.titulo)||'34º BPM',940);let y=1260+(1-a)*30;ls.forEach((l,i)=>{x.fillStyle=i===0?'#fff':'#D9D2C1';x.fillText(l,540,y);y+=100});
+    espac(x,'0px');x.fillStyle=OURO;x.fillRect(540-170*a,y-62,340*a,5);
+    x.font=FT(700,34);x.fillStyle='#D9D2C1';espac(x,'8px');x.fillText('34º BPM · PMMG',540,y);espac(x,'0px');x.restore()}
+}
+function chunks(fala){
+  const ws=String(fala||'').split(/\s+/).filter(Boolean).map(w=>({t:w.replace(/\*/g,''),k:/\*/.test(w)||(/\p{Lu}{2,}/u.test(w)&&w===w.toUpperCase())}));
+  const out=[];let c=[];ws.forEach(w=>{c.push(w);const len=c.reduce((s,z)=>s+z.t.length,0);if(c.length>=3||(c.length>=2&&len>14)){out.push(c);c=[]}});if(c.length)out.push(c);return out;
+}
+function tempos(ch,dur){const a=.15,b=Math.max(a+.2,dur-.15),tot=ch.reduce((s,c)=>s+c.reduce((q,w)=>q+w.t.length+2,0),0)||1;let t=a;return ch.map(c=>{const d=(b-a)*c.reduce((q,w)=>q+w.t.length+2,0)/tot;const r=[t,t+d];t+=d;return r})}
+function vLegenda(x,it,t,dur){
+  const ch=chunks(it.fala);if(!ch.length)return;const tm=tempos(ch,dur);const i=tm.findIndex(([a,b])=>t>=a&&t<b);if(i<0)return;
+  const c=ch[i],pop=Math.min(1,(t-tm[i][0])/.12),sc=.88+.12*pop;
+  x.save();x.font=FT(900,80,'Rawline');const ws=c.map(w=>({...w,u:w.t.toUpperCase()}));const sp=x.measureText(' ').width;
+  let lines=[[]],lw=[0];ws.forEach(w=>{const m=x.measureText(w.u).width;const L=lines.length-1;if(lw[L]+m>960&&lines[L].length){lines.push([]);lw.push(0)}const K=lines.length-1;lines[K].push({...w,m});lw[K]+=m+sp});
+  x.translate(540,1480);x.scale(sc,sc);x.shadowColor='rgba(0,0,0,.7)';x.shadowBlur=18;x.shadowOffsetY=4;x.textBaseline='middle';
+  lines.forEach((ln,li)=>{let xx=-(lw[li]-sp)/2;const y=(li-(lines.length-1)/2)*92;ln.forEach(w=>{x.fillStyle=w.k?AMAR:'#fff';x.fillText(w.u,xx,y);xx+=w.m+sp})});
+  x.restore();
+}
+function vCartela(x,it,t,dur){
+  const tit=tr(it.cTit);if(!tit||t<.5||t>dur-.15)return;
+  const p=Math.min(1,(t-.5)/.3),e=1-Math.pow(1-p,3),itens=tr(it.cItens).split(';').map(s=>s.trim()).filter(Boolean);
+  x.save();x.globalAlpha=e;x.translate(0,(1-e)*50);
+  if(!itens.length&&/190/.test(tit)){
+    x.fillStyle='rgba(55,52,53,.93)';x.fillRect(110,520,860,700);x.fillStyle=AMAR;x.fillRect(110,520,860,110);
+    x.fillStyle='#000';x.textAlign='center';x.font=FT(900,58,'Rawline');x.fillText(up(tit.replace(/:?\s*190/,''))||'EMERGÊNCIA',540,598);
+    x.fillStyle=AMAR;x.font=FT(900,300,'Rawline');x.fillText('190',540,960);
+    x.font=FT(700,40);x.fillStyle='#fff';x.fillText('☎  LIGUE E DENUNCIE',540,1060);
+    if(LOGO){const lw=90,lh=lw*LOGO.height/LOGO.width;x.drawImage(LOGO,540-lw/2,1095,lw,lh)}
+    x.restore();return}
+  x.font=FT(800,42,'Rawline');const rows=[];itens.forEach(s=>quebra(x,s.toUpperCase(),680).forEach((l,j)=>rows.push({l,ini:j===0})));
+  const h=110+30+rows.length*62+(rows.length?20:0),y0=560;
+  x.fillStyle='rgba(55,52,53,.92)';x.fillRect(90,y0,900,h);x.fillStyle=AMAR;x.fillRect(90,y0,900,110);
+  x.fillStyle='#000';x.font=FT(900,50,'Rawline');const tl=quebra(x,up(tit),840);x.font=FT(900,tl.length>1?38:50,'Rawline');
+  tl.slice(0,2).forEach((l,i)=>x.fillText(l,124,y0+(tl.length>1?48+i*44:72)));
+  let y=y0+110+30+42;rows.forEach(r=>{if(r.ini){x.fillStyle=AMAR;x.font=FT(900,46,'Rawline');x.fillText('✓',130,y)}x.fillStyle='#fff';x.font=FT(800,42,'Rawline');x.fillText(r.l,200,y);y+=62});
+  x.restore();
+}
+function vRec(x,tAbs){
+  x.save();const g=x.createRadialGradient(540,960,500,540,960,1200);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.55)');x.fillStyle=g;x.fillRect(0,0,1080,1920);
+  x.strokeStyle='rgba(255,255,255,.9)';x.lineWidth=4;const m=56,L=70;
+  [[m,m,1,1],[1080-m,m,-1,1],[m,1920-m,1,-1],[1080-m,1920-m,-1,-1]].forEach(([a,b,sx,sy])=>{x.beginPath();x.moveTo(a,b+sy*L);x.lineTo(a,b);x.lineTo(a+sx*L,b);x.stroke()});
+  if(Math.floor(tAbs*2)%2===0){x.fillStyle='#e0262f';x.beginPath();x.arc(112,128,13,0,7);x.fill()}
+  x.fillStyle='#fff';x.font=FT(700,38);x.textBaseline='middle';x.fillText('REC',136,130);
+  const f=Math.floor(tAbs*30)%30,s=Math.floor(tAbs),tc=[Math.floor(s/3600),Math.floor(s/60)%60,s%60,f].map(v=>String(v).padStart(2,'0')).join(':');
+  x.textAlign='right';x.font=FT(600,32,'Rawline');x.fillText(tc,1080-100,130);
+  x.textAlign='center';x.font=FT(600,26);espac(x,'7px');x.globalAlpha=.9;x.fillText(up(V.tag),540,1920-100);espac(x,'0px');x.restore();
+}
+function vMarca(x,rec){if(!V.marca||!LOGO)return;const lw=96,lh=lw*LOGO.height/LOGO.width;x.save();x.globalAlpha=.35;x.drawImage(LOGO,rec?540-lw/2:1080-lw-50,rec?70:60,lw,lh);x.restore()}
+function vLT(x,t){
+  const nome=up(V.nome);if(!nome||t>4.6)return;const p=Math.min(1,t/.4),q=t>4.2?1-(t-4.2)/.4:1,e=(1-Math.pow(1-p,3))*q;
+  x.save();x.globalAlpha=Math.max(0,q);const X=-780+840*e;x.fillStyle='rgba(55,52,53,.94)';x.fillRect(X,1150,780,150);x.fillStyle=OURO;x.fillRect(X+780-10,1150,10,150);x.fillRect(X,1150,780,4);x.fillRect(X,1296,780,4);
+  x.fillStyle='#fff';x.font=FT(800,56,'Teko');x.fillText(nome,X+90,1222);x.fillStyle='#D9D2C1';x.font=FT(700,30);x.fillText('34º BPM – PMMG',X+90,1268);x.restore();
+}
+function vQuadroItem(x,it,el,t,dur,tAbs){
+  x.fillStyle='#000';x.fillRect(0,0,1080,1920);
+  let z=1,px=.5,py=.5;
+  if(it.kind==='img'){const k=t/dur;z=1.04+.1*k;px=.5+.08*(k-.5)*(it.id%2?1:-1)}
+  else if(V.din){const n=Math.floor(t/2.4);z=n%2?1.09:1;py=n%3===2?.42:.5}
+  cover(x,el,0,0,1080,1920,z,px,py);
+  if(it.rec)vRec(x,tAbs);
+  vMarca(x,it.rec);
+  if(it.lt)vLT(x,t);
+  vCartela(x,it,t,dur);vLegenda(x,it,t,dur);
+}
+function vQuadro(idx){
+  const c=$('vc'),x=c.getContext('2d');x.setTransform(c.width/1080,0,0,c.width/1080,0,0);
+  if(idx===undefined||!VI[idx]){vAbertura(x,2.2);return}
+  const it=VI[idx];if(it.kind==='img'){const d=durDe(it);vQuadroItem(x,it,it.img,d*.5,d,0)}
+  else{const v=document.createElement('video');v.muted=true;v.src=it.url;v.currentTime=(+it.ini||0)+.3;v.onseeked=()=>vQuadroItem(x,it,v,.3+1.2,durDe(it),0)}
+}
+
+/* --- motor de gravação --- */
+let RUN=null;
+const mimeVid=()=>{for(const m of['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4;codecs=avc1,mp4a','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'])if(window.MediaRecorder&&MediaRecorder.isTypeSupported(m))return m;return ''};
+function sfx(ac,bus){
+  const t=ac.currentTime,n=ac.createBuffer(1,Math.floor(ac.sampleRate*.7),ac.sampleRate),d=n.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length);
+  const s=ac.createBufferSource();s.buffer=n;const f=ac.createBiquadFilter();f.type='bandpass';f.Q.value=.8;f.frequency.setValueAtTime(300,t);f.frequency.exponentialRampToValueAtTime(3500,t+.5);
+  const g=ac.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.45,t+.35);g.gain.exponentialRampToValueAtTime(.0001,t+.65);s.connect(f).connect(g).connect(bus);s.start(t);
+  const o=ac.createOscillator();o.frequency.setValueAtTime(120,t+.52);o.frequency.exponentialRampToValueAtTime(38,t+1.4);const g2=ac.createGain();g2.gain.setValueAtTime(.0001,t+.5);g2.gain.exponentialRampToValueAtTime(.9,t+.55);g2.gain.exponentialRampToValueAtTime(.0001,t+1.5);o.connect(g2).connect(bus);o.start(t+.5);o.stop(t+1.6);
+}
+const laco=fn=>new Promise(ok=>{const p=()=>{if(RUN.stop||fn()===false)return ok();requestAnimationFrame(p)};p()});
+const esperaEv=(el,ev)=>new Promise(ok=>{const f=()=>{el.removeEventListener(ev,f);ok()};el.addEventListener(ev,f)});
+function vSegs(){return[{k:'ab',dur:ABERT},...VI.map(it=>({k:it.kind,it,dur:durDe(it)})),{k:'fech',dur:4.93}]}
+function srt(){
+  const f=s=>{const ms=Math.round(s*1000),h=Math.floor(ms/36e5),m=Math.floor(ms/6e4)%60,se=Math.floor(ms/1000)%60;return `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(se).padStart(2,'0')},${String(ms%1000).padStart(3,'0')}`};
+  let t=ABERT,n=0,out=[];VI.forEach(it=>{const d=durDe(it),ch=chunks(it.fala);tempos(ch,d).forEach(([a,b],i)=>out.push(`${++n}\n${f(t+a)} --> ${f(t+b)}\n${ch[i].map(w=>w.t.toUpperCase()).join(' ')}\n`));t+=d});return out.join('\n');
+}
+async function vRodar(gravar){
+  if(RUN)return;
+  const c=$('vc'),W=V.res==='720'?720:1080;c.width=W;c.height=W*16/9;const x=c.getContext('2d');x.setTransform(W/1080,0,0,W/1080,0,0);
+  const segs=vSegs(),total=segs.reduce((s,g)=>s+g.dur,0);
+  RUN={stop:false};$('vParar').classList.remove('hidden');$('vGerar').disabled=$('vPrev').disabled=true;$('vProg').classList.remove('hidden');$('vProg').value=0;
+  let ac,rec,chunksRec=[],mus=null,musG=null,ok=false;
+  try{
+    await fontes;
+    ac=new (window.AudioContext||window.webkitAudioContext)();await ac.resume();
+    const dest=ac.createMediaStreamDestination(),bus=ac.createGain();bus.connect(dest);bus.connect(ac.destination);
+    if(vMus){mus=new Audio(URL.createObjectURL(vMus));mus.loop=true;const ms=ac.createMediaElementSource(mus);musG=ac.createGain();musG.gain.value=.3;ms.connect(musG).connect(bus)}
+    const duck=v=>musG&&musG.gain.setTargetAtTime(v,ac.currentTime,.15);
+    if(gravar){
+      if(!window.MediaRecorder||!c.captureStream)throw new Error('Este navegador não grava vídeo. Use o Chrome ou o Edge no computador.');
+      const mt=mimeVid(),st=new MediaStream([...c.captureStream(30).getVideoTracks(),...dest.stream.getAudioTracks()]);
+      rec=new MediaRecorder(st,mt?{mimeType:mt,videoBitsPerSecond:W>720?9e6:5e6,audioBitsPerSecond:160000}:{});rec.ondataavailable=e=>{if(e.data.size)chunksRec.push(e.data)};rec.start(1000);
+    }
+    if(mus)mus.play().catch(()=>{});
+    let base=0;const prog=t=>{$('vProg').value=Math.min(1,(base+t)/total);};
+    for(const s of segs){
+      if(RUN.stop)break;
+      if(s.k==='ab'){if(V.sfx)sfx(ac,bus);duck(.32);const t0=performance.now();await laco(()=>{const t=(performance.now()-t0)/1000;if(t>=s.dur)return false;vAbertura(x,t);prog(t)})}
+      else if(s.k==='img'){duck(.3);const t0=performance.now();await laco(()=>{const t=(performance.now()-t0)/1000;if(t>=s.dur)return false;vQuadroItem(x,s.it,s.it.img,t,s.dur,base+t);prog(t)})}
+      else{
+        const v=document.createElement('video');v.playsInline=true;v.preload='auto';v.src=s.k==='fech'?'fechamento.mp4':s.it.url;
+        await esperaEv(v,'loadedmetadata');const ini=s.k==='fech'?0:(+s.it.ini||0),fim=s.k==='fech'?v.duration:Math.min(v.duration,+s.it.fim||v.duration);
+        if(ini>0){v.currentTime=ini;await esperaEv(v,'seeked')}
+        const src=ac.createMediaElementSource(v),g=ac.createGain();src.connect(g).connect(bus);
+        if(s.k==='fech'){duck(0)}else duck(.07);
+        await v.play();
+        await laco(()=>{const t=v.currentTime-ini;if(v.ended||v.currentTime>=fim-.02)return false;
+          if(s.k==='fech'){x.fillStyle='#000';x.fillRect(0,0,1080,1920);cover(x,v,0,0,1080,1920)}else vQuadroItem(x,s.it,v,t,fim-ini,base+t);prog(t)});
+        v.pause();src.disconnect();
+      }
+      base+=s.dur;
+    }
+    ok=!RUN.stop;
+    if(mus)mus.pause();
+    if(rec){await new Promise(r=>{rec.onstop=r;rec.stop()});
+      if(ok&&chunksRec.length){vBlob=new Blob(chunksRec,{type:rec.mimeType||'video/webm'});vSRT=srt();const o=$('vOut');if(o.src)URL.revokeObjectURL(o.src);o.src=URL.createObjectURL(vBlob);o.classList.remove('hidden');$('vOutAc').classList.remove('hidden');
+        msg('vSt',`Vídeo pronto (${/mp4/.test(vBlob.type)?'MP4':'WebM'}, ${(vBlob.size/1048576).toFixed(1)} MB). Confira e baixe.`,'ok')}}
+    if(!gravar)msg('vSt',ok?'Pré-visualização concluída.':'Pré-visualização interrompida.');
+    if(gravar&&!ok)msg('vSt','Gravação interrompida.');
+  }catch(e){msg('vSt',e.message||'Não foi possível gerar o vídeo.','err');try{rec&&rec.state!=='inactive'&&rec.stop()}catch(_){}}
+  finally{if(mus)mus.pause();try{ac&&ac.close()}catch(_){}RUN=null;$('vParar').classList.add('hidden');$('vGerar').disabled=$('vPrev').disabled=false;$('vProg').classList.add('hidden')}
+}
+$('vPrev').addEventListener('click',()=>{msg('vSt','Pré-visualizando com áudio…');vRodar(false)});
+$('vGerar').addEventListener('click',()=>{if(!VI.length){msg('vSt','Adicione ao menos uma foto ou take.','err');return}msg('vSt','Gravando em tempo real… mantenha esta aba visível.');vRodar(true)});
+$('vParar').addEventListener('click',()=>{if(RUN)RUN.stop=true});
+$('vBaixar').addEventListener('click',()=>{if(vBlob)baixar(`video-34bpm-${V.tipo}-${slug(V.titulo)||'reels'}.${/mp4/.test(vBlob.type)?'mp4':'webm'}`,vBlob,'vSt')});
+const copia=async(t,ok)=>{try{await navigator.clipboard.writeText(t);msg('vSt',ok,'ok')}catch(e){msg('vSt','Não foi possível copiar automaticamente.','err')}};
+$('vSrt').addEventListener('click',()=>copia(vSRT||srt(),'Legendas .srt copiadas: cole em um arquivo de texto com extensão .srt.'));
+$('vCopPost').addEventListener('click',()=>copia(V.post,'Legenda do post copiada.'));
+$('vCopCmd').addEventListener('click',()=>copia($('vCmd').value,'Comando copiado.'));
+
+/* --- comando adaptado --- */
+function vComando(){
+  const P=PRE[V.tipo],ap=tr(V.nome),tot=ABERT+VI.reduce((s,i)=>s+durDe(i),0)+4.93;
+  const mat=VI.map((it,i)=>`${i+2}. ${it.kind==='vid'?'Take':'Foto'} ${i+1} – "${it.nome}" (~${durDe(it).toFixed(1).replace('.0','')} s${it.kind==='vid'&&(it.ini>0||it.fim<it.total)?`, usar de ${it.ini}s a ${it.fim}s`:''})${it.rec?': B-roll com moldura REC':''}${it.lt?': primeira aparição do apresentador (lower third)':''}.`);
+  const rot=VI.filter(it=>tr(it.fala)||tr(it.cTit)).map(it=>`${it.kind==='vid'?'Take':'Foto'} ${VI.indexOf(it)+1}: ${tr(it.fala)?`"${tr(it.fala).replace(/\*([^*]+)\*/g,(m,a)=>a.toUpperCase())}"`:'(sem fala)'}${tr(it.cTit)?` | TELA: ${tr(it.cTit)}${tr(it.cItens)?' → '+tr(it.cItens).split(';').map(s=>'✓ '+s.trim()).join(' '):''}`:''}`);
+  const txt=`# PAPEL
+Você é um editor de vídeo sênior, especialista em comunicação institucional de forças de segurança pública, com domínio de edição para Reels/Instagram (9:16), legendagem dinâmica, motion graphics, trilha sonora e identidade visual militar. Edite o vídeo institucional "${up(V.titulo)}" (${TIPOS[V.tipo].nome}) da Polícia Militar de Minas Gerais (PMMG), 34º Batalhão de Polícia Militar${ap?`, apresentado por ${ap}`:''}.
+
+# OBJETIVO
+${P.obj} Tom: ${P.tom}. Lema: "Segurança e Paz".
+
+# MATERIAL (usar nesta ordem)
+1. ESCUDO_34_BPM.png: brasão da unidade (abertura).
+${mat.length?mat.join('\n'):'2. [Adicione fotos e takes na aba Produção de vídeo]'}
+${VI.length+2}. fechamento.mp4 (~5 s): vinheta oficial "PMMG 251 anos – A força do povo mineiro". OBRIGATÓRIA no final, íntegra, sem alterações.
+
+# REFERÊNCIA DE ESTILO
+- Base: talking head/fotos com legendas karaokê, cartelas informativas e ritmo de conversa.
+- Dinamismo: cortes frequentes (novo plano, zoom ou reenquadramento a cada 1,5–3 s), intercalando fala e B-roll.
+- Acabamento cinematográfico: moldura de câmera "REC" nos trechos de B-roll.
+a) LEGENDAS KARAOKÊ: 2 a 3 palavras por vez, CAIXA ALTA, em Rawline Black (fonte institucional da PMMG; na falta, Arial Black), brancas com sombra suave, centralizadas no terço inferior (acima da interface do Instagram). Palavra-chave de cada frase em cáqui claro (#E3CB86), derivado do cáqui institucional.
+b) CARTELAS: caixa preta institucional (#373435, ~92% de opacidade) com faixa de título cáqui claro (#E3CB86) e texto preto em caixa alta; corpo em branco com ícones de check cáqui. Entrada com slide/pop curto (~0,3 s), no terço médio, sem cobrir rostos.
+c) MOLDURA "REC" nos B-rolls: ponto vermelho "● REC" no canto superior esquerdo, timecode no superior direito, cantoneiras brancas finas e, no rodapé, "${up(V.tag)}" em fonte pequena e espaçada.
+d) TÍTULOS: Teko Bold (fonte institucional da PMMG), caixa alta, branco + cáqui (#A08F63), com uma linha fina cáqui abaixo.
+e) Movimento: punch-ins de 5–15% nas palavras de ênfase, ken burns leve nas fotos e no B-roll. Nada de transições chamativas.
+
+# REGRA PRINCIPAL SOBRE AS FALAS
+TRANSCREVA o áudio de cada take antes de editar: o áudio gravado é a fonte oficial para legendas e cartelas. O roteiro abaixo serve só como referência de intenção, ênfases e textos de tela. Nunca crie falas, narração artificial ou informações que não foram gravadas ou que não constam do REDS/release.
+
+# ROTEIRO DE REFERÊNCIA
+${rot.length?rot.join('\n'):'(Sem falas cadastradas: use apenas as legendas e cartelas indicadas e as informações do release.)'}
+(MAIÚSCULAS = ênfase → destacar em cáqui claro na legenda karaokê.)
+
+# CUIDADOS ESPECÍFICOS DESTE TIPO DE OCORRÊNCIA
+${P.cuid}
+Se uma informação do roteiro não estiver no material gravado ou no release, a cartela correspondente NÃO entra.
+
+# ESPECIFICAÇÕES TÉCNICAS
+- Vertical 9:16, 1080×1920, 30 fps, MP4 (H.264 + AAC).
+- Respeite o metadado de rotação dos takes: exiba-os na vertical correta, sem distorção.
+- Duração final estimada: ${Math.round(tot)} s (ideal entre 30 e 60 s), incluindo abertura e vinheta.
+
+# ESTRUTURA
+1. ABERTURA (2–3 s): fundo preto institucional (#373435) com textura sutil e brilho cáqui (#A08F63), conforme o Manual de Identidade Visual da PMMG. Brasão do 34º BPM com flash de luz e leve zoom-in, com impacto sonoro (whoosh + hit grave). Título "${up(V.titulo)}" no estilo (d). Corte seco para o primeiro item no primeiro tempo forte da música.
+2. CORPO: itens 2 a ${VI.length+1} na ordem acima. Corte respirações, hesitações, erros e finais mortos; cortes no ritmo da música. Liberdade para encurtar trechos dentro de cada take e usar fotos/B-roll sobre falas, se reforçar a mensagem.
+3. ENCERRAMENTO: ${/190/.test(VI.map(i=>i.cTit).join(' '))?'cartela "EMERGÊNCIA: 190" e, em seguida, ':''}corte ou fade rápido para a vinheta fechamento.mp4, completa. A trilha termina ou se funde com o áudio da vinheta.
+
+# TRILHA SONORA
+- ${P.trilha}. Sem letra e sem pausas: a música corre do brasão até a vinheta.${vMus?`\n- Trilha fornecida: "${vMus.name}" (confirme que é livre de direitos).`:''}
+- SOMENTE música livre de direitos autorais (YouTube Audio Library, Pixabay Music ou biblioteca licenciada).
+- Mixagem: voz em primeiro lugar. Música a -20/-24 dB sob a fala (ducking), subindo para cerca de -12 dB na abertura e nos trechos sem fala. SFX sutis (whoosh/pop) na entrada das cartelas.
+- Voz: normalizar (-14 LUFS), reduzir vento e ruído e equalizar para clareza; igualar o volume entre os takes.
+
+# COR E ACABAMENTO
+Uniformize exposição e balanço de branco entre os itens; look levemente contrastado, com pele natural. No B-roll com moldura REC, leve grão e vinheta. Estabilização leve onde houver tremor. Marca d'água do brasão no canto superior (30–40% de opacidade).
+
+# RESTRIÇÕES
+Não alterar o brasão nem a vinheta final; não usar música com direitos autorais, memes, efeitos cômicos ou emojis; não inventar falas nem informações; manter a linguagem institucional da PMMG. ${P.cuid}
+
+# ENTREGA
+1. Vídeo final MP4, 1080×1920.
+2. Arquivo .srt das legendas.
+3. Legenda do post: "${tr(V.post).replace(/\n+/g,' ')}"
+4. Decupagem com os tempos de início e fim usados de cada item e a transcrição final das falas.`;
+  CMD.auto=txt;
+  if(!CMD.custom)$('vCmd').value=txt;
+  $('vCmdInfo').textContent=CMD.custom?'Comando personalizado: mudanças nos campos e nas mídias não alteram mais este texto. Use “Voltar ao automático” para recomeçar a partir dos campos.':'Comando automático: acompanha o tipo, os campos e as mídias. Edite à mão ou peça um ajuste à IA.';
+}
+const CMD={auto:'',custom:false,hist:[]};
+function cmdMuda(novo,origem){CMD.hist.push({v:$('vCmd').value,custom:CMD.custom});if(CMD.hist.length>20)CMD.hist.shift();$('vCmd').value=novo;CMD.custom=true;$('vDesf').disabled=false;vComando();if(origem)msg('vAjSt',origem,'ok')}
+$('vCmd').addEventListener('focus',()=>{CMD.antesEd=$('vCmd').value});
+$('vCmd').addEventListener('input',()=>{if(!CMD.custom){CMD.hist.push({v:CMD.antesEd??CMD.auto,custom:false});$('vDesf').disabled=false}CMD.custom=true;vComando()});
+$('vDesf').addEventListener('click',()=>{const h=CMD.hist.pop();if(!h)return;CMD.custom=h.custom;$('vCmd').value=h.v;$('vDesf').disabled=!CMD.hist.length;vComando();if(!CMD.custom)$('vCmd').value=CMD.auto;msg('vAjSt','Alteração desfeita.')});
+$('vRest').addEventListener('click',()=>{if(!CMD.custom)return msg('vAjSt','O comando já está no automático.');CMD.hist.push({v:$('vCmd').value,custom:true});$('vDesf').disabled=false;CMD.custom=false;vComando();msg('vAjSt','Comando refeito a partir dos campos. Use Desfazer para recuperar a versão personalizada.')});
+$('vSug').addEventListener('click',e=>{if(!e.target.classList.contains('sug'))return;const p=$('vPed'),t=e.target.textContent;p.value=tr(p.value)?tr(p.value).replace(/[.;]?$/,'; ')+t.toLowerCase():t;p.focus()});
+$('vAjIA').addEventListener('click',async()=>{
+  const ped=tr($('vPed').value);if(!ped){msg('vAjSt','Escreva o que você quer mudar no comando, ou toque em uma sugestão.','err');return}
+  const b=$('vAjIA');b.disabled=true;msg('vAjSt','A IA está ajustando o comando…');
+  try{
+    const rel=texto(V.tipo),temRel=!/NATUREZA DA OCORRÊNCIA|TÍTULO DA/.test(rel.split('\n')[0]);
+    const p=`Você é um diretor de vídeo e engenheiro de prompt da comunicação do 34º BPM da Polícia Militar de Minas Gerais. Abaixo está um comando de edição de vídeo (prompt para um editor ou IA de edição). Reescreva-o aplicando o pedido do usuário.
+
+PEDIDO DO USUÁRIO:
+"""
+${ped}
+"""
+
+REGRAS
+- Aplique o pedido de forma completa e coerente em todas as seções afetadas (objetivo, material, estrutura, duração, trilha, cartelas, entrega etc.). Mantenha intactas as partes que o pedido não muda.
+- Preserve a estrutura de seções com títulos "# SEÇÃO" e a linguagem institucional da PMMG.
+- Regras que nunca podem sair, mesmo se o pedido sugerir o contrário: vinheta fechamento.mp4 obrigatória, íntegra e no final; brasão do 34º BPM sem alterações; música apenas livre de direitos autorais; não inventar falas, narração artificial nem informações que não estejam no material ou no release; preservar a identidade de vítimas, menores, autores e do policial de folga conforme os cuidados do tipo de ocorrência. Se o pedido conflitar com essas regras, mantenha a regra e explique no campo "nota".
+- Use apenas fatos do release, quando houver.
+- Responda APENAS com JSON: {"comando":"o comando completo reescrito, em texto puro com quebras de linha","nota":"uma frase curta em português resumindo o que mudou (e qualquer pedido não atendido, com o motivo)"}
+
+TIPO DE OCORRÊNCIA: ${TIPOS[V.tipo].nome}
+${temRel?`RELEASE DA OCORRÊNCIA (referência de fatos):\n"""\n${rel}\n"""\n`:''}
+COMANDO ATUAL:
+"""
+${$('vCmd').value}
+"""`;
+    const o=json(await pedirIA(p,[],'vAjSt'));
+    if(typeof o.comando!=='string'||o.comando.trim().length<200)throw new Error('A IA não devolveu um comando completo. Tente reformular o pedido.');
+    cmdMuda(o.comando.trim(),'Comando ajustado. '+(typeof o.nota==='string'?o.nota:'')+' Use Desfazer se não gostar.');
+    $('vPed').value='';
+  }catch(e){msg('vAjSt',(e&&e.code==='rate_limited')?'Muitos pedidos seguidos. Aguarde um minuto.':(e.message||'Não foi possível ajustar o comando.'),'err')}
+  b.disabled=false;
+});
+function vAtualiza(){vCampos();vLista();vComando();vQuadro()}
+$('vIA').addEventListener('click',async()=>{
+  const b=$('vIA'),rel=texto(V.tipo);if(!tr(rel)||/NATUREZA DA OCORRÊNCIA|TÍTULO DA/.test(rel.split('\n')[0])&&rel.length<200){msg('vIASt',`Preencha primeiro o release na aba ${TIPOS[V.tipo].nome}.`,'err');return}
+  b.disabled=true;msg('vIASt','Gerando textos…');
+  try{
+    const fotos=VI.map((it,i)=>({n:i+1,tipo:it.kind==='img'?'foto':'take',tem:!!tr(it.fala)}));
+    const p=`Você produz vídeos Reels institucionais do 34º BPM da PMMG. A partir do release abaixo (tipo: ${TIPOS[V.tipo].nome}), gere textos para o vídeo. Tom: ${PRE[V.tipo].tom}. ${PRE[V.tipo].cuid}
+Use apenas fatos do release; não cite nomes de vítimas, autores, menores nem do policial de folga. Sem emojis.
+Responda APENAS com JSON: {"titulo":"título de abertura em CAIXA ALTA, até 5 palavras","post":"legenda do post com 2 a 3 frases, terminando com as hashtags ${PRE[V.tipo].hash}","legendas":[uma legenda curta (até 9 palavras, marque 1 palavra-chave entre *asteriscos*) para cada item da lista ${JSON.stringify(fotos)}, na mesma ordem; para itens com tem=true devolva ""]}
+RELEASE:
+"""
+${rel}
+"""`;
+    const o=json(await pedirIA(p,[],'vIASt'));
+    if(o.titulo)V.titulo=up(o.titulo);if(o.post)V.post=tr(o.post);
+    if(Array.isArray(o.legendas))VI.forEach((it,i)=>{if(!tr(it.fala)&&typeof o.legendas[i]==='string')it.fala=o.legendas[i].trim()});
+    vSalvar();vAtualiza();msg('vIASt','Textos gerados. Revise antes de gravar.','ok');
+  }catch(e){msg('vIASt',e.message||'Não foi possível gerar os textos.','err')}
+  b.disabled=false;
+});
+
+/* =========================================================
+   VÁRIOS REDS DE UMA VEZ (TCO e passagem do turno)
+   ========================================================= */
+async function gerarVarios(){
+  const T=TIPOS[tipo],lista=DOCS.slice(),its=ST[tipo].itens;let feitos=0;
+  if(its.length===1&&Object.values(its[0]).every(v=>!tr(v)))its.pop();
+  for(let n=0;n<lista.length;n++){
+    msg('iaSt',`Lendo documento ${n+1} de ${lista.length} (${lista[n].name})…`);
+    const{txt,imgs}=await lerDocs([lista[n]],n===0);
+    if(!txt&&!imgs.length)continue;
+    const p=`Você é o redator da Seção de Comunicação Organizacional (P5) do 34º Batalhão de Polícia Militar de Minas Gerais (34º BPM / 1ª RPM). Transforme o documento policial abaixo (REDS/BO, BOS ou RAT) em dados para um item do release "${T.nome}".
+${$('humano').checked?'Reescreva a síntese melhorando a escrita, com tom humanizado, mantendo a sobriedade institucional.':'Mantenha a redação o mais próxima possível do documento, corrigindo apenas erros de português.'}
+
+${REGRAS}
+
+Responda APENAS com um objeto JSON (sem comentários e sem markdown) com estas chaves, todas com valores do tipo texto:
+${T.ia}${tipo==='tco'?', unidade (Cia/BPM que atendeu, ex.: "8ª Cia PM/34º BPM")':''}
+
+DOCUMENTO:
+"""
+${txt}
+"""${imgs.length?'\n(Também há imagens do documento anexadas: leia-as.)':''}`;
+    const o=json(await pedirIA(p,imgs,'iaSt',!txt));const novo=T.vazio();aplica(o,novo);its.push(novo);feitos++;
+    montaForm();render();
+  }
+  if(!its.length)its.push(T.vazio());
+  montaForm();render();
+  msg('iaSt',feitos?`${feitos} ${tipo==='tco'?'TCO(s)':'ocorrência(s)'} gerado(s), um por documento. Confira os dados antes de enviar.`:'Não encontrei texto nos documentos.',feitos?'ok':'err');
+}
+
+/* =========================================================
+   CONFERÊNCIA ANTES DE ENVIAR
+   ========================================================= */
+const REQ={destaque:{titulo:'Natureza/título',unidade:'Unidade',reds:'REDS',data:'Data do fato',local:'Local',historico:'Histórico'},
+ folga:{titulo:'Natureza/título',unidade:'Unidade',reds:'REDS',data:'Data do fato',militar:'Militar',historico:'Histórico'},
+ boas:{cia:'Fração',titulo:'Título',data:'Data',historico:'Texto'},comunitaria:{cia:'Fração',titulo:'Título',data:'Data',historico:'Histórico'},
+ turno:{natureza:'Natureza',reds:'REDS',sintese:'Síntese'},tco:{natureza:'Natureza',reds:'REDS',sintese:'Síntese'}};
+const RX_REDS=/^\d{4}-\d{9}-\d{3}$/;
+function redsDe(t=tipo){const S=ST[t];return (TIPOS[t].lista?S.itens.map(i=>i.reds):[S.reds]).map(x=>tr(x).replace(/\.$/,'')).filter(Boolean)}
+function conferir(){
+  const S=ST[tipo],m=texto(),out=[];
+  const req=REQ[tipo]||{};
+  if(TIPOS[tipo].lista)S.itens.forEach((it,i)=>Object.keys(req).forEach(k=>{if(!tr(it[k]))out.push(['err',`${TIPOS[tipo].rotItem} ${i+1}: falta ${req[k]}.`])}));
+  else Object.keys(req).forEach(k=>{if(!tr(S[k]))out.push([k==='reds'&&tipo!=='destaque'&&tipo!=='folga'?'av':'err',`Falta ${req[k]}.`])});
+  redsDe().forEach(r=>{if(!RX_REDS.test(r))out.push(['err',`REDS "${r}" fora do formato 2026-000000000-001.`])});
+  {const rs=redsDe(),rep=rs.filter((r,i)=>rs.indexOf(r)!==i);[...new Set(rep)].forEach(r=>out.push(['av',`O REDS ${r} aparece mais de uma vez nesta mensagem.`]))}
+  if(/\b\d{3}\.?\d{3}\.?\d{3}-?\d{2}\b/.test(m))out.push(['err','Há um número com cara de CPF. Retire dados pessoais (LGPD).']);
+  if(/\b(rg|identidade)\b[^.\n]{0,12}\d/i.test(m)||/\bMG-?\d{2}\.?\d{3}\.?\d{3}\b/i.test(m))out.push(['err','Há um número de RG/identidade. Retire (LGPD).']);
+  if(/\(?\b\d{2}\)?\s?9?\d{4}-?\d{4}\b/.test(m.replace(/\d{4}-\d{9}-\d{3}/g,'')))out.push(['av','Há um número com cara de telefone. Confira se pode ser publicado.']);
+  if(/\b[A-Z]{3}-?\d[A-Z0-9]\d{2}\b/.test(m))out.push(['av','Há uma placa de veículo no texto. Placa de veículo particular não deve ser divulgada.']);
+  if(/\b(adolescente|crian[çc]a|menor|infante)\b[^.\n]{0,40}\b[A-ZÁÉÍÓÚÂÊÔÃÕÇ][a-záéíóúâêôãõç]+\s+[A-ZÁÉÍÓÚÂÊÔÃÕÇ][a-záéíóúâêôãõç]+/.test(m))out.push(['err','Parece haver o nome de uma criança ou adolescente (ECA). Use "um adolescente" ou "uma criança".']);
+  if(/\b(residente|reside|residência)\b/i.test(m))out.push(['av','O texto fala de residência. Não divulgue endereço residencial de vítimas.']);
+  const H=hist();redsDe().forEach(r=>{const h=H.find(x=>(x.reds||[]).includes(r));if(h)out.push(['av',`O REDS ${r} já foi registrado em ${new Date(h.t).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})} (${TIPOS[h.tipo]?TIPOS[h.tipo].nome:h.tipo}). Confira se não é duplicado.`])});
+  return out;
+}
+function mostraConf(){
+  const r=conferir(),e=$('conf'),ne=r.filter(x=>x[0]==='err').length;
+  e.className='conf'+(r.length?'':' ok');
+  e.innerHTML=r.length?`<b>Conferência antes de enviar: ${ne?ne+' problema(s)':'tudo certo'}${r.length-ne?`, ${r.length-ne} aviso(s)`:''}</b><ul>${r.map(x=>`<li class="${x[0]}">${x[0]==='err'?'⛔':'⚠️'} ${esc(x[1])}</li>`).join('')}</ul>`:'<b>✅ Conferência: nenhum problema encontrado.</b>';
+  return ne;
+}
+let confT;const _render=render;render=function(){_render();clearTimeout(confT);confT=setTimeout(mostraConf,250)};
+function travaEnvio(ev,btn){
+  const ne=mostraConf();if(!ne||btn.dataset.ok==='1')return false;
+  ev.preventDefault();ev.stopImmediatePropagation();btn.dataset.ok='1';const t=btn.textContent;btn.textContent='Há problemas: toque de novo para enviar assim';
+  setTimeout(()=>{delete btn.dataset.ok;btn.textContent=t},5000);$('conf').scrollIntoView({block:'nearest',behavior:'smooth'});return true;
+}
+$('copiar').addEventListener('click',ev=>{if(!travaEnvio(ev,$('copiar')))registrar('copiado')},true);
+$('wa').addEventListener('click',ev=>{if(!travaEnvio(ev,$('wa')))registrar('enviado')},true);
+
+/* =========================================================
+   HISTÓRICO (com apagar) E ESTATÍSTICA
+   ========================================================= */
+const HK='releases-34bpm-hist-v1';
+function hist(){try{const h=JSON.parse(localStorage.getItem(HK)||'[]');return Array.isArray(h)?h:[]}catch(e){return []}}
+function salvaHist(h){try{localStorage.setItem(HK,JSON.stringify(h.slice(0,300)))}catch(e){msg('st','Não foi possível salvar o histórico neste aparelho.','err')}}
+const unidadeDe=(t,S)=>t==='boas'||t==='comunitaria'?S.cia:TIPOS[t].lista?S.itens.map(i=>i.unidade).filter(Boolean).join(' | '):S.unidade;
+function registrar(acao){
+  const m=texto();if(!tr(m))return;const H=hist();const ag=Date.now();
+  const ult=H[0];
+  if(ult&&ult.texto===m&&ag-ult.t<36e5){ult.acoes=Array.from(new Set([...(ult.acoes||[]),acao]));salvaHist(H);avisoReg(ult);hLista();return}
+  const reg={id:ag.toString(36)+Math.random().toString(36).slice(2,6),t:ag,tipo,texto:m,reds:redsDe(),unid:tr(unidadeDe(tipo,ST[tipo])),itens:TIPOS[tipo].lista?ST[tipo].itens.length:1,
+    itensUnid:TIPOS[tipo].lista?ST[tipo].itens.map(i=>tr(i.unidade)):null,dados:JSON.parse(JSON.stringify(ST[tipo])),acoes:[acao]};
+  H.unshift(reg);salvaHist(H);avisoReg(reg);hLista();estat();
+}
+function avisoReg(r){$('stReg').innerHTML=`<div class="reg">🗂 Registrado no histórico (${new Date(r.t).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}). Errou ou precisa corrigir? <button type="button" data-apaga="${r.id}">🗑 Apagar este registro</button></div>`}
+$('stReg').addEventListener('click',e=>{const id=e.target.dataset.apaga;if(!id)return;apagar(id,e.target)});
+function apagar(id,btn){
+  if(btn&&btn.dataset.conf!=='1'){btn.dataset.conf='1';const t=btn.textContent;btn.textContent='Confirmar: apagar';setTimeout(()=>{if(btn.isConnected){delete btn.dataset.conf;btn.textContent=t}},4000);return}
+  const H=hist().filter(x=>x.id!==id);salvaHist(H);$('stReg').innerHTML='';hLista();estat();mostraConf();msg('st','Registro apagado do histórico. Corrija os dados e envie de novo.','ok');
+}
+$('hApUlt').addEventListener('click',e=>{const H=hist();if(!H.length)return msg('st','O histórico está vazio.');apagar(H[0].id,e.currentTarget)});
+$('hApHoje').addEventListener('click',e=>{
+  const b=e.currentTarget,hoje=new Date().toDateString(),n=hist().filter(x=>new Date(x.t).toDateString()===hoje).length;
+  if(!n)return msg('st','Nenhum release registrado hoje.');
+  if(b.dataset.conf!=='1'){b.dataset.conf='1';b.textContent=`Confirmar: apagar ${n} de hoje`;setTimeout(()=>{delete b.dataset.conf;b.textContent='🗑 Apagar os de hoje'},4000);return}
+  delete b.dataset.conf;b.textContent='🗑 Apagar os de hoje';salvaHist(hist().filter(x=>new Date(x.t).toDateString()!==hoje));hLista();estat();mostraConf();msg('st',`${n} registro(s) de hoje apagado(s).`,'ok');
+});
+function hLista(){
+  const q=tr($('hBusca').value).toLowerCase(),H=hist().filter(x=>!q||(x.texto+' '+(x.reds||[]).join(' ')).toLowerCase().includes(q)).slice(0,40);
+  $('hLista').innerHTML=H.length?H.map(x=>`<div class="h"><b>${esc((x.texto.split('\n').find(l=>l.trim())||'').replace(/[*_~]/g,''))}</b><small>${new Date(x.t).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'2-digit',hour:'2-digit',minute:'2-digit'})}</small>
+    <small>${esc(TIPOS[x.tipo]?TIPOS[x.tipo].nome:x.tipo)}${x.unid?' · '+esc(x.unid):''}${(x.reds||[]).length?' · REDS '+esc(x.reds.join(', ')):''}</small><small>${(x.acoes||[]).join(', ')}</small>
+    <div class="hac"><button type="button" data-hc="${x.id}">📋 Copiar</button><button type="button" data-hr="${x.id}">↩ Reabrir para corrigir</button><button type="button" class="del" data-hd="${x.id}">🗑 Apagar</button></div></div>`).join(''):`<p class="note">${q?'Nada encontrado.':'Nenhum release registrado ainda. Ao copiar ou enviar, ele aparece aqui.'}</p>`;
+}
+$('hBusca').addEventListener('input',hLista);
+$('hLista').addEventListener('click',async e=>{
+  const b=e.target.closest('button');if(!b)return;const x=hist().find(h=>h.id===(b.dataset.hc||b.dataset.hr||b.dataset.hd));if(!x)return;
+  if(b.dataset.hc){try{await navigator.clipboard.writeText(x.texto);msg('st','Release copiado do histórico.','ok')}catch(err){msg('st','Não foi possível copiar.','err')}}
+  if(b.dataset.hr){ST[x.tipo]=Object.assign(TIPOS[x.tipo].pad(),JSON.parse(JSON.stringify(x.dados||{})));salvar();aba(x.tipo);scrollTo({top:0,behavior:'smooth'});msg('iaSt','Release reaberto. Corrija, copie ou envie de novo; depois apague o registro antigo, se quiser.','ok')}
+  if(b.dataset.hd)apagar(x.id,b);
+});
+document.querySelectorAll('[data-hv]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-hv]').forEach(o=>o.setAttribute('aria-selected',String(o===b)));$('hvHist').classList.toggle('hidden',b.dataset.hv!=='hist');$('hvEst').classList.toggle('hidden',b.dataset.hv!=='est');estat()}));
+const cia=u=>{u=tr(u);const m=u.match(/(\d+)\s*ª?\s*(cia|companhia)(\s*(tm|pm))?/i);if(m)return m[1]+'ª Cia'+(m[4]&&/tm/i.test(m[4])?' TM':'');return u?u.replace(/\/?\s*34.?\s*BPM/i,'').trim()||'34º BPM':'Não informada'};
+{const n=new Date();$('eMes').value=n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0')}
+$('eMes').addEventListener('input',estat);
+function dadosEstat(){
+  const [a,m]=($('eMes').value||'').split('-').map(Number),H=hist().filter(x=>{const d=new Date(x.t);return d.getFullYear()===a&&d.getMonth()+1===m});
+  const tipos=TIPO_IDS,porCia={},tot={};
+  H.forEach(x=>{const us=x.itensUnid&&x.itensUnid.length?x.itensUnid:[x.unid];us.forEach(u=>{const c=cia(u);porCia[c]=porCia[c]||{};porCia[c][x.tipo]=(porCia[c][x.tipo]||0)+1;tot[x.tipo]=(tot[x.tipo]||0)+1})});
+  return{H,porCia,tot,tipos:tipos.filter(t=>tot[t]),mes:$('eMes').value};
+}
+const CURTO={destaque:'Destaque',tco:'TCO',folga:'Folga',boas:'Boas Práticas',comunitaria:'Comunitárias',turno:'Turno'};
+function estat(){
+  if($('hvEst').classList.contains('hidden'))return;
+  const D=dadosEstat();
+  if(!D.H.length){$('eTab').innerHTML='<p class="note">Nenhum release registrado neste mês neste aparelho.</p>';return}
+  const cias=Object.keys(D.porCia).sort((a,b)=>(parseInt(a)||999)-(parseInt(b)||999));
+  $('eTab').innerHTML=`<div style="overflow-x:auto"><table class="etab"><thead><tr><th>Fração</th>${D.tipos.map(t=>`<th class="n">${CURTO[t]}</th>`).join('')}<th class="n">Total</th></tr></thead><tbody>${cias.map(c=>`<tr><td>${esc(c)}</td>${D.tipos.map(t=>`<td class="n">${D.porCia[c][t]||''}</td>`).join('')}<td class="n"><b>${Object.values(D.porCia[c]).reduce((s,v)=>s+v,0)}</b></td></tr>`).join('')}<tr><td><b>Total</b></td>${D.tipos.map(t=>`<td class="n"><b>${D.tot[t]}</b></td>`).join('')}<td class="n"><b>${Object.values(D.tot).reduce((s,v)=>s+v,0)}</b></td></tr></tbody></table></div><p class="note">${D.H.length} mensagem(ns) registrada(s). Ocorrências de TCO e de turno contam uma por item. Conta apenas o que foi copiado ou enviado neste aparelho.</p>`;
+}
+$('eCop').addEventListener('click',async()=>{
+  const D=dadosEstat();if(!D.H.length)return msg('eSt','Nada a resumir neste mês.','err');
+  const [a,m]=D.mes.split('-'),nm=new Date(+a,+m-1,1).toLocaleDateString('pt-BR',{month:'long',year:'numeric'});
+  const cias=Object.keys(D.porCia).sort((x,y)=>(parseInt(x)||999)-(parseInt(y)||999));
+  const t=[`*34º BPM / P5 – RELEASES DE ${nm.toUpperCase()}*`,'',...cias.map(c=>`*${c}:* `+D.tipos.filter(tp=>D.porCia[c][tp]).map(tp=>`${CURTO[tp]} ${D.porCia[c][tp]}`).join(' · ')),'',`*TOTAL:* `+D.tipos.map(tp=>`${CURTO[tp]} ${D.tot[tp]}`).join(' · ')+` (${Object.values(D.tot).reduce((s,v)=>s+v,0)})`].join('\n');
+  try{await navigator.clipboard.writeText(t);msg('eSt','Resumo copiado. Cole no WhatsApp do Comando.','ok')}catch(e){msg('eSt','Não foi possível copiar automaticamente.','err')}
+});
+
+/* =========================================================
+   DESFOQUE DE ROSTOS E ÁREAS (no próprio aparelho)
+   ========================================================= */
+function pixelar(img,caixas){
+  const w=img.naturalWidth||img.width,h=img.naturalHeight||img.height,c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.drawImage(img,0,0);
+  caixas.forEach(([bx,by,bw,bh])=>{bx=Math.max(0,Math.round(bx));by=Math.max(0,Math.round(by));bw=Math.min(w-bx,Math.round(bw));bh=Math.min(h-by,Math.round(bh));if(bw<4||bh<4)return;
+    const k=Math.max(10,Math.round(Math.max(bw,bh)/10)),t=document.createElement('canvas');t.width=Math.max(1,Math.round(bw/k));t.height=Math.max(1,Math.round(bh/k));
+    const tx=t.getContext('2d');tx.drawImage(c,bx,by,bw,bh,0,0,t.width,t.height);x.imageSmoothingEnabled=false;x.drawImage(t,0,0,t.width,t.height,bx,by,bw,bh);x.imageSmoothingEnabled=true});
+  return c;
+}
+const b64=s=>{const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u};
+let FA=null;
+async function faceApi(stId){
+  if(FA)return FA;
+  msg(stId,'Carregando o detector de rostos (1,3 MB, só na primeira vez)…');
+  await lib('modelo-rostos.js');
+  if(!window.__f34fetch){const of=window.fetch.bind(window);window.__f34fetch=1;window.fetch=function(u,o){const s=typeof u==='string'?u:(u&&u.url)||'';if(s.includes('f34modelo/')){const M=window.F34_MODELO_ROSTOS;return Promise.resolve(s.endsWith('.json')?new Response(JSON.stringify(M.manifest),{headers:{'content-type':'application/json'}}):new Response(b64(M.bin),{headers:{'content-type':'application/octet-stream'}}))}return of(u,o)}}
+  await lib('https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.15/dist/face-api.js');
+  await faceapi.nets.tinyFaceDetector.loadFromUri('f34modelo');
+  FA=faceapi;return FA;
+}
+async function rostos(img,stId){
+  const fa=await faceApi(stId),w=img.naturalWidth||img.width,h=img.naturalHeight||img.height;
+  const esc=Math.min(1,1280/Math.max(w,h)),c=document.createElement('canvas');c.width=Math.round(w*esc);c.height=Math.round(h*esc);c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+  const ds=await fa.detectAllFaces(c,new fa.TinyFaceDetectorOptions({inputSize:608,scoreThreshold:.35}));
+  return ds.map(d=>{const b=d.box,m=.28;return[(b.x-b.width*m)/esc,(b.y-b.height*m*1.2)/esc,b.width*(1+2*m)/esc,b.height*(1+2.4*m)/esc]});
+}
+async function trocaFoto(i,canvas){
+  const F=FOTOS[tipo],f=F[i];const blob=await new Promise(ok=>canvas.toBlob(ok,'image/jpeg',.92));const url=URL.createObjectURL(blob);
+  if(!f.orig)f.orig={url:f.url,img:f.img};else URL.revokeObjectURL(f.url);
+  f.url=url;f.img=await carregaImg(url);
+}
+$('blurAuto').addEventListener('click',async()=>{
+  const F=FOTOS[tipo],b=$('blurAuto');if(!F.length)return msg('blurSt','Adicione as fotos primeiro.','err');
+  b.disabled=true;let tot=0;
+  try{for(let i=0;i<F.length;i++){msg('blurSt',`Procurando rostos na foto ${i+1} de ${F.length}…`);const cx=await rostos(F[i].img,'blurSt');if(cx.length){await trocaFoto(i,pixelar(F[i].img,cx));tot+=cx.length}}
+    thumbs();arte();msg('blurSt',tot?`${tot} rosto(s) desfocado(s). Confira cada foto e use ✎ para esconder o que faltou (placas, documentos).`:'Nenhum rosto detectado. Confira as fotos e use ✎ se precisar esconder algo.',tot?'ok':'')}
+  catch(e){msg('blurSt','Não foi possível usar o detector automático aqui ('+(e.message||'erro')+'). Use ✎ em cada foto para desfocar à mão.','err')}
+  b.disabled=false;
+});
+/* editor manual */
+let ED=null;
+function edDesenha(){const{cv,img,caixas,sel,esc}=ED,x=cv.getContext('2d');x.drawImage(pixelar(img,caixas),0,0,cv.width,cv.height);x.strokeStyle='#A08F63';x.lineWidth=3;x.setLineDash([8,6]);caixas.forEach(([a,b,c,d])=>x.strokeRect(a*esc,b*esc,c*esc,d*esc));if(sel){x.strokeStyle='#fff';x.strokeRect(sel[0],sel[1],sel[2],sel[3])}x.setLineDash([])}
+function abrirEditor(i){
+  const f=FOTOS[tipo][i];if(!f)return;const img=f.img,w=img.naturalWidth,h=img.naturalHeight,esc=Math.min(1,1400/Math.max(w,h)),cv=$('edCv');cv.width=Math.round(w*esc);cv.height=Math.round(h*esc);
+  ED={i,img,cv,esc,caixas:[],sel:null};$('edBlur').classList.remove('hidden');msg('edSt','');edDesenha();
+}
+const pos=(e)=>{const r=ED.cv.getBoundingClientRect();return[(e.clientX-r.left)*ED.cv.width/r.width,(e.clientY-r.top)*ED.cv.height/r.height]};
+$('edCv').addEventListener('pointerdown',e=>{if(!ED)return;$('edCv').setPointerCapture(e.pointerId);const[a,b]=pos(e);ED.ini=[a,b];ED.sel=[a,b,0,0]});
+$('edCv').addEventListener('pointermove',e=>{if(!ED||!ED.ini)return;const[a,b]=pos(e);ED.sel=[Math.min(a,ED.ini[0]),Math.min(b,ED.ini[1]),Math.abs(a-ED.ini[0]),Math.abs(b-ED.ini[1])];edDesenha()});
+$('edCv').addEventListener('pointerup',()=>{if(!ED||!ED.ini)return;const s=ED.sel;ED.ini=null;ED.sel=null;if(s&&s[2]>6&&s[3]>6)ED.caixas.push(s.map(v=>v/ED.esc));edDesenha()});
+$('edDesf').addEventListener('click',()=>{if(ED){ED.caixas.pop();edDesenha()}});
+$('edAuto').addEventListener('click',async()=>{if(!ED)return;try{const cx=await rostos(ED.img,'edSt');ED.caixas.push(...cx);edDesenha();msg('edSt',cx.length?`${cx.length} rosto(s) marcado(s).`:'Nenhum rosto detectado: marque à mão.',cx.length?'ok':'')}catch(e){msg('edSt','Detector indisponível aqui: marque à mão.','err')}});
+$('edOrig').addEventListener('click',async()=>{if(!ED)return;const f=FOTOS[tipo][ED.i];if(!f.orig)return msg('edSt','Esta foto ainda não foi alterada.');URL.revokeObjectURL(f.url);f.url=f.orig.url;f.img=f.orig.img;delete f.orig;ED.img=f.img;ED.caixas=[];edDesenha();thumbs();arte();msg('edSt','Foto original restaurada.','ok')});
+const fechaEd=()=>{$('edBlur').classList.add('hidden');ED=null};
+$('edCanc').addEventListener('click',fechaEd);
+$('edBlur').addEventListener('keydown',e=>{if(e.key==='Escape')fechaEd()});
+$('edOk').addEventListener('click',async()=>{if(!ED)return;if(ED.caixas.length){await trocaFoto(ED.i,pixelar(ED.img,ED.caixas));thumbs();arte();msg('blurSt','Desfoque aplicado.','ok')}fechaEd()});
+$('thumbs').addEventListener('click',e=>{const i=e.target.dataset.ed;if(i!==undefined)abrirEditor(+i)});
+
+/* =========================================================
+   TOUR E NOVIDADES
+   ========================================================= */
+if(window.F34){
+  const tour=F34.tour('releases34-tour-v1',[
+    {titulo:'Gerador de Releases do 34º BPM',texto:'Anexe o REDS, BOS ou RAT e a IA monta o release no padrão do batalhão. Confira sempre antes de enviar.'},
+    {sel:'.tabs',titulo:'Escolha o tipo',texto:'Ocorrência de destaque, TCO, militar de folga, boas práticas, ações comunitárias, passagem do turno e vídeo.'},
+    {sel:'#f34-barra',titulo:'Tipos no celular',texto:'No celular, os tipos ficam na barra de baixo. Em “Mais” estão os outros.'},
+    {sel:'#dropDoc',titulo:'1 · Documento',texto:'Anexe um ou vários documentos. No TCO e no turno, cada documento vira uma ocorrência.'},
+    {sel:'#conf',titulo:'Conferência automática',texto:'Antes de enviar, o Gerador aponta CPF, RG, placa, nome de menor, REDS fora do formato, campos vazios e REDS já enviado.'},
+    {sel:'#histCard',titulo:'Histórico e estatística',texto:'Todo release copiado ou enviado fica registrado. Dá para reabrir, corrigir ou apagar, e copiar o resumo do mês para o Comando.'},
+    {sel:'[data-f34-acess]',titulo:'Acessibilidade',texto:'Letra maior, alto contraste e o 🔊 para ouvir o release antes de enviar.'}]);
+  const nov=F34.novidades('releases34-novidades','10/12/2026',[
+    '<b>Aba TCO</b> nos dois modelos (detalhado e resumo do turno).',
+    '<b>Conferência antes de enviar</b>: CPF, RG, placa, nome de menor, endereço residencial, REDS fora do formato, campos vazios e REDS duplicado.',
+    '<b>Histórico</b> dos releases copiados ou enviados, com busca, reabrir para corrigir e <b>apagar</b> (o último, os de hoje ou um a um).',
+    '<b>Vários REDS de uma vez</b> no TCO e no turno: um item por documento.',
+    '<b>Arte em três formatos</b> (feed, stories e quadrado) com selo do tipo de release.',
+    '<b>Desfoque de rostos</b> automático no próprio aparelho e desfoque à mão (✎) para placas e documentos.',
+    '<b>Estatística do mês</b> por fração, com resumo pronto para o Comando.',
+    '<b>Identidade visual da PMMG</b>, acessibilidade (Aa) e leitura em voz (🔊).']);
+  setTimeout(()=>{if(tour())F34.LS.set('releases34-novidades','10/12/2026');else nov()},700);
+}
+hLista();
+/* rascunho enviado pelo Sistema APF (mesmo endereço) */
+setTimeout(()=>{try{const r=JSON.parse(localStorage.getItem('releases34-rascunho')||'null');if(r&&Date.now()-r.t<15*60e3&&r.texto){localStorage.removeItem('releases34-rascunho');aba('destaque');$('docTxt').value=r.texto;$('docTxt').closest('details').open=true;msg('iaSt','📣 Rascunho recebido do Sistema APF. Confira e toque em “Gerar release com IA”.','ok');$('docTxt').scrollIntoView({block:'center'})}}catch(e){}},80);
+
+/* ---------- Barra inferior no celular (Ferramentas 34º BPM) ---------- */
+function barra(){if(!window.F34)return;const ab=document.querySelector('[data-tab][aria-selected=true]'),at=ab?ab.dataset.tab:'destaque';
+  const it=(id,ic,txt)=>({id,ic,txt,ativo:at===id,clique:()=>{aba(id);scrollTo({top:0,behavior:'smooth'})}});
+  F34.barra([it('destaque','⭐','Destaque'),it('tco','📄','TCO'),it('turno','🔁','Turno'),it('video','🎬','Vídeo'),{id:'mais',ic:'☰',txt:'Mais',ativo:['folga','boas','comunitaria'].includes(at),clique:()=>F34.folha('Mais releases',[
+    {ic:'🛡️',txt:'Militar de folga',clique:()=>aba('folga')},{ic:'🏛️',txt:'Boas Práticas',clique:()=>aba('boas')},{ic:'🤝',txt:'Ações Comunitárias',clique:()=>aba('comunitaria')},
+    {ic:'🧰',txt:'Outras ferramentas do 34º BPM',clique:()=>F34.abrirFerramentas()}])}]);}
+document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',barra));
+/* ---------- Início ---------- */
+aba(tipo);barra();
+}
+</script>
+</body>
+</html>

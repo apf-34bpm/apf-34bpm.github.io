@@ -182,7 +182,7 @@
     SECOES.forEach(function (s) { var el = $('#' + s[0]); if (el) io.observe(el); });
   }
   // ---------------------------------------------------------- integração: rascunho para o Gerador de Releases
-  var RELEASES_URL = 'https://claude.ai/artifact/PxndLhRQNx3Hffz1Yaejdk';
+  var RELEASES_URL = 'https://apf-34bpm.github.io/releases/';
   function textoRelease() {
     var d = A.estado.dados || {}, br = function (v) { return v ? String(v).split('T')[0].split('-').reverse().join('/') : ''; };
     var l = ['RASCUNHO PARA RELEASE – gerado pelo Sistema APF – 34º BPM', 'Tipo de release sugerido: Ocorrência de Destaque',
@@ -195,9 +195,10 @@
     var d = A.estado.dados || {};
     if (!d.fato) { A.toast('Preencha o fato (histórico) em Dados para gerar o rascunho do release.', 6000); var s = $('#sec-dados'); if (s) s.scrollIntoView({ behavior: 'smooth' }); return; }
     var t = textoRelease();
+    try { localStorage.setItem('releases34-rascunho', JSON.stringify({ t: Date.now(), texto: t })); } catch (e) { /* outro endereço: vai pela área de transferência */ }
     var abrir = function () { var w = window.open(RELEASES_URL, '_blank', 'noopener'); if (!w) location.href = RELEASES_URL; };
     (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () {
-      A.toast('Rascunho copiado. No Gerador de Releases, cole em "Ou cole o texto do documento" e toque em "Gerar release com IA".', 9000); abrir();
+      A.toast(location.hostname === 'apf-34bpm.github.io' ? 'Rascunho enviado ao Gerador de Releases: confira e toque em "Gerar release com IA".' : 'Rascunho copiado. No Gerador de Releases, cole em "Ou cole o texto do documento" e toque em "Gerar release com IA".', 9000); abrir();
     }).catch(function () { A.abrirJanela('<h2>📣 Rascunho para o Gerador de Releases</h2><p>Copie o texto abaixo, abra o Gerador e cole em "Ou cole o texto do documento".</p><textarea rows="12" style="width:100%">' + esc(t) + '</textarea><div class="acoes-linha"><a class="btn" href="' + RELEASES_URL + '" target="_blank" rel="noopener">Abrir o Gerador de Releases</a></div>'); });
   }
   A.gerarRelease = gerarRelease;
