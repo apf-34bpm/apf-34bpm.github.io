@@ -524,7 +524,7 @@ const iaModo=()=>{let v=null;try{v=localStorage.getItem(IAK)}catch(e){}return v&
 function chaves(){for(const st of[sessionStorage,localStorage]){try{const v=JSON.parse(st.getItem(CHK)||'null');if(v)return v}catch(e){}}return{}}
 function salvaChaves(c,lembrar){try{sessionStorage.removeItem(CHK);localStorage.removeItem(CHK);(lembrar?localStorage:sessionStorage).setItem(CHK,JSON.stringify(c))}catch(e){}}
 $('iaSel').innerHTML=OPC_IA.map(o=>`<option value="${o[0]}">${o[1]}</option>`).join('');$('iaSel').value=iaModo();
-const dicas={site:'IA própria do site, sem conta e sem chave. Se a cota do dia acabar ou faltar internet, usa a IA no aparelho.',aparelho:'Roda no próprio aparelho, sem internet depois de baixar (cerca de 1 a 2 GB na primeira vez). Escreve pior que o Claude: revise sempre. Precisa de Chrome ou Edge atualizado.'};
+const dicas={site:'IA própria do site, sem conta e sem chave. Se a cota do dia acabar ou faltar internet, usa a IA no aparelho; onde ela não roda (como no iPhone), abre o copiar e colar no Claude.',aparelho:'Roda no próprio aparelho, sem internet depois de baixar (cerca de 1 a 2 GB na primeira vez). Escreve pior que o Claude: revise sempre. Precisa de Chrome ou Edge atualizado.'};
 const dicaPadrao=CAP?'Usando o Claude da sua conta: mesma escrita de sempre, sem chave.':'Para a escrita do Claude: use <b>Copiar e colar no Claude</b> (grátis) ou <a href="https://claude.ai/artifact/PxndLhRQNx3Hffz1Yaejdk" target="_blank" rel="noopener">abra esta mesma página dentro do Claude</a> para o Claude automático com a sua conta. Sem conta? Use a <b>🏠 IA do site</b>.';
 const dicaIA=()=>{const v=$('iaSel').value;if(dicas[v])$('iaDica').textContent=dicas[v];else $('iaDica').innerHTML=dicaPadrao};dicaIA();
 $('iaSel').addEventListener('change',dicaIA);
@@ -562,9 +562,13 @@ async function gemini(chave,modelo,prompt,imgs,doSite){
 }
 /* ---------- IA no aparelho: modelo aberto (Qwen2.5) rodando no navegador com WebGPU + leitura de fotos (OCR) ---------- */
 let MOT=null,MOT_P=null,OCR=null;
+const FRACO=/iPhone|iPad|iPod/i.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1)||(navigator.deviceMemory&&navigator.deviceMemory<4);
+function semAparelho(m){const e=new Error(m+' Escolha "Copiar e colar no Claude" (grátis) ou outra IA no seletor.');e.semAparelho=true;return e}
+async function zerarMotor(){const m=MOT;MOT=null;MOT_P=null;if(m&&m.unload){try{await m.unload()}catch(e){}}}
 async function motor(stId){
   if(MOT)return MOT;if(MOT_P)return MOT_P;
-  if(!navigator.gpu)throw new Error('Este aparelho ou navegador não consegue rodar a IA no aparelho (falta WebGPU). Use o Chrome ou o Edge atualizados, ou escolha outra IA no seletor.');
+  if(!navigator.gpu)throw semAparelho('Este navegador não consegue rodar a IA no aparelho (falta WebGPU).');
+  if(FRACO)throw semAparelho('Este celular não tem memória suficiente para a IA no aparelho (iPhone e iPad não conseguem rodar o modelo).');
   const forte=(navigator.deviceMemory||4)>=8&&!/Android|iPhone|iPad/i.test(navigator.userAgent);
   const modelo=forte?'Qwen2.5-3B-Instruct-q4f16_1-MLC':'Qwen2.5-1.5B-Instruct-q4f16_1-MLC';
   MOT_P=(async()=>{
@@ -572,7 +576,7 @@ async function motor(stId){
     msg(stId,'Preparando a IA no aparelho (a 1ª vez baixa cerca de '+(forte?'2':'1')+' GB; prefira Wi-Fi)…');
     MOT=await wl.CreateMLCEngine(modelo,{initProgressCallback:p=>msg(stId,'IA no aparelho: '+(p.progress<1?'baixando/carregando '+Math.round((p.progress||0)*100)+'%':'pronta'))});
     return MOT;
-  })().catch(e=>{MOT_P=null;throw new Error('Não foi possível iniciar a IA no aparelho ('+(e.message||e)+'). Escolha outra IA no seletor.')});
+  })().catch(async e=>{await zerarMotor();throw semAparelho('Não foi possível iniciar a IA no aparelho (pouca memória ou navegador incompatível).')});
   return MOT_P;
 }
 async function lerFotos(imgs,stId){
@@ -589,7 +593,8 @@ async function aparelho(prompt,imgs,stId,soImg){
   if(i>=0){const a=i+mk.length,j=p.indexOf(Q3,a),doc=p.slice(a,j>0?j:undefined);if(doc.length>6500)p=p.slice(0,a)+doc.slice(0,6500)+'\n[documento resumido aos trechos iniciais]\n'+(j>0?p.slice(j):Q3)}
   if(p.length>11000)p=p.slice(0,11000);
   const eng=await motor(stId);msg(stId,'A IA no aparelho está escrevendo…');
-  const r=await eng.chat.completions.create({messages:[{role:'system',content:'Você é um redator institucional da Polícia Militar de Minas Gerais. Escreva em português do Brasil correto, sóbrio e claro. Siga exatamente o formato pedido.'},{role:'user',content:p}],temperature:.2,max_tokens:1500});
+  let r;try{r=await eng.chat.completions.create({messages:[{role:'system',content:'Você é um redator institucional da Polícia Militar de Minas Gerais. Escreva em português do Brasil correto, sóbrio e claro. Siga exatamente o formato pedido.'},{role:'user',content:p}],temperature:.2,max_tokens:1500})}
+  catch(e){await zerarMotor();throw semAparelho('A IA no aparelho parou no meio (o aparelho ficou sem memória).')}
   const t=r&&r.choices&&r.choices[0]&&r.choices[0].message&&r.choices[0].message.content;if(!t)throw new Error('A IA no aparelho não devolveu texto.');return t;
 }
 async function pedirIA(prompt,imgs,stId,soImg){
@@ -612,7 +617,8 @@ async function pedirIA(prompt,imgs,stId,soImg){
   if(modo==='site'){
     const S=window.IA_SITE||{};
     if(S.gemini){try{return await gemini(S.gemini,S.modelo,prompt,imgs,true)}catch(e){if(!e.cota&&!e.rede)throw e;msg(stId,(e.cota?'A cota gratuita do dia da IA do site acabou':'Sem conexão com a IA do site')+': usando a IA no aparelho…')}}
-    return aparelho(prompt,imgs,stId,soImg);
+    try{return await aparelho(prompt,imgs,stId,soImg)}
+    catch(e){if(!e.semAparelho)throw e;msg(stId,'A IA do site ainda não está disponível neste aparelho: abrindo o copiar e colar no Claude (grátis)…');return copiarColar(prompt,imgs,'claude')}
   }
   if(modo==='aparelho')return aparelho(prompt,imgs,stId,soImg);
   if(modo==='gemini'){
