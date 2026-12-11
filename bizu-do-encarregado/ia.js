@@ -1,0 +1,251 @@
+/* Assistente de IA: 100% gratuito e opcional. Sem servidor do site no caminho.
+   Modos: 'off' | 'copiar' (copiar e colar; IA preferida em pref.ia_colar) | 'gemini' (chave gratuita do próprio usuário) |
+   'claude' (chave da API da Anthropic, paga por uso) | 'navegador' (IA do Chrome, experimental) */
+(function () {
+  'use strict';
+  var A = window.APF;
+
+  A.IA_BASE = 'Você é assistente de redação de peças de procedimentos administrativos e de Polícia Judiciária Militar da PMMG ' +
+    '(Núcleo de Justiça e Disciplina do 34º BPM). Escreva em português formal, impessoal, na terceira pessoa, conforme o MAPPA ' +
+    '(Res. Conj. 4.220/2012), o CEDM (Lei 14.310/2002), o CPPM, o CPM, o MAGEF e o Manual de PJM (BEPM 09/2024), conforme o procedimento. ' +
+    'NUNCA invente fatos, nomes, horários, números de documentos ou artigos de lei. Use apenas os dados fornecidos; onde faltar informação, ' +
+    'escreva [COMPLETAR: descrição]. Não altere nomes, postos, números de polícia, datas e horas, a menos que o pedido peça isso. ' +
+    'Preserve a estrutura da peça e os blocos de assinatura. Marcadores entre colchetes como [ENCARREGADO] ou [TESTEMUNHAS_1] substituem ' +
+    'dados pessoais: mantenha-os exatamente como estão. Trechos entre ⟦ e ⟧ são lacunas a redigir: ao preenchê-las, remova os símbolos ⟦ ⟧; ' +
+    'se deixar algo por preencher, mantenha-o entre ⟦ ⟧.';
+  A.IA_SISTEMA = A.IA_BASE + ' Responda SOMENTE com JSON válido no formato {"alteracoes":[{"id":"p3","novo_texto":"..."}],"observacoes":"..."}, ' +
+    'incluindo apenas os parágrafos alterados.';
+
+  A.IA_ATALHOS = [
+    'Preencha os trechos em amarelo com base nos dados do procedimento, sem inventar fatos',
+    'Revise linguagem, concordância e formalidade, sem mudar o sentido',
+    'Confira a coerência de datas, prazos e nomes e aponte problemas em observacoes',
+    'Organize o texto ditado no formato de termo ("respondeu que..."), sem acrescentar fatos',
+    'Redija a análise das provas e das teses de defesa com base nos dados, sem inventar fatos',
+    'Fundamente a conclusão com a legislação aplicável ao procedimento'
+  ];
+
+  // ---------------------------------------------------------- anonimização
+  A.mapaAnonimizacao = function () {
+    var e = A.estado, d = e.dados, pares = [];
+    function add(valor, rot) { valor = String(valor || '').trim(); if (valor.length >= 3) pares.push([valor, rot]); }
+    function pessoa(m, rot) {
+      if (!m) return;
+      if (m.nome) { add(A.fmt.pn(m), '[' + rot + ']'); add(A.fmt.up(m.nome), '[' + rot + ']'); add(m.nome, '[' + rot + ']');
+        add(A.ctxPessoa(m).ass, '[' + rot + ']'); String(m.nome).trim().split(/\s+/).forEach(function (pt) { if (pt.length >= 4 && !/^(DOS|DAS|DE|DA|DO)$/i.test(pt)) add(pt, '[' + rot + ']'); }); }
+      add(m.num, '[NUM_' + rot + ']');
+    }
+    var p = A.proc();
+    (p.grupos || []).forEach(function (g) {
+      var R = g.k.toUpperCase();
+      if (g.lista) (e.grupos[g.k] || []).forEach(function (x, i) { pessoa(x, R + '_' + (i + 1)); add(x && x.cpf, '[CPF]'); add(x && x.endereco, '[ENDERECO_' + R + '_' + (i + 1) + ']'); add(x && x.telefone, '[TELEFONE]'); });
+      else { var x = e.grupos[g.k] || {}; pessoa(x, R); add(x.cpf, '[CPF]'); add(x.endereco, '[ENDERECO_' + R + ']'); add(x.telefone, '[TELEFONE]'); }
+    });
+    ['reclamante', 'autoridade', 'destinatario'].forEach(function (k) { if (d[k]) add(d[k], '[' + k.toUpperCase() + ']'); });
+    add(d.reds, '[REDS]'); add(d.portaria, '[PORTARIA]'); add(A.unidade.cmt, '[COMANDANTE]');
+    pares.sort(function (a, b) { return b[0].length - a[0].length; });
+    return pares;
+  };
+  function escRe(s) { return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
+  A.anonimizar = function (txt, pares) {
+    pares.forEach(function (p) { txt = txt.replace(new RegExp(escRe(p[0]), 'gi'), p[1]); });
+    return txt.replace(/\b\d{3}\.?\d{3}\.?\d{3}-?\d{2}\b/g, '[CPF]').replace(/\bMG-?\d{1,2}\.?\d{3}\.?\d{3}\b/gi, '[RG]');
+  };
+  A.desanonimizar = function (txt, pares) {
+    var vistos = {};
+    pares.forEach(function (p) { if (!vistos[p[1]]) { vistos[p[1]] = 1; txt = txt.split(p[1]).join(p[0].toUpperCase() === p[0] ? p[0] : p[0]); } });
+    return txt;
+  };
+
+  // ---------------------------------------------------------- dados do procedimento para a IA (sem dados pessoais além dos nomes, que são anonimizados)
+  A.resumoParaIA = function () {
+    var p = A.proc(), e = A.estado, d = e.dados, c = A.contexto(), out = { procedimento: p.nome + ' (' + p.sigla + ')', legislacao: (p.legislacao || []).join('; ') };
+    (p.campos || []).forEach(function (f) { var v = d[f.k]; if (v) out[f.rot] = f.tipo === 'date' ? A.fmt.dataBR(v) : v; });
+    (p.grupos || []).forEach(function (g) {
+      if (g.lista) { var l = (e.grupos[g.k] || []).filter(function (x) { return x.nome; }).map(function (x) { return A.ctxPessoa(x).posto_nome; }); if (l.length) out[g.rot + '(s)'] = l.join('; '); }
+      else if (c[g.k]) out[g.rot] = c[g.k];
+    });
+    out.unidade = c.unidade;
+    return out;
+  };
+
+  // ---------------------------------------------------------- comando
+  function parParaTexto(p) {
+    return p.s.map(function (s) { return s.hl ? '⟦' + s.t + '⟧' : s.t; }).join('');
+  }
+  A.montarComando = function (idPeca, pedido, idsPar) {
+    var pars = A.paragrafosDa(idPeca), anon = A.pref.anonimizar, mapa = anon ? A.mapaAnonimizacao() : [];
+    var lista = pars.filter(function (p) { return !idsPar || idsPar.indexOf(p.id) >= 0; })
+      .map(function (p) { return { id: p.id, texto: parParaTexto(p) }; });
+    var dados = A.resumoParaIA();
+    dados.peca = A.modelo(idPeca).titulo;
+    var corpo = 'PEDIDO: ' + pedido + '\n\nDADOS DO PROCEDIMENTO:\n' + JSON.stringify(dados, null, 1) +
+      '\n\nPARÁGRAFOS DA PEÇA (altere apenas o necessário):\n' + JSON.stringify(lista, null, 1);
+    if (anon) corpo = A.anonimizar(corpo, mapa);
+    return { sistema: A.IA_SISTEMA, usuario: corpo, mapa: mapa, json: true };
+  };
+  A.comandoParaColar = function (cmd) {
+    return 'INSTRUÇÕES (siga à risca):\n' + cmd.sistema + '\n\n' + cmd.usuario;
+  };
+
+  // ---------------------------------------------------------- provedores
+  A.chamarIA = function (cmd) {
+    if (A.pref.ia === 'gemini') return chamarGemini(cmd);
+    if (A.pref.ia === 'claude') return chamarClaude(cmd);
+    if (A.pref.ia === 'navegador') return chamarNavegador(cmd);
+    return Promise.reject(new Error('Modo copiar e colar: use os botões abaixo.'));
+  };
+  function chamarGemini(cmd) {
+    var chave = A.chaveIA();
+    if (!chave) return Promise.reject(new Error('Informe sua chave gratuita do Gemini em Configurações.'));
+    var modelo = encodeURIComponent(A.pref.gemini_modelo || 'gemini-flash-latest');
+    return fetch('https://generativelanguage.googleapis.com/v1beta/models/' + modelo + ':generateContent', {
+      method: 'POST', referrerPolicy: 'no-referrer',
+      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': chave },
+      body: JSON.stringify({
+        systemInstruction: { parts: [{ text: cmd.sistema }] },
+        contents: cmd.historico || [{ role: 'user', parts: [{ text: cmd.usuario }] }],
+        generationConfig: cmd.json === false ? { temperature: 0.3 } : { responseMimeType: 'application/json', temperature: 0.2 }
+      })
+    }).then(function (r) {
+      if (r.status === 429) throw new Error('Limite gratuito do Gemini atingido. Tente mais tarde ou use o modo "Copiar e colar".');
+      if (r.status === 400 || r.status === 403) throw new Error('Chave do Gemini recusada ou modelo indisponível. Confira em Configurações.');
+      if (!r.ok) throw new Error('Erro ' + r.status + ' ao chamar o Gemini.');
+      return r.json();
+    }).then(function (j) {
+      var t = j && j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts.map(function (p) { return p.text || ''; }).join('');
+      if (!t) throw new Error('O Gemini não devolveu texto.');
+      return t;
+    });
+  }
+  function chamarClaude(cmd) {
+    var chave = A.chaveClaude();
+    if (!chave) return Promise.reject(new Error('Informe a chave da API do Claude (console.anthropic.com) no seletor de IA ou em Configurações.'));
+    // histórico no formato do Gemini -> formato do Claude (papéis alternados, começando pelo usuário)
+    var msgs = [];
+    (cmd.historico || [{ role: 'user', parts: [{ text: cmd.usuario }] }]).forEach(function (h) {
+      var role = h.role === 'model' ? 'assistant' : 'user', t = (h.parts || []).map(function (p) { return p.text || ''; }).join('');
+      if (!t) return;
+      if (msgs.length && msgs[msgs.length - 1].role === role) msgs[msgs.length - 1].content += '\n\n' + t; else msgs.push({ role: role, content: t });
+    });
+    while (msgs.length && msgs[0].role !== 'user') msgs.shift();
+    var sistema = cmd.sistema + (cmd.json === false ? '' : '\n\nResponda SOMENTE com um objeto JSON válido, sem nenhum texto antes ou depois.');
+    return fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST', referrerPolicy: 'no-referrer',
+      headers: { 'content-type': 'application/json', 'x-api-key': chave, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' },
+      body: JSON.stringify({ model: A.pref.claude_modelo || 'claude-sonnet-5-5', max_tokens: 4096, temperature: cmd.json === false ? 0.3 : 0.2, system: sistema, messages: msgs })
+    }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (j) {
+        var msg = j && j.error && j.error.message ? ' (' + j.error.message + ')' : '';
+        if (r.status === 401) throw new Error('Chave do Claude recusada. Confira no seletor de IA ou em Configurações.');
+        if (r.status === 429) throw new Error('Limite de uso do Claude atingido. Tente mais tarde ou troque de IA no seletor.');
+        if (r.status === 400 && /credit/i.test(msg)) throw new Error('Sem créditos na conta da API do Claude. Adicione créditos em console.anthropic.com ou troque de IA.');
+        if (!r.ok) throw new Error('Erro ' + r.status + ' ao chamar o Claude' + msg + '.');
+        var t = (j.content || []).filter(function (c) { return c.type === 'text'; }).map(function (c) { return c.text; }).join('');
+        if (!t) throw new Error('O Claude não devolveu texto.');
+        return t;
+      });
+    });
+  }
+
+  // ---------------------------------------------------------- seletor de IA (Dúvidas, Assistente, peças)
+  var LINKS = { gemini: ['Gemini', 'https://gemini.google.com/app'], chatgpt: ['ChatGPT', 'https://chatgpt.com/'], claude: ['Claude', 'https://claude.ai/new'] };
+  A.OPCOES_IA = [
+    ['gemini', '✨ Gemini (automático, grátis)'], ['claude', '🟠 Claude (automático, chave paga)'],
+    ['copiar:claude', '📋 Copiar e colar no Claude'], ['copiar:gemini', '📋 Copiar e colar no Gemini'], ['copiar:chatgpt', '📋 Copiar e colar no ChatGPT'],
+    ['navegador', '🧪 IA do navegador'], ['off', '⛔ IA desligada']];
+  A.valorIA = function () { return A.pref.ia === 'copiar' ? 'copiar:' + (A.pref.ia_colar || 'gemini') : A.pref.ia; };
+  A.nomeIA = function () { var v = A.valorIA(), o = A.OPCOES_IA.filter(function (x) { return x[0] === v; })[0]; return o ? o[1].replace(/^\S+\s/, '') : v; };
+  A.htmlSeletorIA = function () {
+    return '<select class="ia-sel" aria-label="Escolher a IA" title="Trocar de IA">' + A.OPCOES_IA.map(function (o) { return '<option value="' + o[0] + '">' + o[1] + '</option>'; }).join('') + '</select>';
+  };
+  A.htmlLinksIA = function (cls, pre) {
+    var pref = A.pref.ia_colar || 'gemini', ordem = [pref].concat(['gemini', 'chatgpt', 'claude'].filter(function (k) { return k !== pref; }));
+    return ordem.map(function (k, i) { return '<a class="' + (i === 0 ? cls.replace(/\bsec\b/, '') : cls) + '" href="' + LINKS[k][1] + '" target="_blank" rel="noopener">' + (pre || '') + LINKS[k][0] + '</a>'; }).join('');
+  };
+  A.atualizarSeletoresIA = function () {
+    var v = A.valorIA();
+    Array.prototype.forEach.call(document.querySelectorAll('.ia-sel'), function (s) { s.value = v; });
+    Array.prototype.forEach.call(document.querySelectorAll('.ia-links'), function (d) { d.innerHTML = A.htmlLinksIA(d.dataset.cls || 'btn sec mini', d.dataset.pre || ''); });
+  };
+  A.trocarIA = function (v) {
+    var modo = v.split(':')[0], alvo = v.split(':')[1];
+    if (modo !== 'off' && !A.pref.ia_termo && !window.confirm('Ao usar a IA, o texto vai para o serviço de IA que VOCÊ escolher, conforme os termos dele. Nomes, números, REDS, CPF e RG são anonimizados antes do envio. Concorda?')) return false;
+    if (modo === 'gemini' && !A.chaveIA()) {
+      var k = window.prompt('Cole sua chave GRATUITA do Gemini (crie em aistudio.google.com/apikey):');
+      if (!k) { A.toast('Sem a chave, o Gemini automático não funciona. Você pode usar "Copiar e colar no Gemini".', 6000); return false; }
+      A.definirChaveIA(k.trim());
+    }
+    if (modo === 'claude' && !A.chaveClaude()) {
+      var c = window.prompt('Cole a chave da API do Claude (crie em console.anthropic.com → API Keys).\nAtenção: a API do Claude é PAGA por uso (créditos na conta). Sem créditos, use "Copiar e colar no Claude", que é grátis.');
+      if (!c) { A.toast('Sem a chave, use "Copiar e colar no Claude" (grátis).', 6000); return false; }
+      A.definirChaveClaude(c.trim());
+    }
+    if (modo !== 'off') A.pref.ia_termo = true;
+    A.pref.ia = modo; if (alvo) A.pref.ia_colar = alvo; A.salvarPref();
+    A.atualizarSeletoresIA();
+    A.toast('IA: ' + A.nomeIA() + ((modo === 'gemini' || modo === 'claude') && !A.pref.persistir ? '. A chave vale até fechar a aba; para guardá-la, ative "Manter os dados neste aparelho" em ⚙️.' : ''), 6000);
+    document.dispatchEvent(new CustomEvent('bizu-ia-trocada'));
+    return true;
+  };
+  document.addEventListener('change', function (e) {
+    if (!e.target.classList || !e.target.classList.contains('ia-sel')) return;
+    if (!A.trocarIA(e.target.value)) A.atualizarSeletoresIA();
+  });
+  document.addEventListener('DOMContentLoaded', function () {
+    Array.prototype.forEach.call(document.querySelectorAll('.ia-sel-slot'), function (s) { s.innerHTML = A.htmlSeletorIA(); });
+    A.atualizarSeletoresIA();
+  });
+
+  A.navegadorTemIA = function () {
+    if (!('LanguageModel' in window)) return Promise.resolve('indisponivel');
+    try { return window.LanguageModel.availability().catch(function () { return 'indisponivel'; }); } catch (e) { return Promise.resolve('indisponivel'); }
+  };
+  function chamarNavegador(cmd) {
+    if (!('LanguageModel' in window)) return Promise.reject(new Error('Este navegador não tem IA embutida. Use o modo "Copiar e colar".'));
+    return window.LanguageModel.create({ initialPrompts: [{ role: 'system', content: cmd.sistema }] })
+      .then(function (s) { return s.prompt(cmd.usuario).then(function (t) { try { s.destroy(); } catch (e) { /* ignora */ } return t; }); });
+  }
+
+  // ---------------------------------------------------------- resposta
+  A.lerResposta = function (texto, mapa) {
+    var t = String(texto || '').trim().replace(/^```(?:json)?/i, '').replace(/```$/, '').trim();
+    var i = t.indexOf('{'), f = t.lastIndexOf('}');
+    var obj = null;
+    if (i >= 0 && f > i) { try { obj = JSON.parse(t.slice(i, f + 1)); } catch (e) { obj = null; } }
+    if (!obj || !Array.isArray(obj.alteracoes)) return { livre: A.desanonimizar(t, mapa || []) };
+    obj.alteracoes.forEach(function (a) { a.novo_texto = A.desanonimizar(String(a.novo_texto || ''), mapa || []); });
+    if (obj.observacoes) obj.observacoes = A.desanonimizar(String(obj.observacoes), mapa || []);
+    return obj;
+  };
+  /* Converte texto com ⟦lacunas⟧ em segmentos, mantendo o negrito se o parágrafo original era todo em negrito */
+  A.textoParaSegs = function (txt, original) {
+    var negrito = original && original.s.length && original.s.every(function (s) { return s.b || !s.t.trim(); });
+    var segs = [], re = /⟦([^⟧]*)⟧/g, ult = 0, m;
+    while ((m = re.exec(txt))) {
+      if (m.index > ult) segs.push({ t: txt.slice(ult, m.index), b: negrito, hl: false });
+      segs.push({ t: m[1], b: negrito, hl: true });
+      ult = re.lastIndex;
+    }
+    if (ult < txt.length) segs.push({ t: txt.slice(ult), b: negrito, hl: false });
+    segs.forEach(function (s) { if (/\[COMPLETAR[^\]]*\]/.test(s.t)) s.hl = true; });
+    return segs.length ? segs : [{ t: '', b: false, hl: false }];
+  };
+
+  /* Diferença por palavras (LCS) para o comparativo antes/depois */
+  A.diffPalavras = function (a, b) {
+    var x = a.split(/(\s+)/), y = b.split(/(\s+)/), n = x.length, m = y.length;
+    if (n * m > 400000) return '<del>' + A.esc(a) + '</del> <ins>' + A.esc(b) + '</ins>';
+    var L = []; for (var i = 0; i <= n; i++) { L.push(new Uint16Array(m + 1)); }
+    for (i = n - 1; i >= 0; i--) for (var j = m - 1; j >= 0; j--) L[i][j] = x[i] === y[j] ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
+    var out = ''; i = 0; j = 0;
+    while (i < n && j < m) {
+      if (x[i] === y[j]) { out += A.esc(x[i]); i++; j++; }
+      else if (L[i + 1][j] >= L[i][j + 1]) { out += '<del>' + A.esc(x[i]) + '</del>'; i++; }
+      else { out += '<ins>' + A.esc(y[j]) + '</ins>'; j++; }
+    }
+    while (i < n) out += '<del>' + A.esc(x[i++]) + '</del>';
+    while (j < m) out += '<ins>' + A.esc(y[j++]) + '</ins>';
+    return out;
+  };
+})();

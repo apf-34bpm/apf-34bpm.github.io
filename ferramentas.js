@@ -9,7 +9,7 @@
   var F = window.F34 = window.F34 || {};
   F.FERRAMENTAS = [
     { id: 'doutrina', ic: '📚', nome: 'Doutrina Operacional', desc: 'Pesquisa nas normas, Pré-Turno, folders e checklists', url: 'https://apf-34bpm.github.io/doutrina-operacional/#/' },
-    { id: 'bizu', ic: '⚖️', nome: 'Bizu do Encarregado', desc: 'Procedimentos administrativos e de PJM, peças e prazos', url: 'https://pedrohenriquerodriguesaredes-prog.github.io/bizu-do-encarregado-34bpm/' },
+    { id: 'bizu', ic: '⚖️', nome: 'Bizu do Encarregado', desc: 'Procedimentos administrativos e de PJM, peças e prazos', url: 'https://apf-34bpm.github.io/bizu-do-encarregado/' },
     { id: 'apf', ic: '🚔', nome: 'Sistema APF', desc: 'Auto de Prisão em Flagrante: roteiro, peças e prazos', url: 'https://apf-34bpm.github.io/' },
     { id: 'releases', ic: '📣', nome: 'Gerador de Releases', desc: 'Releases de ocorrências, TCO, turno, artes e vídeos', url: 'https://apf-34bpm.github.io/releases/' },
     { id: 'portal', ic: '🏠', nome: 'Página do 34º BPM', desc: 'Todas as ferramentas do serviço', url: 'https://34bpm.carrd.co/' }

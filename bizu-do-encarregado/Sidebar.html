@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html>
+<head>
+<base target="_top">
+<style>
+  body { font-family: Arial, sans-serif; font-size: 13px; margin: 0; padding: 10px; color: #222; }
+  h3 { font-size: 13px; margin: 12px 0 6px; color: #2b2a2b; border-left: 4px solid #a08b5c; padding-left: 6px; }
+  .tabs { display: flex; gap: 2px; margin-bottom: 8px; } .tabs button { flex: 1; padding: 6px 2px; border: 1px solid #ccc; background: #f4f2ec; cursor: pointer; font-size: 12px; }
+  .tabs button.on { background: #2b2a2b; color: #fff; }
+  .aba { display: none; } .aba.on { display: block; }
+  textarea, input, select { width: 100%; box-sizing: border-box; font: inherit; padding: 6px; margin: 3px 0; }
+  button.b { background: #2b2a2b; color: #fff; border: 0; border-radius: 4px; padding: 7px 10px; cursor: pointer; margin: 2px 0; }
+  button.s { background: #fff; color: #222; border: 1px solid #bbb; border-radius: 4px; padding: 5px 8px; cursor: pointer; margin: 2px 0; font-size: 12px; }
+  .item { border: 1px solid #ddd; border-radius: 4px; padding: 6px; margin: 4px 0; }
+  .muted { color: #666; font-size: 11.5px; } .erro { color: #b8232a; } .ok { color: #2e7d32; }
+  .chip { display: inline-block; border: 1px solid #ccc; border-radius: 10px; padding: 2px 8px; margin: 2px; cursor: pointer; font-size: 11.5px; background: #f8f8f8; }
+</style>
+</head>
+<body>
+<div class="tabs"><button data-t="dados" class="on">Dados</button><button data-t="ia">IA</button><button data-t="fund">§</button><button data-t="conf">Conferir</button></div>
+
+<div class="aba on" id="dados">
+  <p class="muted">No site, clique em <b>"Copiar dados para o Google Docs"</b> e cole o código aqui. Os dados ficam só na sua conta (propriedades do usuário).</p>
+  <textarea id="codigo" rows="3" placeholder="Cole o código do site"></textarea>
+  <button class="b" onclick="importar()">Importar dados do procedimento</button> <button class="s" onclick="apagar()">Apagar dados</button>
+  <div id="lista-dados"></div>
+</div>
+
+<div class="aba" id="ia">
+  <p class="muted">IA gratuita e opcional. Nada é enviado sem você pedir.</p>
+  <select id="modo"><option value="copiar">Copiar e colar (grátis, sem chave)</option><option value="gemini">Minha chave gratuita do Gemini</option></select>
+  <div id="cx-chave" style="display:none"><input id="chave" type="password" placeholder="Chave do Google AI Studio"><button class="s" onclick="guardarChave()">Salvar chave</button> <button class="s" onclick="apagarChave()">Apagar</button>
+    <input id="modelo" value="gemini-flash-latest"></div>
+  <label><input type="checkbox" id="sel" checked style="width:auto"> usar só o trecho selecionado</label><br>
+  <label><input type="checkbox" id="anon" checked style="width:auto"> anonimizar antes de enviar</label>
+  <div id="atalhos"></div>
+  <textarea id="pedido" rows="3" placeholder="O que a IA deve fazer?"></textarea>
+  <button class="b" onclick="pedir()">Pedir à IA</button>
+  <div id="cx-colar" style="display:none"><p class="muted">Comando copiado abaixo: copie (Ctrl+C), cole no Gemini/ChatGPT/Claude e traga a resposta.</p><textarea id="cmd" rows="4"></textarea></div>
+  <h3>Resultado</h3><textarea id="res" rows="7" placeholder="Resposta da IA (cole aqui no modo copiar e colar)"></textarea>
+  <button class="b" onclick="inserir('cursor')">Inserir no cursor</button> <button class="s" onclick="inserir('sel')">Substituir seleção</button>
+  <p id="msg-ia" class="muted"></p>
+</div>
+
+<div class="aba" id="fund">
+  <p class="muted erro">Redações de apoio, não transcrição oficial. Confira a redação vigente.</p>
+  <div id="lista-fund"></div>
+</div>
+
+<div class="aba" id="conf">
+  <button class="b" onclick="conferir()">Conferir este documento</button>
+  <button class="s" onclick="proxima()">Ir para a próxima lacuna</button>
+  <div id="res-conf"></div>
+</div>
+
+<script>
+var ATALHOS = ['Preencha as lacunas com base nos dados do procedimento, sem inventar fatos', 'Revise linguagem, concordância e formalidade, sem mudar o sentido',
+  'Organize o texto selecionado no formato de termo ("respondeu que..."), sem acrescentar fatos', 'Fundamente a não ratificação (excludente do CPM art. 42) com base nos fatos informados'];
+var FUND = [
+  ['Excludentes (CPM, art. 42)', 'a conduta do conduzido encontra-se amparada por excludente de ilicitude prevista no art. 42 do Código Penal Militar, uma vez que agiu [em legítima defesa / em estrito cumprimento do dever legal / em estado de necessidade / em exercício regular de direito], não havendo crime a ser imputado'],
+  ['Legítima defesa (CPM, art. 44)', 'restou demonstrado que o militar, usando moderadamente dos meios necessários, repeliu injusta agressão, atual ou iminente, a direito seu ou de outrem, caracterizando a legítima defesa'],
+  ['Não ratificação (CPPM, art. 247, § 2º)', 'diante da manifesta [inexistência de infração penal militar / não participação do conduzido / presença de excludente de ilicitude], deixa esta autoridade de ratificar a voz de prisão em flagrante, nos termos do art. 247, § 2º, do Código de Processo Penal Militar'],
+  ['Ratificação (CPPM, art. 246)', 'resultando das respostas fundadas suspeitas contra o conduzido, com indícios suficientes de autoria e prova da materialidade de crime militar, esta autoridade ratifica a voz de prisão em flagrante, nos termos do art. 246 do Código de Processo Penal Militar'],
+  ['Uso de força (CPPM, art. 234)', 'foi necessário o emprego de força, de forma moderada e indispensável para vencer a resistência oposta à prisão, conforme admite o art. 234 do Código de Processo Penal Militar'],
+  ['Algemas (Súmula Vinculante 11)', 'o uso de algemas foi necessário em razão de [resistência / fundado receio de fuga / perigo à integridade física própria ou alheia], ficando a excepcionalidade justificada por escrito, conforme a Súmula Vinculante nº 11 do STF']
+];
+function $(i) { return document.getElementById(i); }
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+function erro(e) { $('msg-ia').innerHTML = '<span class="erro">' + esc(e.message || e) + '</span>'; }
+document.querySelectorAll('.tabs button').forEach(function (b) { b.onclick = function () {
+  document.querySelectorAll('.tabs button').forEach(function (x) { x.classList.toggle('on', x === b); });
+  document.querySelectorAll('.aba').forEach(function (a) { a.classList.toggle('on', a.id === b.dataset.t); });
+}; });
+$('modo').onchange = function () { $('cx-chave').style.display = this.value === 'gemini' ? 'block' : 'none'; };
+$('atalhos').innerHTML = ATALHOS.map(function (a, i) { return '<span class="chip" onclick="$(\'pedido\').value=ATALHOS[' + i + ']">' + esc(a) + '</span>'; }).join('');
+$('lista-fund').innerHTML = FUND.map(function (f, i) { return '<div class="item"><b>' + esc(f[0]) + '</b><p>' + esc(f[1]) + '</p><button class="s" onclick="ins(FUND[' + i + '][1])">Inserir no cursor</button></div>'; }).join('');
+
+function mostrarDados(d) {
+  if (!d) { $('lista-dados').innerHTML = '<p class="muted">Nenhum procedimento importado.</p>'; return; }
+  var c = d.contexto || {}, rot = {};
+  Object.keys(c).filter(function (k) { return !/_(dia_ext|mes|ano|ano_ext)$/.test(k) && String(c[k]).length < 600; }).forEach(function (k) { rot[k] = k.replace(/_/g, ' '); });
+  $('lista-dados').innerHTML = '<h3>' + esc(String(d.proc || '').toUpperCase()) + '</h3>' + Object.keys(rot).map(function (k) {
+    return '<div class="item"><span class="muted">' + esc(rot[k]) + '</span><br>' + esc(c[k]) + '<br><button class="s" data-v="' + esc(c[k]) + '" onclick="ins(this.dataset.v)">Inserir no cursor</button></div>';
+  }).join('');
+}
+function importar() { google.script.run.withSuccessHandler(mostrarDados).withFailureHandler(function (e) { alert(e.message); }).salvarDadosApf($('codigo').value); }
+function apagar() { google.script.run.withSuccessHandler(mostrarDados).apagarDadosApf(); }
+function ins(t) { google.script.run.withFailureHandler(function (e) { alert(e.message); }).inserirNoCursor(t); }
+function guardarChave() { google.script.run.withSuccessHandler(function () { $('chave').value = ''; $('chave').placeholder = '•••••• (salva na sua conta)'; }).salvarChave($('chave').value); }
+function apagarChave() { google.script.run.withSuccessHandler(function () { $('chave').placeholder = 'Chave do Google AI Studio'; }).salvarChave(''); }
+function pedir() {
+  var p = $('pedido').value.trim(); if (!p) return;
+  $('msg-ia').textContent = 'Processando…';
+  if ($('modo').value === 'copiar') {
+    google.script.run.withSuccessHandler(function (cmd) { $('cx-colar').style.display = 'block'; $('cmd').value = cmd; $('cmd').select(); $('msg-ia').textContent = 'Comando pronto.'; }).withFailureHandler(erro).comandoParaColar(p, $('sel').checked, $('anon').checked);
+  } else {
+    google.script.run.withSuccessHandler(function (t) { $('res').value = t; $('msg-ia').innerHTML = '<span class="ok">Resposta pronta. Revise antes de inserir.</span>'; }).withFailureHandler(erro).pedirGemini(p, $('sel').checked, $('anon').checked, $('modelo').value);
+  }
+}
+function inserir(onde) {
+  var t = $('res').value.trim(); if (!t) return;
+  google.script.run.withSuccessHandler(function (tt) {
+    google.script.run.withSuccessHandler(function () { $('msg-ia').innerHTML = '<span class="ok">Texto inserido.</span>'; }).withFailureHandler(erro)[onde === 'sel' ? 'substituirSelecao' : 'inserirNoCursor'](tt);
+  }).desanonimizar(t);
+}
+function conferir() { google.script.run.withSuccessHandler(function (a) { $('res-conf').innerHTML = a.length ? '<ul>' + a.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : '<p class="ok">Nada pendente encontrado.</p>'; }).conferir(); }
+function proxima() { google.script.run.withSuccessHandler(function (ok) { if (!ok) $('res-conf').innerHTML += '<p class="muted">Nenhuma lacuna encontrada.</p>'; }).irParaProxima(); }
+google.script.run.withSuccessHandler(mostrarDados).resumoDados();
+google.script.run.withSuccessHandler(function (t) { if (t) $('chave').placeholder = '•••••• (salva na sua conta)'; }).temChave();
+</script>
+</body>
+</html>
