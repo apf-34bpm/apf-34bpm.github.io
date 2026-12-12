@@ -186,6 +186,8 @@ footer .cred{margin-top:6px}footer a{color:var(--kh)}
       <div class="msg" id="exSt2" role="status" style="margin:-6px 0 10px"></div>
       <div id="mils"></div>
       <button class="add" type="button" id="addMil">+ Adicionar militar</button>
+      <div class="actions"><button class="btn pri" type="button" id="melTodos">✨ Melhorar a redação de todos</button></div>
+      <div class="msg" id="melSt" role="status"></div>
       <div class="actions"><button class="btn ghost" type="button" data-ir="e1">← Voltar</button><button class="btn pri" type="button" data-ir="e3">Ver a recompensa cabível →</button></div>
     </div>
   </section>
@@ -338,11 +340,14 @@ const GRADS=['','Sd PM','Cb PM','3º Sgt PM','2º Sgt PM','1º Sgt PM','Subten P
 function pintaMils(){$('mils').innerHTML=S.mil.map((m,i)=>`<div class="mil" data-m="${i}"><div class="ihead"><b>Militar ${i+1}</b>${S.mil.length>1?`<button class="x" type="button" data-rm="${i}" aria-label="Remover militar ${i+1}">✖</button>`:''}</div>
   <div class="f3"><label>Nº<input data-k="num" value="${esc(m.num)}" inputmode="numeric"></label><label>Posto/graduação<select data-k="grad">${GRADS.map(g=>`<option${g===m.grad?' selected':''}>${g}</option>`).join('')}</select></label><label>Nome completo<input data-k="nome" value="${esc(m.nome)}"></label></div>
   <div class="fgrid"><label>Unidade / subunidade<input data-k="unidade" value="${esc(m.unidade)}" placeholder="1ª Cia / 34º BPM"></label><label>Situação<select data-k="servico">${['em serviço','de folga','em serviço administrativo'].map(g=>`<option${g===m.servico?' selected':''}>${g}</option>`).join('')}</select></label>
-  <label class="w">O que este militar fez<textarea data-k="atuacao" placeholder="Ex.: Comandante da guarnição; abordou o autor armado, efetuou a prisão e garantiu a integridade da vítima.">${esc(m.atuacao)}</textarea></label>
+  ${/\[detalhar/i.test(m.atuacao)?`<div class="dica w" style="grid-column:1/-1">O REDS não detalha o que este militar fez. <b>Escreva do seu jeito, simples</b>, logo abaixo (ex.: "foi pelos fundos, segurou o cara armado e tirou a vítima de lá") e toque em <b>✨ Melhorar a redação</b>.</div>`:''}
+  <label class="w">O que este militar fez <small style="font-weight:400">(pode escrever do seu jeito, simples: a IA melhora a redação)</small><textarea data-k="atuacao" placeholder="Ex.: era o motorista, cercou pelos fundos, pegou o cara com a arma e tirou a vítima de lá sem ferimento.">${esc(m.atuacao)}</textarea></label>
+  <div class="w" style="grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;margin:-4px 0 10px"><button class="btn ghost mini" type="button" data-mel="${i}">✨ Melhorar a redação</button>${m.simples?`<button class="btn ghost mini" type="button" data-desf="${i}">↺ Voltar ao que escrevi</button>`:''}${m.faltou?`<span class="note" style="margin:0;align-self:center">💡 ${esc(m.faltou)}</span>`:''}</div>
   <label class="w">Houve alguma conduta negativa ou irregular dele na ocorrência? <small style="font-weight:400">(deixe em branco se não houve)</small><input data-k="negativa" value="${esc(m.negativa)}"></label></div></div>`).join('')}
 function lerMils(){document.querySelectorAll('#mils .mil').forEach(d=>{const m=S.mil[+d.dataset.m];if(!m)return;d.querySelectorAll('[data-k]').forEach(el=>m[el.dataset.k]=el.value)})}
 $('mils').addEventListener('input',()=>{lerMils();salvar();resumo()});
-$('mils').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(!b)return;lerMils();S.mil.splice(+b.dataset.rm,1);pintaMils();salvar();resumo()});
+$('mils').addEventListener('click',e=>{const mb=e.target.closest('[data-mel]');if(mb){melhorar([+mb.dataset.mel]);return}const db=e.target.closest('[data-desf]');if(db){lerMils();const m=S.mil[+db.dataset.desf];m.atuacao=m.simples;m.simples='';m.faltou='';m.atuacaoIA='';salvar();pintaMils();return}
+  const b=e.target.closest('[data-rm]');if(!b)return;lerMils();S.mil.splice(+b.dataset.rm,1);pintaMils();salvar();resumo()});
 $('addMil').addEventListener('click',()=>{lerMils();S.mil.push(milNovo());pintaMils();salvar();resumo();const l=document.querySelector('#mils .mil:last-child input');if(l)l.focus()});
 
 /* ---------- regra da Tabela do MAPPA ---------- */
@@ -472,6 +477,17 @@ $('adequar').addEventListener('click',async()=>{lerForm();const b=$('adequar');
     S.analisado=true;salvar();balancas();const pend=S.mil.some(m=>m.pend&&m.pend.length);
     msg('iaSt',pend?'Redação pronta. Há requisitos sem prova: veja em vermelho o que comprovar antes de enviar.':'Redação pronta para a recompensa escolhida. Confira e siga para a proposta.',pend?'err':'ok')}
   catch(e){msg('iaSt',e.message||String(e),'err')}finally{b.disabled=false}});
+async function melhorar(lista){lerForm();
+  const alvo=lista.filter(i=>tr(S.mil[i].atuacao));
+  if(!alvo.length){msg('melSt','Escreva primeiro, do seu jeito, o que o militar fez.','err');return}
+  const bts=document.querySelectorAll('[data-mel],#melTodos');bts.forEach(x=>x.disabled=true);
+  try{const mils=alvo.map(i=>{const m=S.mil[i];const e=m.escolha&&m.escolha!=='auto'&&m.escolha!=='nenhuma'?m.escolha:'';return{grad:m.grad,nome:m.nome,atuacao:m.atuacao,alvo:e}});
+    const t=await pedirIA(R.montarMelhoria(Object.assign(dadosBase(),{militares:mils}),S.tipo),[],'melSt');const j=lerJSON(t);let n=0;
+    (j.militares||[]).forEach((x,k)=>{const pos=Number.isFinite(Number(x.id))&&x.id!==''&&x.id!=null?Number(x.id):k;const i=alvo[pos]!=null?alvo[pos]:alvo[k];const m=S.mil[i];if(!m||!tr(x.atuacao))return;
+      if(!m.simples)m.simples=m.atuacao;m.atuacao=tr(x.atuacao);m.atuacaoIA='';m.faltou=tr(x.faltou);n++});
+    salvar();pintaMils();msg('melSt',n?`✅ Redação melhorada (${n}). Confira se tudo o que está escrito aconteceu de fato.`:'A IA não devolveu texto. Tente de novo.',n?'ok':'err')}
+  catch(e){msg('melSt',e.message||String(e),'err')}finally{document.querySelectorAll('[data-mel],#melTodos').forEach(x=>x.disabled=false)}}
+$('melTodos').addEventListener('click',()=>{lerMils();melhorar(S.mil.map((m,i)=>i))});
 function aplicar(j){S.sintese=tr(j.sintese);S.alertas=Array.isArray(j.alertas)?j.alertas.filter(Boolean):[];S.anexos=Array.isArray(j.anexos)?j.anexos.filter(Boolean):[];S.faltando=Array.isArray(j.faltando)?j.faltando.filter(Boolean):[];S.bravura=!!j.bravura;
   (j.militares||[]).forEach((x,k)=>{let i=Number.isFinite(Number(x.id))&&x.id!==''&&x.id!=null?Number(x.id):k;if(!S.mil[i]){S.mil.push(milNovo());i=S.mil.length-1}const m=S.mil[i];
     ['num','grad','nome','unidade'].forEach(f=>{if(!tr(m[f])&&tr(x[f]))m[f]=tr(x[f])});if(tr(x.atuacao)&&!m.alvo)m.atuacaoIA=tr(x.atuacao);
@@ -537,7 +553,7 @@ if(window.F34){const tour=F34.tour('recompensa34-tour-v1',[
   {sel:'#drop',titulo:'Anexe o REDS',texto:'PDF, Word, texto ou foto. Depois toque em “Ler o REDS”: a IA encontra todos os militares e descreve a atuação de cada um.'},
   {sel:'#resumo',titulo:'Resumo ao lado',texto:'A recompensa de cada militar aparece aqui e se atualiza a cada quesito que você marcar.'},
   {sel:'[data-f34-acess]',titulo:'Acessibilidade',texto:'Letra maior, alto contraste e leitura em voz alta.'}]);
-  const nov=F34.novidades('recompensa34-novidades','12/12/2026',['<b>Nova ferramenta:</b> análise da recompensa cabível militar por militar, pelos quesitos da Tabela de referência do MAPPA, e proposta pronta no modelo referencial.','<b>Ler o REDS</b>: a IA encontra os militares e descreve a atuação de cada um.','<b>Recompensa pretendida</b>: escolha a recompensa de cada militar e a IA redige a atuação demonstrando os requisitos, só com os fatos do REDS, e lista o que falta comprovar.']);
+  const nov=F34.novidades('recompensa34-novidades','12/12/2026',['<b>Nova ferramenta:</b> análise da recompensa cabível militar por militar, pelos quesitos da Tabela de referência do MAPPA, e proposta pronta no modelo referencial.','<b>Ler o REDS</b>: a IA encontra os militares e descreve a atuação de cada um.','<b>Escreva do seu jeito</b>: quando o REDS não detalha o que cada um fez, escreva simples e toque em ✨ Melhorar a redação.','<b>Recompensa pretendida</b>: escolha a recompensa de cada militar e a IA redige a atuação demonstrando os requisitos, só com os fatos do REDS, e lista o que falta comprovar.']);
   setTimeout(()=>{if(tour())F34.LS.set('recompensa34-novidades','12/12/2026');else nov()},700)}
 </script>
 </body>

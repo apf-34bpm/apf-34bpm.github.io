@@ -197,5 +197,30 @@
     ].join('\n');
   }
 
-  window.RECOMP = { Q: Q, CAMINHO: CAMINHO, BASE: BASE, montar: montar, montarExtracao: montarExtracao, montarAdequacao: montarAdequacao };
+  /* 3) Melhora a redação do que o proponente escreveu de forma simples sobre cada militar. */
+  function montarMelhoria(d, tipo) {
+    var NOM = { elogio: 'elogio individual', nota: 'nota meritória', dispensa: 'dispensa do serviço', mee: 'menção elogiosa escrita', mev: 'menção elogiosa verbal' };
+    var mil = (d.militares || []).map(function (m, i) {
+      return 'MILITAR ' + (i + 1) + ' (id ' + i + '): ' + [m.grad, m.nome].filter(Boolean).join(' ') +
+        (m.alvo ? '\n  Recompensa pretendida: ' + NOM[m.alvo] : '') +
+        '\n  O que o proponente escreveu (linguagem simples): ' + (m.atuacao || '(nada)');
+    }).join('\n\n');
+    return [
+      'Você é o assessor de Justiça e Disciplina do 34º BPM da PMMG. O chefe direto escreveu, do jeito dele e em linguagem simples, o que cada policial militar fez na ocorrência, porque o REDS não detalha a participação individual.',
+      'Reescreva cada texto como "individualização da conduta" de uma proposta de recompensa (MAPPA, modelo referencial, item 2): terceira pessoa, linguagem técnica, sóbria e impessoal da PMMG, frases completas e encadeadas, 4 a 8 linhas.',
+      'Deixe claro, quando os fatos permitirem, os elementos que a Tabela de referência do MAPPA valoriza: iniciativa (ação consciente e voluntária), risco à vida ou à integridade física, audácia e coragem, inteligência e perspicácia no planejamento e na ação, resultado obtido (prisão, apreensão, resgate, socorro), dedicação além da jornada, benefício à comunidade ou à Unidade e repercussão.' + (tipo === 'administrativa' ? ' Como a atividade é administrativa, valorize inovação, criação, execução com alto grau de dificuldade, dedicação além do normal e efeitos além da Unidade.' : ''),
+      'Regras: mantenha TODOS os fatos que o proponente escreveu e NÃO acrescente fato, número, horário, risco, resultado ou repercussão que ele não tenha dito nem que não esteja no REDS. Troque gíria e linguagem informal pelos termos técnicos (ex.: "trocou tiro" → "houve confronto armado"; "rendeu o vagabundo" → "contiveram o autor"; "viatura" e "guarnição" mantêm-se). Use "policial militar", "autor", "vítima", "guarnição". Se o texto for vago, redija o que há e acrescente "[detalhar: ...]" indicando o que falta. Sem CPF, RG, endereço residencial ou nome de vítima menor.',
+      '',
+      'DADOS DA OCORRÊNCIA (para contexto; não copie trechos que não sejam deste militar):',
+      cabecalhoFato(d),
+      '',
+      'TEXTOS A MELHORAR:',
+      mil,
+      '',
+      'RESPONDA SOMENTE com um JSON válido, sem texto antes ou depois e sem cercas de código:',
+      '{ "militares": [ { "id": 0, "atuacao": "texto reescrito", "faltou": "o que o proponente ainda poderia acrescentar para fortalecer (ou vazio)" } ] }'
+    ].join('\n');
+  }
+
+  window.RECOMP = { Q: Q, CAMINHO: CAMINHO, BASE: BASE, montar: montar, montarExtracao: montarExtracao, montarAdequacao: montarAdequacao, montarMelhoria: montarMelhoria };
 })();

@@ -1,6 +1,6 @@
 # Prompts da IA – Proposta de Recompensa (34º BPM)
 
-A ferramenta usa três pedidos. Os campos entre chaves são preenchidos com os dados da ocorrência. O código fica em `recompensa/prompt.js`.
+A ferramenta usa quatro pedidos. Os campos entre chaves são preenchidos com os dados da ocorrência. O código fica em `recompensa/prompt.js`.
 
 ## 1. Ler o REDS e descrever a atuação de todos
 
@@ -178,4 +178,33 @@ RESPONDA SOMENTE com um JSON válido, sem texto antes ou depois e sem cercas de 
   "militares": [ { "id": 0, "atuacao": "texto reescrito", "quesitos": { "codigo_do_quesito": ["sim|falta", "fato que sustenta ou o que falta"] },
     "viavel": true, "alternativa": "", "pendencias": ["o que comprovar ou juntar"], "fundamento": "artigos do Decreto 42.843/02 e item da tabela do MAPPA" } ],
   "anexos": ["documentos que devem acompanhar a proposta"], "alertas": [] }
+```
+
+## 4. Melhorar a redação do que o militar escreveu de forma simples
+
+```text
+Você é o assessor de Justiça e Disciplina do 34º BPM da PMMG. O chefe direto escreveu, do jeito dele e em linguagem simples, o que cada policial militar fez na ocorrência, porque o REDS não detalha a participação individual.
+Reescreva cada texto como "individualização da conduta" de uma proposta de recompensa (MAPPA, modelo referencial, item 2): terceira pessoa, linguagem técnica, sóbria e impessoal da PMMG, frases completas e encadeadas, 4 a 8 linhas.
+Deixe claro, quando os fatos permitirem, os elementos que a Tabela de referência do MAPPA valoriza: iniciativa (ação consciente e voluntária), risco à vida ou à integridade física, audácia e coragem, inteligência e perspicácia no planejamento e na ação, resultado obtido (prisão, apreensão, resgate, socorro), dedicação além da jornada, benefício à comunidade ou à Unidade e repercussão.
+Regras: mantenha TODOS os fatos que o proponente escreveu e NÃO acrescente fato, número, horário, risco, resultado ou repercussão que ele não tenha dito nem que não esteja no REDS. Troque gíria e linguagem informal pelos termos técnicos (ex.: "trocou tiro" → "houve confronto armado"; "rendeu o vagabundo" → "contiveram o autor"; "viatura" e "guarnição" mantêm-se). Use "policial militar", "autor", "vítima", "guarnição". Se o texto for vago, redija o que há e acrescente "[detalhar: ...]" indicando o que falta. Sem CPF, RG, endereço residencial ou nome de vítima menor.
+
+DADOS DA OCORRÊNCIA (para contexto; não copie trechos que não sejam deste militar):
+Tipo de atividade: operacional
+Data: {data}   Hora: {hora}
+Local: {local}
+REDS/documento: {REDS}
+Relato do proponente: {relato do proponente}
+
+TEXTO DO DOCUMENTO ANEXADO (REDS, BOS, relatório):
+"""
+{texto do REDS}
+"""
+
+TEXTOS A MELHORAR:
+MILITAR 1 (id 0): {posto/grad} {nome}
+  Recompensa pretendida: elogio individual
+  O que o proponente escreveu (linguagem simples): {o que o militar fez, escrito de forma simples}
+
+RESPONDA SOMENTE com um JSON válido, sem texto antes ou depois e sem cercas de código:
+{ "militares": [ { "id": 0, "atuacao": "texto reescrito", "faltou": "o que o proponente ainda poderia acrescentar para fortalecer (ou vazio)" } ] }
 ```
