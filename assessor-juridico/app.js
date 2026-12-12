@@ -231,10 +231,22 @@
   /* ---------------- voz ---------------- */
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   let rec = null, recAlvo = null, gravador = null, pedacos = [];
-  function pararMic() { if (rec) { try { rec.stop(); } catch (e) {} } if (gravador && gravador.state === 'recording') gravador.stop(); }
+  let DIT = null, ditAlvo = null, ditBtn = null;
+  if (window.claude && claude.use) claude.use('dictation').then(d => { DIT = d; if (!d) return;
+    d.onPartial(({ text }) => { if (ditAlvo) $(ditAlvo).value = ditAlvo._base + text; });
+    d.onFinal(({ text }) => { if (ditAlvo) { ditAlvo._base = ($(ditAlvo).value = ditAlvo._base + text + ' '); LS.set('rasc', $('fato').value); } });
+    d.onState(({ state }) => { if (state !== 'listening' && ditBtn) { $(ditBtn).classList.remove('on'); ditBtn = null; } });
+  }).catch(() => {});
+  function pararMic() { if (rec) { try { rec.stop(); } catch (e) {} } if (gravador && gravador.state === 'recording') gravador.stop(); if (DIT && ditBtn) { DIT.stop().catch(() => {}); } }
   function ligaMic(btnId, alvoId, stId) {
     $(btnId).addEventListener('click', () => {
-      if ((rec && recAlvo === alvoId) || (gravador && gravador.state === 'recording')) { pararMic(); return; }
+      if ((rec && recAlvo === alvoId) || (gravador && gravador.state === 'recording') || (DIT && ditBtn === btnId)) { pararMic(); return; }
+      if (DIT) {
+        const base = tr($(alvoId).value); ditAlvo = new String(alvoId); ditAlvo._base = base ? base + ' ' : '';
+        DIT.start().then(() => { ditBtn = btnId; $(btnId).classList.add('on'); msg(stId, '🎙️ Ouvindo… toque de novo no microfone para parar.'); })
+          .catch(e => msg(stId, e && e.code === 'not_granted' ? 'Microfone não autorizado. Digite o fato.' : 'Não foi possível iniciar o ditado.', 'err'));
+        return;
+      }
       pararMic();
       if (SR) {
         rec = new SR(); rec.lang = 'pt-BR'; rec.continuous = true; rec.interimResults = true; recAlvo = alvoId;
