@@ -5,7 +5,7 @@
   'use strict';
   const A = window.ASSESSOR, B = window.BUSCA;
   const LSK = 'assessor34-', LS = { get: (k, d) => { try { const v = localStorage.getItem(LSK + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set: (k, v) => { try { localStorage.setItem(LSK + k, JSON.stringify(v)); } catch (e) {} } };
-  let BASE = null, NOV = null, PAC = null, IDX = {}, MAPA = {}, ultimo = null, conversa = [];
+  let BASE = null, NOV = null, DIAO = null, PAC = null, IDX = {}, MAPA = {}, ultimo = null, conversa = [];
   const autorTxt = { '': '', adolescente: 'O autor é adolescente (12 a 17 anos).', 'pm-servico': 'O autor é POLICIAL MILITAR DA ATIVA, EM SERVIÇO (ou atuando em razão da função).', 'pm-folga': 'O autor é POLICIAL MILITAR DA ATIVA, DE FOLGA (verificar as demais hipóteses do art. 9º, II, do CPM).' };
   let autor = '';
 
@@ -20,27 +20,27 @@
     IDX.leis = new B.Indice(leis, [['r', 4], ['t', 1]]);
     IDX.esp = new B.Indice(BASE.esp, [['nome', 4], ['kw', 4], ['t', 1]]);
     MAPA = {}; leis.forEach(x => MAPA[x.id] = x);
-    if (PAC) {
-      IDX.diao = new B.Indice(PAC.diao || [], [['n', 5], ['t', 1]]);
-      IDX.geral = new B.Indice((PAC.diao_geral || []).map(t => ({ t })), [['t', 1]]);
-      IDX.extra = (PAC.extra && PAC.extra.length) ? new B.Indice(PAC.extra, [['t', 1]]) : null;
-      IDX.notas = {}; (PAC.notas || []).forEach(n => IDX.notas[n.id] = n.t);
-    } else { IDX.diao = IDX.geral = IDX.extra = null; IDX.notas = {}; }
+    const D = (DIAO && DIAO.diao) || (PAC && PAC.diao) || [], G = (DIAO && DIAO.diao_geral) || (PAC && PAC.diao_geral) || [];
+    IDX.diao = D.length ? new B.Indice(D, [['n', 5], ['t', 1]]) : null;
+    IDX.geral = G.length ? new B.Indice(G.map(t => ({ t })), [['t', 1]]) : null;
+    IDX.extra = PAC && PAC.extra && PAC.extra.length ? new B.Indice(PAC.extra, [['t', 1]]) : null;
+    IDX.notas = {}; ((PAC && PAC.notas) || []).forEach(n => IDX.notas[n.id] = n.t);
     pintaMat();
   }
   function pintaMat() {
     const n = (k, v, ok) => `<div class="mat"><b>${k}</b><span class="${ok ? 'ok' : 'no'}">${v}</span></div>`;
     $('matLista').innerHTML = !BASE ? '<p class="msg err">Não foi possível carregar a base de leis. Verifique a internet e recarregue.</p>' :
       n('Código Penal', BASE.cp.length + ' artigos', 1) + n('Código Penal Militar', BASE.cpm.length + ' artigos', 1) + n('Leis especiais', BASE.esp.length + ' tipos', 1) +
-      n('DIAO', PAC && PAC.diao && PAC.diao.length ? PAC.diao.length + ' naturezas ✓' : 'não carregada', PAC && PAC.diao && PAC.diao.length) +
+      n('DIAO', IDX.diao ? IDX.diao.N + ' naturezas ✓' : 'carregando…', IDX.diao) +
       n('CP/CPM anotados', PAC && PAC.notas && PAC.notas.length ? PAC.notas.length + ' artigos ✓' : 'não carregados', PAC && PAC.notas && PAC.notas.length) +
       (PAC && PAC.extra && PAC.extra.length ? n('PDFs extras', PAC.extra.length + ' trechos ✓', 1) : '');
-    if (!PAC) $('matDet').open = true;
+    
   }
   async function carregarBase() {
     try { BASE = await fetch('base/leis.json', { cache: 'no-cache' }).then(r => r.json()); } catch (e) { BASE = null; pintaMat(); return; }
     try { PAC = await idbGet('pacote') || null; } catch (e) { PAC = null; }
     indexar();
+    try { DIAO = await fetch('base/diao.json').then(r => r.json()); indexar(); } catch (e) { DIAO = null; }
     try { NOV = await fetch('base/novidades.json', { cache: 'no-cache' }).then(r => r.json()); } catch (e) { NOV = null; }
     pintaNov();
   }
@@ -283,9 +283,9 @@
       { titulo: 'Assessor Jurídico do 34º BPM', texto: 'Conte o fato do jeito que aconteceu. O Assessor diz a tipificação, mostra o artigo, explica por quê e o que fazer na ocorrência.' },
       { sel: '#mic', titulo: 'Fale em vez de digitar', texto: 'Toque no microfone, narre o fato e toque de novo para parar.' },
       { sel: '#autorSeg', titulo: 'Quem é o autor', texto: 'Se o autor é adolescente ou policial militar, a análise muda (ato infracional, crime militar).' },
-      { sel: '#matCard', titulo: 'DIAO e códigos anotados', texto: 'Carregue uma vez o Pacote do Assessor: a IA passa a indicar a natureza DIAO e usar as anotações. Fica só no seu aparelho.' },
+      { sel: '#matCard', titulo: 'O que a IA consulta', texto: 'Código Penal, Código Penal Militar, leis especiais e a DIAO, com a natureza certa para o REDS. Se quiser, carregue também os códigos anotados.' },
       { sel: '[data-f34-acess]', titulo: 'Acessibilidade', texto: 'Letra maior, alto contraste e leitura em voz alta.' }]);
-    const nov = F34.novidades('assessor34-novidades', '12/12/2026', ['<b>Nova ferramenta:</b> qualificação do fato com a tipificação, o artigo, a justificativa e as providências.', '<b>Fale o fato</b> pelo microfone.', '<b>Crime militar</b>: análise do art. 9º do CPM quando o autor é PM.', '<b>Novidades jurídicas</b> revisadas a cada 15 dias.']);
+    const nov = F34.novidades('assessor34-novidades', '12/12/2026', ['<b>Nova ferramenta:</b> qualificação do fato com a tipificação, o artigo, a justificativa e as providências.', '<b>Fale o fato</b> pelo microfone.', '<b>DIAO</b>: a IA indica a natureza para o REDS.', '<b>Crime militar</b>: análise do art. 9º do CPM quando o autor é PM.', '<b>Novidades jurídicas</b> revisadas a cada 15 dias.']);
     setTimeout(() => { if (tour()) F34.LS.set('assessor34-novidades', '12/12/2026'); else nov(); }, 700);
   }
 })();

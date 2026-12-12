@@ -174,8 +174,9 @@ footer .cred{margin-top:6px}footer a{color:var(--kh)}.f34-links{display:flex;fle
   <div class="card" id="matCard">
     <h2>Materiais <small>o que a IA consulta</small></h2>
     <div id="matLista"><p class="carregando">Carregando a base de leis…</p></div>
-    <details id="matDet"><summary>Carregar DIAO e códigos anotados</summary>
-      <p class="note" style="margin-top:6px">A DIAO é <b>reservada</b> e as anotações do CP/CPM são de uso pessoal, por isso <b>não ficam no site</b>. Carregue o arquivo <b>Pacote Assessor Juridico.json</b> (ou os PDFs) uma vez: ele fica guardado <b>só neste aparelho</b>.</p>
+    <p class="note" style="margin:8px 0 0">A DIAO é de <b>uso interno dos militares da PMMG</b>: não compartilhe fora da Corporação.</p>
+    <details id="matDet"><summary>Carregar códigos anotados (opcional)</summary>
+      <p class="note" style="margin-top:6px">As anotações e a jurisprudência do CP/CPM anotados são de uso pessoal e não ficam no site. Carregue o arquivo <b>Pacote Assessor Juridico.json</b> (ou PDFs) uma vez: fica guardado <b>só neste aparelho</b>.</p>
       <label class="btn ghost" style="display:inline-flex;width:auto;color:var(--ink)">📂 Escolher arquivo<input id="pacArq" type="file" accept=".json,.pdf,application/json,application/pdf" multiple style="display:none"></label>
       <button class="btn ghost mini" type="button" id="pacApagar">Remover do aparelho</button>
       <div class="msg" id="pacSt" role="status"></div>
@@ -216,7 +217,7 @@ footer .cred{margin-top:6px}footer a{color:var(--kh)}.f34-links{display:flex;fle
 <div id="chModal" class="modal hidden" role="dialog" aria-modal="true" aria-label="Chaves da IA">
   <div class="mbox">
     <h2>IA: chaves e privacidade</h2>
-    <p class="note">O fato digitado e os trechos de lei (e da DIAO, se carregada) vão para a IA escolhida, conforme os termos dela. Não coloque nomes, CPF ou dados sigilosos. Nada fica guardado em servidor do batalhão. As chaves são as mesmas do Gerador de Releases.</p>
+    <p class="note">O fato digitado e os trechos de lei e da DIAO vão para a IA escolhida, conforme os termos dela. Não coloque nomes, CPF ou dados sigilosos. Nada fica guardado em servidor do batalhão. As chaves são as mesmas do Gerador de Releases.</p>
     <label>Chave gratuita do Gemini <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">(obter)</a><input id="chGem" type="password" autocomplete="off"></label>
     <label>Chave da API do Claude (paga) <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">(obter)</a><input id="chCla" type="password" autocomplete="off"></label>
     <label>Chave da OpenAI (paga) <a href="https://platform.openai.com/api-keys" target="_blank" rel="noopener">(obter)</a><input id="chOai" type="password" autocomplete="off"></label>
@@ -227,7 +228,7 @@ footer .cred{margin-top:6px}footer a{color:var(--kh)}.f34-links{display:flex;fle
 </div>
 
 <footer><p class="f34-links"><a href="https://apf-34bpm.github.io/doutrina-operacional/#/">📚 Doutrina Operacional</a><a href="https://apf-34bpm.github.io/bizu-do-encarregado/">⚖️ Bizu do Encarregado</a><a href="https://apf-34bpm.github.io/">🚔 Sistema APF</a><a href="https://apf-34bpm.github.io/releases/">📣 Gerador de Releases</a><a href="https://apf-34bpm.github.io/recompensa/">🎖️ Proposta de Recompensa</a><a href="https://34bpm.carrd.co/">🏠 34º BPM</a></p>
-<p>Base: Código Penal, Código Penal Militar e leis penais especiais (Planalto); DIAO e códigos anotados quando carregados no aparelho. O Assessor é apoio à decisão: a tipificação final é do policial e da autoridade de polícia judiciária, e pode mudar com a apuração. Confira sempre o texto vigente no Planalto.</p>
+<p>Base: Código Penal, Código Penal Militar e leis penais especiais (Planalto) e DIAO (uso interno da PMMG); códigos anotados quando carregados no aparelho. O Assessor é apoio à decisão: a tipificação final é do policial e da autoridade de polícia judiciária, e pode mudar com a apuração. Confira sempre o texto vigente no Planalto.</p>
 <p class="cred"><b>ASSESSOR JURÍDICO - 34º BPM</b> · Desenvolvido por <b>Arêdes, Asp 26</b></p></footer>
 
 <script src="../ferramentas.js"></script>
