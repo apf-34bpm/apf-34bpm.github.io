@@ -146,6 +146,13 @@ footer .cred{margin-top:6px}footer a{color:var(--kh)}
 
 <main class="wrap">
 <div>
+  <div class="card" id="iaCard">
+    <div class="ia">
+      <label>IA<select id="iaSel"></select></label>
+      <button class="btn ghost mini" type="button" id="iaChaves">🔑 Chaves</button>
+    </div>
+    <p class="note" id="iaDica" style="margin:6px 0 0"></p>
+  </div>
   <!-- ETAPA 1 -->
   <section id="e1" class="etapa">
     <div class="card">
@@ -165,7 +172,8 @@ footer .cred{margin-top:6px}footer a{color:var(--kh)}
         <label>Unidade / fração<input id="fUnid" placeholder="34º BPM / 1ª Cia"></label>
         <label class="w">O que aconteceu<textarea id="fFato" class="big" placeholder="Ex.: Em patrulhamento, a guarnição foi acionada para roubo a comércio em andamento; houve troca de tiros, o autor foi preso, a arma apreendida e a vítima resgatada sem ferimentos. A ação foi divulgada pela TV local."></textarea></label>
       </div>
-      <div class="actions"><button class="btn pri" type="button" data-ir="e2">Avançar para os militares →</button></div>
+      <div class="actions"><button class="btn pri" type="button" data-lerreds>📄 Ler o REDS e descrever a atuação de todos</button><button class="btn ghost" type="button" data-ir="e2">Preencher os militares à mão →</button></div>
+      <div class="msg" id="exSt" role="status"></div>
     </div>
   </section>
 
@@ -173,7 +181,9 @@ footer .cred{margin-top:6px}footer a{color:var(--kh)}
   <section id="e2" class="etapa hidden">
     <div class="card">
       <h2>2 · Militares <small>a atuação de cada um</small></h2>
-      <p class="note">Recompensa é individual: descreva o que <b>cada</b> militar fez. Se deixar em branco, a IA tenta extrair do documento.</p>
+      <p class="note">Recompensa é individual: descreva o que <b>cada</b> militar fez, ou deixe a IA ler o REDS e preencher por você.</p>
+      <div class="actions" style="margin:0 0 12px"><button class="btn ghost" type="button" data-lerreds>📄 Ler o REDS e preencher os militares</button></div>
+      <div class="msg" id="exSt2" role="status" style="margin:-6px 0 10px"></div>
       <div id="mils"></div>
       <button class="add" type="button" id="addMil">+ Adicionar militar</button>
       <div class="actions"><button class="btn ghost" type="button" data-ir="e1">← Voltar</button><button class="btn pri" type="button" data-ir="e3">Ver a recompensa cabível →</button></div>
@@ -185,12 +195,8 @@ footer .cred{margin-top:6px}footer a{color:var(--kh)}
     <div class="card">
       <h2>3 · Recompensa cabível <small>quesitos do MAPPA, militar por militar</small></h2>
       <p class="note">A IA lê o fato, marca cada quesito como <b>Sim</b>, <b>Não</b> ou <b>Falta prova</b> e justifica. Você pode corrigir qualquer marcação: o veredito se recalcula na hora pela Tabela de referência do MAPPA.</p>
-      <div class="ia">
-        <label>IA<select id="iaSel"></select></label>
-        <button class="btn ghost mini" type="button" id="iaChaves">🔑 Chaves</button>
-      </div>
-      <p class="note" id="iaDica" style="margin-top:6px"></p>
-      <div class="actions" style="margin-top:4px"><button class="btn pri" type="button" id="analisar">⚖️ Analisar com IA</button><button class="btn ghost" type="button" id="manual">Marcar à mão</button></div>
+      <div class="actions" style="margin-top:4px"><button class="btn pri" type="button" id="analisar">⚖️ Analisar com IA</button><button class="btn pri" type="button" id="adequar">✍️ Redigir para a recompensa escolhida</button><button class="btn ghost" type="button" id="manual">Marcar à mão</button></div>
+      <p class="note" style="margin:8px 0 0"><b>Analisar</b>: a IA diz qual recompensa os fatos sustentam. <b>Redigir para a escolhida</b>: escolha em cada militar a recompensa pretendida e a IA reescreve a atuação mostrando cada requisito, só com os fatos do REDS, e aponta o que falta comprovar.</p>
       <div class="msg" id="iaSt" role="status"></div>
     </div>
     <div id="avisos"></div>
@@ -292,7 +298,7 @@ function salvar(){try{localStorage.setItem(RK,JSON.stringify(S))}catch(e){}}
 function carregar(){try{const v=JSON.parse(localStorage.getItem(RK)||'null');if(v&&v.mil)S=Object.assign(novo(),v)}catch(e){}}
 
 /* ---------- etapas ---------- */
-function etapa(id){document.querySelectorAll('.etapa').forEach(s=>s.classList.toggle('hidden',s.id!==id));document.querySelectorAll('.tabs [data-e]').forEach(b=>b.setAttribute('aria-selected',b.dataset.e===id?'true':'false'));
+function etapa(id){$('iaCard').classList.toggle('hidden',id==='e4');document.querySelectorAll('.etapa').forEach(s=>s.classList.toggle('hidden',s.id!==id));document.querySelectorAll('.tabs [data-e]').forEach(b=>b.setAttribute('aria-selected',b.dataset.e===id?'true':'false'));
   if(id==='e3')balancas();if(id==='e4')minuta();barra();scrollTo({top:0,behavior:'smooth'})}
 document.querySelectorAll('[data-e]').forEach(b=>b.addEventListener('click',()=>etapa(b.dataset.e)));
 document.querySelectorAll('[data-ir]').forEach(b=>b.addEventListener('click',()=>{lerForm();etapa(b.dataset.ir)}));
@@ -357,15 +363,19 @@ function balancas(){
   $('balancas').innerHTML=S.mil.map((m,i)=>{const fin=final(m),cab=cabivel(m);
     return `<div class="bal" data-m="${i}" data-f34-bloco><div class="bal-cab"><div><b>${esc([m.grad,m.nome].filter(Boolean).join(' ')||'Militar '+(i+1))}</b><small>${esc([m.num&&'nº '+m.num,m.unidade,m.servico].filter(Boolean).join(' · '))}</small></div>
       <span class="veredito ${fin}">${esc(NOMES[fin])}${fin==='dispensa'&&m.dias?' · '+m.dias+' dia(s)':''}</span></div>
+      <div class="grupo" style="background:light-dark(#fbfaf7,#1f1d1c)"><label style="margin:0">Recompensa pretendida<select data-esc="${i}"><option value="auto"${!m.escolha||m.escolha==='auto'?' selected':''}>Automática pela tabela (${esc(NOMES[cab])})</option>${[...ORDEM,'nenhuma'].map(r=>`<option value="${r}"${m.escolha===r?' selected':''}>${esc(NOMES[r])}</option>`).join('')}</select></label>
+        ${m.escolha&&m.escolha!=='auto'&&m.escolha!=='nenhuma'&&m.escolha!==cab?`<p class="note" style="margin:6px 0 0">Os quesitos marcados ainda não sustentam esta recompensa. Toque em <b>✍️ Redigir para a recompensa escolhida</b> para a IA reescrever a atuação com os fatos do REDS e listar o que falta comprovar.</p>`:''}
+        ${m.pend&&m.pend.length?`<div class="alerta" style="margin:8px 0 0"><b>Para sustentar ${esc(NOMES[m.alvo]||'')}, falta comprovar ou juntar:</b><ul>${m.pend.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${m.alt?`<p style="margin:6px 0 0">Com os fatos atuais, a IA indica: <b>${esc(m.alt)}</b>.</p>`:''}</div>`:''}
+        ${m.atuacaoIA?`<label style="margin:8px 0 0">Atuação redigida para a proposta (pode editar)<textarea data-red="${i}" class="big">${esc(m.atuacaoIA)}</textarea></label>`:''}</div>
       ${ORDEM.map(r=>{const gk=G[r],g=Q[gk],c=cumpre(m,gk);return `<div class="grupo"><h4>${esc(g.nome)} <em class="${c.ok?'ok':'no'}">${c.ok?'✓ cumpre':c.sim+' de '+c.tot}</em></h4><p class="r">Exige ${esc(g.regra)}.</p>
         ${g.itens.map(([k,t,ob])=>{const v=m.q[k]||[];return `<div class="q"><div class="t">${ob?'<span class="ob" title="obrigatório">* </span>':''}${esc(t)}${v[1]?`<i>${esc(v[1])}</i>`:''}</div><span class="tri" role="group" aria-label="${esc(t)}">${[['sim','Sim'],['falta','Falta prova'],['nao','Não']].map(([vv,tt])=>`<button type="button" data-q="${k}" data-v="${vv}" aria-pressed="${v[0]===vv}">${tt}</button>`).join('')}</span></div>`}).join('')}</div>`}).join('')}
       <div class="porque">${m.porque?`<p>${esc(m.porque)}</p>`:''}${m.seJuntar?`<p><b>Se juntar:</b> ${esc(m.seJuntar)}</p>`:''}${m.fund?`<p><b>Fundamento:</b> ${esc(m.fund)}</p>`:''}
-        <label style="margin:6px 0 0">Recompensa a propor<select data-esc="${i}"><option value="auto"${!m.escolha||m.escolha==='auto'?' selected':''}>Automática pela tabela (${esc(NOMES[cab])})</option>${[...ORDEM,'nenhuma'].map(r=>`<option value="${r}"${m.escolha===r?' selected':''}>${esc(NOMES[r])}</option>`).join('')}</select></label>
         ${fin==='dispensa'?`<label>Dias de dispensa<input type="number" min="1" max="20" data-dias="${i}" value="${m.dias||''}" placeholder="até 10 (Cmt de Unidade)"></label>`:''}
         <p class="note" style="margin:4px 0 0">${esc(R.CAMINHO[fin==='nota'?'nota':fin]||'Sem recompensa: registre os motivos para eventual reavaliação.')}</p></div></div>`}).join('');
   resumo();
 }
 $('balancas').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(!b)return;const i=+b.closest('[data-m]').dataset.m,m=S.mil[i],k=b.dataset.q,v=b.dataset.v;const at=m.q[k]||[];m.q[k]=[at[0]===v?'':v,at[1]||''];S.analisado=true;salvar();const y=scrollY;balancas();scrollTo(0,y)});
+$('balancas').addEventListener('input',e=>{const t=e.target.closest('[data-red]');if(t){S.mil[+t.dataset.red].atuacaoIA=t.value;salvar()}});
 $('balancas').addEventListener('change',e=>{const s=e.target.closest('[data-esc]');if(s){S.mil[+s.dataset.esc].escolha=s.value;salvar();const y=scrollY;balancas();scrollTo(0,y)}const d=e.target.closest('[data-dias]');if(d){S.mil[+d.dataset.dias].dias=+d.value||0;salvar();resumo()}});
 $('manual').addEventListener('click',()=>{lerForm();S.analisado=true;salvar();balancas();msg('iaSt','Marque os quesitos de cada militar. O veredito se recalcula a cada toque.','ok')});
 
@@ -405,12 +415,12 @@ async function gemini(chave,modelo,prompt,imgs,doSite){
   if(!r.ok)throw new Error('Erro '+r.status+' ao chamar o Gemini.');
   const j=await r.json(),t=j&&j.candidates&&j.candidates[0]&&j.candidates[0].content&&(j.candidates[0].content.parts||[]).map(p=>p.text||'').join('');
   if(!t)throw new Error('O Gemini não devolveu texto.');return t}
-async function pedirIA(prompt,imgs){const modo=$('iaSel').value,c=chaves();
+async function pedirIA(prompt,imgs,st='iaSt'){const modo=$('iaSel').value,c=chaves();
   if(modo.startsWith('copiar'))return copiarColar(prompt,imgs,modo.split(':')[1]);
-  msg('iaSt','A IA está analisando a ocorrência…');
+  msg(st,'A IA está trabalhando…');
   if(modo==='site'){const S2=window.IA_SITE||{};
-    if(S2.proxy||S2.gemini){try{try{return await gemini(S2.gemini,'gemini-flash-latest',prompt,imgs,true)}catch(e1){if(!e1.cota&&!e1.rede)throw e1;msg('iaSt','IA do site ocupada: tentando o modelo reserva…');return await gemini(S2.gemini,'gemini-flash-lite-latest',prompt,imgs,true)}}catch(e){if(!e.cota&&!e.rede)throw e}}
-    msg('iaSt','A IA do site está indisponível agora: abrindo o copiar e colar no Claude (grátis)…');return copiarColar(prompt,imgs,'claude')}
+    if(S2.proxy||S2.gemini){try{try{return await gemini(S2.gemini,'gemini-flash-latest',prompt,imgs,true)}catch(e1){if(!e1.cota&&!e1.rede)throw e1;msg(st,'IA do site ocupada: tentando o modelo reserva…');return await gemini(S2.gemini,'gemini-flash-lite-latest',prompt,imgs,true)}}catch(e){if(!e.cota&&!e.rede)throw e}}
+    msg(st,'A IA do site está indisponível agora: abrindo o copiar e colar no Claude (grátis)…');return copiarColar(prompt,imgs,'claude')}
   if(modo==='gemini'){if(!c.gemini){abrirChaves();throw new Error('Informe a chave gratuita do Gemini (🔑 Chaves).')}return gemini(c.gemini,'gemini-flash-latest',prompt,imgs,false)}
   if(modo==='claude'){if(!c.claude){abrirChaves();throw new Error('Informe a chave da API do Claude (🔑 Chaves).')}
     const content=[];for(const b of imgs)content.push({type:'image',source:{type:'base64',media_type:'image/jpeg',data:await paraB64(b)}});content.push({type:'text',text:prompt});
@@ -425,13 +435,46 @@ function lerJSON(t){let s=String(t||'').replace(/```(?:json)?/gi,'');const a=s.i
   try{return JSON.parse(s)}catch(e){try{return JSON.parse(s.replace(/,\s*([}\]])/g,'$1').replace(/[“”]/g,'"'))}catch(e2){throw new Error('Não consegui ler a resposta da IA. Tente de novo ou use outra IA.')}}}
 $('analisar').addEventListener('click',async()=>{lerForm();const b=$('analisar');
   if(!tr(S.fato)&&!DOCS.length&&!S.mil.some(m=>tr(m.atuacao))){msg('iaSt','Descreva o fato (etapa 1) ou anexe o documento antes de analisar.','err');return}
-  b.disabled=true;try{msg('iaSt','Lendo os documentos…');const{txt,imgs}=DOCS.length?await lerDocs():{txt:S.doc||'',imgs:[]};if(txt)S.doc=txt;
+  b.disabled=true;try{const{imgs}=await obterDoc('iaSt');
     const prompt=R.montar({tipo:S.tipo,data:dataBr(S.data),hora:S.hora,local:S.local,reds:S.reds,unidade:S.unid,fato:S.fato,documento:S.doc,militares:S.mil.map(m=>({num:m.num,grad:m.grad,nome:m.nome,unidade:m.unidade,servico:m.servico,negativa:m.negativa,atuacao:m.atuacao}))});
     const j=lerJSON(await pedirIA(prompt+(imgs.length?'\n\n(Também há imagens do documento anexadas: leia-as.)':''),imgs));aplicar(j);msg('iaSt','Análise pronta. Confira cada quesito: você pode corrigir qualquer marcação.','ok')}
   catch(e){msg('iaSt',e.message||String(e),'err')}finally{b.disabled=false}});
+async function obterDoc(st){if(!DOCS.length)return{txt:S.doc||'',imgs:[]};msg(st,'Lendo os documentos…');const r=await lerDocs();if(r.txt)S.doc=r.txt;return r}
+function dadosBase(){return{tipo:S.tipo,data:dataBr(S.data),hora:S.hora,local:S.local,reds:S.reds,unidade:S.unid,fato:S.fato,documento:S.doc}}
+const NIMG='\n\n(Também há imagens do documento anexadas: leia-as.)';
+const isoData=d=>{const m=String(d||'').match(/(\d{2})\/(\d{2})\/(\d{4})/);return m?`${m[3]}-${m[2]}-${m[1]}`:''};
+const normaNome=n=>String(n||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/\s+/g,' ').trim();
+document.querySelectorAll('[data-lerreds]').forEach(b=>b.addEventListener('click',async()=>{lerForm();
+  const st=$('e2').classList.contains('hidden')?'exSt':'exSt2';
+  if(!DOCS.length&&!tr(S.fato)&&!tr(S.doc)){msg(st,'Anexe o REDS (ou cole o relato do fato) na etapa 1 primeiro.','err');etapa('e1');return}
+  document.querySelectorAll('[data-lerreds]').forEach(x=>x.disabled=true);
+  try{const{imgs}=await obterDoc(st);const old=$('iaSt');
+    const t=await pedirIA(R.montarExtracao(dadosBase())+(imgs.length?NIMG:''),imgs,st);const j=lerJSON(t);
+    if(!S.data&&isoData(j.data))S.data=isoData(j.data);if(!S.hora&&/^\d{1,2}:\d{2}/.test(j.hora||''))S.hora=j.hora.slice(0,5).padStart(5,'0');
+    if(!tr(S.local)&&tr(j.local))S.local=tr(j.local);if(!tr(S.reds)&&tr(j.reds))S.reds=tr(j.reds);if(j.tipo==='administrativa'||j.tipo==='operacional')S.tipo=j.tipo;if(tr(j.sintese))S.sintese=tr(j.sintese);
+    const vaz=S.mil.every(m=>!tr(m.nome)&&!tr(m.atuacao));if(vaz)S.mil=[];
+    (j.militares||[]).forEach(x=>{const ex=S.mil.find(m=>tr(m.nome)&&normaNome(m.nome)===normaNome(x.nome));const m=ex||milNovo();
+      ['num','grad','nome','unidade'].forEach(f=>{if(!tr(m[f])&&tr(x[f]))m[f]=tr(x[f])});if(/folga/i.test(x.servico||''))m.servico='de folga';
+      if(!tr(m.atuacao)&&tr(x.atuacao))m.atuacao=tr(x.atuacao);if(!ex)S.mil.push(m)});
+    if(!S.mil.length)S.mil=[milNovo()];
+    salvar();pintaForm();etapa('e2');msg('exSt2',`✅ ${(j.militares||[]).length} militar(es) encontrado(s) no documento. Confira nomes, números e a atuação de cada um.`,'ok')}
+  catch(e){msg(st,e.message||String(e),'err')}finally{document.querySelectorAll('[data-lerreds]').forEach(x=>x.disabled=false)}}));
+$('adequar').addEventListener('click',async()=>{lerForm();const b=$('adequar');
+  const alvos=S.mil.map(m=>{const e=m.escolha&&m.escolha!=='auto'?m.escolha:cabivel(m);return e==='nenhuma'?null:e});
+  if(!alvos.some(Boolean)){msg('iaSt','Escolha a recompensa pretendida em cada militar (campo "Recompensa pretendida") e toque de novo.','err');if(!S.analisado){S.analisado=true;balancas()}return}
+  b.disabled=true;try{const{imgs}=await obterDoc('iaSt');
+    const mils=[],idx=[];S.mil.forEach((m,i)=>{if(alvos[i]){idx.push(i);mils.push({num:m.num,grad:m.grad,nome:m.nome,unidade:m.unidade,atuacao:m.atuacaoIA||m.atuacao,alvo:alvos[i]})}});
+    const t=await pedirIA(R.montarAdequacao(Object.assign(dadosBase(),{militares:mils}),S.tipo)+(imgs.length?NIMG:''),imgs,'iaSt');const j=lerJSON(t);
+    if(tr(j.sintese))S.sintese=tr(j.sintese);if(Array.isArray(j.anexos)&&j.anexos.length)S.anexos=j.anexos.filter(Boolean);if(Array.isArray(j.alertas))S.alertas=j.alertas.filter(Boolean);
+    (j.militares||[]).forEach((x,k)=>{const pos=Number.isFinite(Number(x.id))&&x.id!==''&&x.id!=null?Number(x.id):k;const i=idx[pos]!=null?idx[pos]:idx[k];const m=S.mil[i];if(!m)return;
+      if(tr(x.atuacao))m.atuacaoIA=tr(x.atuacao);const qq=x.quesitos||{};Object.keys(qq).forEach(q=>{let v=qq[q];if(!Array.isArray(v))v=[String(v),''];const tt=String(v[0]||'').toLowerCase();m.q[q]=[tt.startsWith('s')?'sim':tt.startsWith('n')?'nao':'falta',String(v[1]||'')]});
+      m.alvo=alvos[i];m.escolha=alvos[i];m.pend=Array.isArray(x.pendencias)?x.pendencias.filter(Boolean):[];m.alt=x.viavel===false?tr(x.alternativa):'';if(tr(x.fundamento))m.fund=tr(x.fundamento)});
+    S.analisado=true;salvar();balancas();const pend=S.mil.some(m=>m.pend&&m.pend.length);
+    msg('iaSt',pend?'Redação pronta. Há requisitos sem prova: veja em vermelho o que comprovar antes de enviar.':'Redação pronta para a recompensa escolhida. Confira e siga para a proposta.',pend?'err':'ok')}
+  catch(e){msg('iaSt',e.message||String(e),'err')}finally{b.disabled=false}});
 function aplicar(j){S.sintese=tr(j.sintese);S.alertas=Array.isArray(j.alertas)?j.alertas.filter(Boolean):[];S.anexos=Array.isArray(j.anexos)?j.anexos.filter(Boolean):[];S.faltando=Array.isArray(j.faltando)?j.faltando.filter(Boolean):[];S.bravura=!!j.bravura;
   (j.militares||[]).forEach((x,k)=>{let i=Number.isFinite(Number(x.id))&&x.id!==''&&x.id!=null?Number(x.id):k;if(!S.mil[i]){S.mil.push(milNovo());i=S.mil.length-1}const m=S.mil[i];
-    ['num','grad','nome','unidade'].forEach(f=>{if(!tr(m[f])&&tr(x[f]))m[f]=tr(x[f])});if(tr(x.atuacao))m.atuacaoIA=tr(x.atuacao);
+    ['num','grad','nome','unidade'].forEach(f=>{if(!tr(m[f])&&tr(x[f]))m[f]=tr(x[f])});if(tr(x.atuacao)&&!m.alvo)m.atuacaoIA=tr(x.atuacao);
     m.q={};const qq=x.quesitos||{};Object.keys(qq).forEach(k=>{let v=qq[k];if(!Array.isArray(v))v=[String(v),''];const t=String(v[0]||'').toLowerCase();m.q[k]=[t.startsWith('s')?'sim':t.startsWith('n')?'nao':'falta',String(v[1]||'')]});
     m.porque=tr(x.por_que);m.fund=tr(x.fundamento);m.seJuntar=tr(x.se_juntar);m.dias=+x.dias_dispensa||m.dias||0;m.escolha='auto';m.iaRec=x.recompensa||''});
   S.analisado=true;salvar();pintaMils();balancas()}
@@ -491,10 +534,10 @@ if(window.F34){const tour=F34.tour('recompensa34-tour-v1',[
   {titulo:'Proposta de Recompensa do 34º BPM',texto:'Descreva o fato e quem atuou. A ferramenta confere os quesitos do MAPPA para cada militar, indica a recompensa cabível e redige a proposta.'},
   {sel:'.tabs',titulo:'Quatro etapas',texto:'Ocorrência, militares, recompensa cabível e proposta. Tudo fica salvo neste aparelho enquanto você preenche.'},
   {sel:'#tipoSeg',titulo:'Operacional ou administrativa',texto:'Os quesitos mudam conforme o tipo de atividade, como na Tabela de referência do MAPPA.'},
-  {sel:'#drop',titulo:'Anexe o REDS',texto:'PDF, Word, texto ou foto. A IA lê o documento junto com o seu relato.'},
+  {sel:'#drop',titulo:'Anexe o REDS',texto:'PDF, Word, texto ou foto. Depois toque em “Ler o REDS”: a IA encontra todos os militares e descreve a atuação de cada um.'},
   {sel:'#resumo',titulo:'Resumo ao lado',texto:'A recompensa de cada militar aparece aqui e se atualiza a cada quesito que você marcar.'},
   {sel:'[data-f34-acess]',titulo:'Acessibilidade',texto:'Letra maior, alto contraste e leitura em voz alta.'}]);
-  const nov=F34.novidades('recompensa34-novidades','12/12/2026',['<b>Nova ferramenta:</b> análise da recompensa cabível militar por militar, pelos quesitos da Tabela de referência do MAPPA, e proposta pronta no modelo referencial.']);
+  const nov=F34.novidades('recompensa34-novidades','12/12/2026',['<b>Nova ferramenta:</b> análise da recompensa cabível militar por militar, pelos quesitos da Tabela de referência do MAPPA, e proposta pronta no modelo referencial.','<b>Ler o REDS</b>: a IA encontra os militares e descreve a atuação de cada um.','<b>Recompensa pretendida</b>: escolha a recompensa de cada militar e a IA redige a atuação demonstrando os requisitos, só com os fatos do REDS, e lista o que falta comprovar.']);
   setTimeout(()=>{if(tour())F34.LS.set('recompensa34-novidades','12/12/2026');else nov()},700)}
 </script>
 </body>

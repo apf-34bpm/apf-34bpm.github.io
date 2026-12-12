@@ -131,5 +131,71 @@
     ].join('\n');
   }
 
-  window.RECOMP = { Q: Q, CAMINHO: CAMINHO, BASE: BASE, montar: montar };
+  function cabecalhoFato(d) {
+    return [
+      'Tipo de atividade: ' + (d.tipo || 'operacional'),
+      'Data: ' + (d.data || '[completar]') + '   Hora: ' + (d.hora || '[completar]'),
+      'Local: ' + (d.local || '[completar]'),
+      'REDS/documento: ' + (d.reds || '[completar]'),
+      'Relato do proponente: ' + (d.fato || '(não informado)'),
+      d.documento ? '\nTEXTO DO DOCUMENTO ANEXADO (REDS, BOS, relatório):\n"""\n' + String(d.documento).slice(0, 16000) + '\n"""' : ''
+    ].join('\n');
+  }
+
+  /* 1) Lê o REDS e descreve a atuação de cada policial militar. */
+  function montarExtracao(d) {
+    return [
+      'Você é o assessor de Justiça e Disciplina do 34º BPM da PMMG. Leia o REDS (ou BOS/relatório) e o relato abaixo e identifique TODOS os policiais militares que atuaram na ocorrência.',
+      'Para cada um, descreva a atuação individual em 3 a 6 linhas, em terceira pessoa, na linguagem técnica e sóbria da PMMG, destacando o que ele fez de concreto: iniciativa, risco enfrentado, decisões, resultado (prisão, apreensão, resgate, socorro), e o papel na guarnição (comandante, motorista, patrulheiro, apoio).',
+      'Regras: use só o que está no documento e no relato; não invente nomes, números de polícia, postos, horários nem fatos. Quando o documento não disser o que um militar fez individualmente, escreva o que consta e acrescente "[detalhar a participação individual]". Datas dd/mm/aaaa, horas 00h00min. Não inclua CPF, RG, endereço residencial nem nome de vítima menor de idade.',
+      '',
+      cabecalhoFato(d),
+      '',
+      'RESPONDA SOMENTE com um JSON válido, sem texto antes ou depois e sem cercas de código:',
+      '{ "data": "dd/mm/aaaa ou vazio", "hora": "hh:mm ou vazio", "local": "bairro, cidade", "reds": "número do REDS ou vazio",',
+      '  "tipo": "operacional|administrativa",',
+      '  "sintese": "descrição sucinta do ocorrido: circunstâncias, origem, dia, hora e local (4 a 8 linhas)",',
+      '  "militares": [ { "num": "", "grad": "posto/graduação abreviado como Sd PM, Cb PM, 3º Sgt PM, 2º Ten PM", "nome": "", "unidade": "", "servico": "em serviço|de folga", "atuacao": "" } ] }'
+    ].join('\n');
+  }
+
+  /* 2) Reescreve a atuação de cada militar para demonstrar os requisitos da recompensa escolhida, sem inventar fatos. */
+  function montarAdequacao(d, tipo) {
+    var G = tipo === 'administrativa' ? { elogio: 'elogio_adm', nota: 'nota_adm' } : { elogio: 'elogio_op', nota: 'nota_op' };
+    G.dispensa = 'dispensa'; G.mee = 'mee'; G.mev = 'mev';
+    var NOM = { elogio: 'ELOGIO INDIVIDUAL', nota: 'NOTA MERITÓRIA', dispensa: 'DISPENSA DO SERVIÇO', mee: 'MENÇÃO ELOGIOSA ESCRITA', mev: 'MENÇÃO ELOGIOSA VERBAL' };
+    var mil = (d.militares || []).map(function (m, i) {
+      var g = Q[G[m.alvo]];
+      return 'MILITAR ' + (i + 1) + ' (id ' + i + '): ' + [m.num && ('nº ' + m.num), m.grad, m.nome, m.unidade].filter(Boolean).join(', ') +
+        '\n  Recompensa pretendida: ' + NOM[m.alvo] + ' (grupo ' + G[m.alvo] + ', exige ' + g.regra + ')' +
+        '\n  Quesitos a demonstrar:\n' + g.itens.map(function (it) { return '    ' + it[0] + ': ' + it[1] + (it[2] ? ' (*)' : ''); }).join('\n') +
+        '\n  Atuação informada: ' + (m.atuacao || '(não informada)');
+    }).join('\n\n');
+    return [
+      'Você é o assessor de Justiça e Disciplina do 34º BPM da PMMG e redige propostas de recompensa que passam no CEDMU.',
+      'O chefe direto já escolheu a recompensa pretendida para cada militar. Reescreva a atuação individual de cada um para que a redação DEMONSTRE, quesito por quesito, os requisitos da recompensa escolhida, conforme a Tabela de referência do MAPPA e o Decreto 42.843/2002.',
+      '',
+      BASE,
+      '',
+      'COMO REDIGIR:',
+      '1. Use SOMENTE fatos que constam no documento, no relato ou na atuação informada. Você pode organizar, dar ênfase técnica e explicitar a ligação entre o fato e o quesito (ex.: "agiu por iniciativa própria, de forma consciente e voluntária, ao..."), mas NUNCA acrescente fato, risco, resultado, repercussão ou circunstância que não esteja nos textos. Proposta com fato inventado expõe o proponente a responsabilização.',
+      '2. Para cada quesito exigido: marque "sim" se há fato que o sustenta (e cite o fato) ou "falta" se não há. Quando faltar, NÃO escreva como se existisse: inclua na lista "pendencias" o que o proponente precisa comprovar ou juntar (ex.: matéria da imprensa, depoimento da vítima, escala comprovando a jornada estendida, relatório de outras 2 ações destacadas).',
+      '3. Se um quesito obrigatório (*) não puder ser sustentado, diga em "viavel": false e indique em "alternativa" a recompensa que os fatos sustentam.',
+      '4. Texto em 5 a 10 linhas por militar, terceira pessoa, linguagem técnica, sóbria e impessoal da PMMG, sem adjetivos exagerados. Datas dd/mm/aaaa, horas 00h00min. Sem CPF, RG, endereço residencial ou nome de vítima menor.',
+      '',
+      'DADOS DA OCORRÊNCIA:',
+      cabecalhoFato(d),
+      '',
+      'MILITARES E RECOMPENSA PRETENDIDA:',
+      mil,
+      '',
+      'RESPONDA SOMENTE com um JSON válido, sem texto antes ou depois e sem cercas de código:',
+      '{ "sintese": "descrição sucinta do ocorrido, ressaltando os elementos que sustentam as recompensas pretendidas, sem inventar",',
+      '  "militares": [ { "id": 0, "atuacao": "texto reescrito", "quesitos": { "codigo_do_quesito": ["sim|falta", "fato que sustenta ou o que falta"] },',
+      '    "viavel": true, "alternativa": "", "pendencias": ["o que comprovar ou juntar"], "fundamento": "artigos do Decreto 42.843/02 e item da tabela do MAPPA" } ],',
+      '  "anexos": ["documentos que devem acompanhar a proposta"], "alertas": [] }'
+    ].join('\n');
+  }
+
+  window.RECOMP = { Q: Q, CAMINHO: CAMINHO, BASE: BASE, montar: montar, montarExtracao: montarExtracao, montarAdequacao: montarAdequacao };
 })();
