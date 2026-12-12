@@ -426,8 +426,9 @@ async function gemini(chave,modelo,prompt,imgs,doSite){
   if(!t)throw new Error('O Gemini não devolveu texto.');return t}
 async function pedirIA(prompt,imgs,st='iaSt'){const modo=$('iaSel').value,c=chaves();
   if(modo==='conta'){const sample=CAP&&await CAP('sample');if(!sample)throw new Error('O Claude da conta não está disponível aqui. Escolha outra IA.');
-    let usar=[];if(imgs.length){const lim=sample.limits?await sample.limits().catch(()=>null):null;if(lim&&lim.images)usar=imgs;else throw new Error('Esta página não envia fotos ao Claude: anexe o REDS em PDF com texto, ou cole o texto.')}
-    msg(st,'O Claude está trabalhando…');const r=await sample(prompt,{images:usar.length?usar:undefined,modelTier:'default',onText:({text})=>msg(st,'O Claude está escrevendo… '+Math.min(99,Math.round(text.length/40))+'%')});return r.text}
+    if(imgs.length){const tx=await F34Leitor.transcrever(sample,imgs,t=>msg(st,t));TRANSC={sig:sigDocs(),txt:tx};S.doc=tx;salvar();
+      prompt=prompt.replace(NIMG,'')+'\n\nTEXTO TRANSCRITO DAS PÁGINAS DO DOCUMENTO ANEXADO:\n"""\n'+tx.slice(0,30000)+'\n"""'}
+    msg(st,'O Claude está trabalhando…');const r=await sample(prompt,{modelTier:'default',onText:({text})=>msg(st,'O Claude está escrevendo… '+Math.min(99,Math.round(text.length/40))+'%')});return r.text}
   if(modo.startsWith('copiar'))return copiarColar(prompt,imgs,modo.split(':')[1]);
   msg(st,'A IA está trabalhando…');
   if(modo==='site'){const S2=window.IA_SITE||{};
@@ -452,7 +453,8 @@ $('analisar').addEventListener('click',async()=>{lerForm();const b=$('analisar')
     const j=lerJSON(await pedirIA(prompt+(imgs.length?'\n\n(Também há imagens do documento anexadas: leia-as.)':''),imgs));aplicar(j);msg('iaSt','Análise pronta. Confira cada quesito: você pode corrigir qualquer marcação.','ok')}
   catch(e){msg('iaSt',e.message||String(e),'err')}finally{b.disabled=false}});
 const SEM_VISAO=m=>m.startsWith('copiar');
-async function obterDoc(st){if(!DOCS.length)return{txt:S.doc||'',imgs:S.docImgs||[]};const ocr=SEM_VISAO($('iaSel').value);msg(st,'Lendo os documentos…');
+let TRANSC=null;const sigDocs=()=>DOCS.map(f=>f.name+':'+f.size).join('|');
+async function obterDoc(st){if(!DOCS.length)return{txt:S.doc||'',imgs:[]};if(TRANSC&&TRANSC.sig===sigDocs()){S.doc=TRANSC.txt;return{txt:S.doc,imgs:[]}}const ocr=SEM_VISAO($('iaSel').value);msg(st,'Lendo os documentos…');
   const r=await F34Leitor.ler(DOCS,{ocr,maxPaginas:15,progresso:t=>msg(st,t)});
   if(r.texto)S.doc=F34Leitor.limpar(r.texto);let imgs=r.imagens;if(ocr&&r.texto.replace(/\s/g,'').length>300)imgs=[];
   if(r.escaneado&&!ocr)msg(st,`Documento escaneado: ${r.imagens.length} página(s) enviadas como imagem à IA…`);

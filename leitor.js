@@ -135,7 +135,22 @@
     saida.texto = saida.texto.trim();
     return saida;
   }
+  /* Claude da conta (artefato): aceita poucas imagens por pedido. Transcreve as páginas em lotes
+     e devolve o texto, para o pedido principal seguir só com texto. */
+  async function transcrever(sample, imgs, prog) {
+    var lote = 4;
+    try { var lim = sample.limits ? await sample.limits() : null; var n = lim && (lim.maxImages || lim.max_images || (typeof lim.images === 'number' ? lim.images : 0)); if (n > 0) lote = Math.min(lote, n); } catch (e) { /* usa 4 */ }
+    var partes = [], total = Math.ceil(imgs.length / lote);
+    for (var i = 0; i < imgs.length; i += lote) {
+      var k = i / lote + 1, ini = i + 1, fim = Math.min(i + lote, imgs.length);
+      prog && prog('O Claude está lendo as páginas ' + ini + ' a ' + fim + ' de ' + imgs.length + ' (parte ' + k + ' de ' + total + ')…');
+      var r = await sample('Transcreva fielmente TODO o texto destas imagens, que são as páginas ' + ini + ' a ' + fim + ' de um documento policial (REDS/BO da PMMG). Mantenha a ordem, os rótulos dos campos e os valores (ex.: "DATA/HORA DO FATO: 06/12/2026 04:30"), e o histórico completo, palavra por palavra. Não resuma, não comente e não acrescente nada. Indique o início de cada página com "[Página N]".', { images: imgs.slice(i, i + lote), modelTier: 'default' });
+      partes.push((r && r.text) || '');
+    }
+    return partes.join('\n\n').trim();
+  }
   window.F34Leitor = {
+    transcrever: transcrever,
     ler: ler, ocr: function (fonte, prog) { return ocr(fonte, prog, 'a imagem'); }, limpar: limpar,
     usarCDN: function (v) { CDN = v !== false; }, config: function (c) { CFG = c || {}; }
   };

@@ -597,7 +597,10 @@ async function pedirIA(prompt,imgs,stId,soImg){
   if(modo==='conta'){
     const sample=CAP&&await CAP('sample');
     if(!sample)throw new Error('O Claude da conta não está disponível aqui. Escolha outra IA no seletor.');
-    let usar=[];if(imgs.length){const lim=sample.limits?await sample.limits().catch(()=>null):null;if(lim&&lim.images)usar=imgs;else if(soImg)throw new Error('Esta visualização não aceita imagens para a IA. Cole o texto do documento.')}
+    let usar=[];if(imgs.length){const lim=sample.limits?await sample.limits().catch(()=>null):null;
+      if(lim&&lim.images&&imgs.length<=4)usar=imgs;
+      else if(lim&&lim.images){const tx=await F34Leitor.transcrever(sample,imgs,t=>msg(stId,t));prompt=prompt.replace('(Também há imagens do documento anexadas: leia-as.)','')+'\n\nTEXTO TRANSCRITO DAS PÁGINAS DO DOCUMENTO ANEXADO:\n'+Q3+'\n'+tx.slice(0,30000)+'\n'+Q3}
+      else if(soImg)throw new Error('Esta visualização não aceita imagens para a IA. Cole o texto do documento.')}
     const r=await sample(prompt,{images:usar.length?usar:undefined,modelTier:'default',onText:({text})=>{msg(stId,'Escrevendo… '+Math.min(99,Math.round(text.length/25))+'%')}});
     return r.text;
   }
