@@ -1,0 +1,12 @@
+{
+  "atualizado": "2026-12-12",
+  "proxima": "2026-12-27",
+  "itens": [
+    {"data": "2026", "lei": "Lei 15.397/2026", "resumo": "Endurece furto (art. 155), roubo (art. 157), estelionato (art. 171) e receptação (arts. 180 e 180-A) do CP: furto simples passa a 1 a 6 anos; repouso noturno aumenta de metade; novas qualificadoras para celular, computador e dispositivos eletrônicos, animais domésticos e de produção, arma de fogo e explosivos.", "artigos": ["CP 155", "CP 157", "CP 171", "CP 180", "CP 180-A"]},
+    {"data": "2026", "lei": "Lei 15.358/2026", "resumo": "Marco legal do combate ao crime organizado: cria formas agravadas quando o crime é cometido por integrante de organização criminosa ultraviolenta, grupo paramilitar ou milícia privada (homicídio, lesão, ameaça – art. 147-C, sequestro, furto, roubo, extorsão, receptação, associação e milícia).", "artigos": ["CP 121", "CP 129", "CP 147-C", "CP 148", "CP 155", "CP 157", "CP 158", "CP 159", "CP 180", "CP 288", "CP 288-A"]},
+    {"data": "2025", "lei": "Lei 15.280/2025", "resumo": "Altera os crimes sexuais contra vulnerável (arts. 217-A a 218-C) e inclui no CP o art. 338-A (descumprimento de medidas protetivas de urgência, reclusão de 2 a 5 anos).", "artigos": ["CP 217-A", "CP 218", "CP 218-A", "CP 218-B", "CP 218-C", "CP 338-A"]},
+    {"data": "2025", "lei": "Lei 15.159/2025", "resumo": "Homicídio e lesão corporal nas dependências de instituição de ensino passam a ser qualificados ou ter aumento de pena (art. 121, § 2º, X, e § 2º-C; art. 129).", "artigos": ["CP 121", "CP 129"]},
+    {"data": "2025", "lei": "Lei 15.134/2025", "resumo": "Amplia a qualificadora do homicídio funcional (art. 121, § 2º, VII) a membros do Judiciário, do MP, da Defensoria, da Advocacia Pública e oficiais de justiça, e seus familiares.", "artigos": ["CP 121", "CP 129"]},
+    {"data": "2023", "lei": "Lei 14.688/2023", "resumo": "Grande reforma do Código Penal Militar: atualiza o art. 9º, penas e diversos tipos (ex.: estupro no art. 232, tráfico no art. 290, § 5º, furto e receptação de material bélico).", "artigos": ["CPM 232", "CPM 240", "CPM 254", "CPM 290"]}
+  ]
+}

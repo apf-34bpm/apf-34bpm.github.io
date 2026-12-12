@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-f34="assessor">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ASSESSOR JURÍDICO - 34º BPM</title>
+<meta name="theme-color" content="#373435">
+<meta name="description" content="Ajuda o policial militar a qualificar o fato: tipificação penal correta, fundamento legal e justificativa, com base no CP, CPM, leis especiais e DIAO.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; worker-src 'self' blob: https://cdnjs.cloudflare.com; connect-src 'self' data: blob: https://ia-releases-34bpm.ferramentas34bpm.workers.dev https://generativelanguage.googleapis.com https://api.anthropic.com https://api.openai.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; base-uri 'self'; form-action 'none'">
+<link rel="icon" href="escudo.png">
+<style>@font-face{font-family:Rawline;font-weight:400;font-display:swap;src:url(../fonts/rawline-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:Rawline;font-weight:600;font-display:swap;src:url(../fonts/rawline-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:Rawline;font-weight:700;font-display:swap;src:url(../fonts/rawline-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:Teko;font-weight:600;font-display:swap;src:url(../fonts/teko-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:Teko;font-weight:700;font-display:swap;src:url(../fonts/teko-latin-700-normal.woff2) format("woff2")}
+</style>
+<style>
+/* (estilo base igual às demais ferramentas do 34º BPM)
+   VOICE: sóbrio, técnico, de seção de Justiça e Disciplina
+   IDEA: a mesa do chefe direto — o fato entra, cada militar é pesado na balança dos quesitos do MAPPA, a proposta sai pronta
+   PICTURE: a "balança" de cada militar: quesitos marcados e o veredito da recompensa cabível ao lado
+   COLOUR and TYPE: Manual de Identidade Visual da PMMG (2025): cáqui #A08F63, preto #373435, vermelho #AB2328 só para alertas; Rawline + Teko
+   LAYOUT: faixa preta com as 4 etapas, coluna de trabalho + coluna fixa com o resumo; empilha no celular */
+:root{color-scheme:light dark;
+--bg:light-dark(#F1EEE8,#181717);--card:light-dark(#fff,#232121);--ink:light-dark(#1E1C1C,#EEEBE4);
+--muted:light-dark(#655C49,#ADA593);--line:light-dark(#D9D2C1,#3A3734);--pri:light-dark(#373435,#A08F63);--onpri:light-dark(#F1EEE8,#1E1C1C);
+--kh:light-dark(#6E5F3A,#D9D2C1);--red:#AB2328;--in:light-dark(#fff,#151411);--ok:light-dark(#1d6b36,#8fd6a6);--okbg:light-dark(#e6f2e9,#1c2e22);--wa:light-dark(#8a5a00,#f0c46a);--wabg:light-dark(#fbf1dc,#33290f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rawline,Arial,system-ui,sans-serif;overflow-x:clip}
+h2{font:600 27px/1 Teko,"Arial Narrow",sans-serif;margin:0 0 10px;color:var(--kh)}
+h3{font:600 21px/1.1 Teko,"Arial Narrow",sans-serif;margin:14px 0 6px;color:var(--kh)}
+.hidden{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<link rel="stylesheet" href="../ferramentas.css">
+<style>
+:root{--f34-card:var(--card);--f34-txt:var(--ink);--f34-borda:var(--line);--f34-acento:#A08F63;--f34-barra-fundo:#2A2828}
+header{background:linear-gradient(180deg,#373435,#2A2828);color:#fff;padding:16px max(4vw,16px) 0;border-bottom:5px solid #A08F63;position:relative}
+header::after{content:"";position:absolute;right:max(4vw,16px);bottom:-5px;width:120px;height:5px;background:repeating-linear-gradient(115deg,#373435 0 10px,#A08F63 10px 20px)}
+.marca{display:flex;align-items:center;gap:16px;max-width:1320px;margin:0 auto}
+.marca .tit{flex:1}.marca .f34-btn-ferr{align-self:flex-start}
+.marca img{width:clamp(54px,7vw,74px);height:auto;flex:none;filter:drop-shadow(0 2px 4px rgba(0,0,0,.5))}
+header h1{color:#F1EEE8;font:700 clamp(32px,4.4vw,52px)/.95 Teko,"Arial Narrow",sans-serif;margin:0 0 2px;letter-spacing:.01em}
+header h1 span{color:#A08F63}
+header p{margin:0;color:#D9D2C1;font-size:15px}
+@media(max-width:700px){header p{display:none}.marca .f34-btn-ferr .bt-txt{display:none}.marca img{width:46px}}
+header{padding-bottom:16px}
+</style>
+<style>
+.wrap{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,.85fr);gap:24px;padding:24px max(4vw,16px) 40px;max-width:1320px;margin:0 auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px}
+.card h2 small{font:600 14px Rawline,Arial,sans-serif;color:var(--muted);margin-left:6px}
+.note{font-size:14px;color:var(--muted);margin:0 0 12px}
+label{display:block;font-size:13px;font-weight:600;color:var(--muted);margin-bottom:10px}
+input,select,textarea{display:block;width:100%;margin-top:4px;font:16px Rawline,Arial,sans-serif;color:var(--ink);background:var(--in);border:1px solid var(--line);border-radius:9px;padding:9px 10px;min-height:44px}
+textarea{min-height:90px;resize:vertical}textarea.big{min-height:170px;font-size:17px}textarea.mono{font:14px/1.5 ui-monospace,Consolas,monospace}
+input:focus,select:focus,textarea:focus,.btn:focus-visible{outline:3px solid #A08F63;outline-offset:1px}
+.seg{display:flex;gap:6px;margin:4px 0 12px;flex-wrap:wrap}
+.seg button{flex:1 1 auto;font:600 14.5px Rawline,Arial,sans-serif;min-height:42px;border-radius:9px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer;padding:0 10px}
+.seg button[aria-pressed=true]{background:var(--pri);color:var(--onpri);border-color:var(--pri)}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.btn{font:600 16px Rawline,Arial,sans-serif;min-height:46px;padding:0 18px;border-radius:10px;border:0;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;gap:6px}
+.pri{background:var(--pri);color:var(--onpri)}.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
+.btn.mini{min-height:38px;font-size:14px;padding:0 12px}.btn.grande{min-height:54px;font-size:18px;flex:1 1 220px}
+.btn:disabled{opacity:.5;cursor:wait}
+.msg{font-size:14px;color:var(--muted);min-height:20px;margin-top:8px}.msg.err{color:var(--red)}.msg.ok{color:var(--ok)}
+.ia{display:flex;gap:8px;align-items:end;flex-wrap:wrap}.ia label{flex:1 1 240px;margin:0}
+.fatobox{position:relative}
+.mic{position:absolute;right:10px;bottom:10px;width:58px;height:58px;border-radius:50%;border:0;background:#A08F63;color:#1E1C1C;font-size:26px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+.mic.on{background:var(--red);color:#fff;animation:pulsa 1.2s infinite}
+@keyframes pulsa{0%{box-shadow:0 0 0 0 rgba(171,35,40,.6)}100%{box-shadow:0 0 0 18px rgba(171,35,40,0)}}
+.fatobox textarea{padding-right:78px}
+.exemplos{display:flex;flex-wrap:wrap;gap:6px;margin:-4px 0 10px}
+.exemplos button{font:14px Rawline,sans-serif;border:1px dashed var(--line);background:transparent;color:var(--muted);border-radius:16px;padding:5px 10px;cursor:pointer}
+/* resultado */
+.entendi{border-left:4px solid #A08F63;background:light-dark(#f7f4ec,#26231d);padding:10px 12px;border-radius:8px;margin:0 0 12px}
+.crime{border:1px solid var(--line);border-radius:12px;margin-bottom:14px;overflow:hidden}
+.crime-cab{padding:12px 14px;background:light-dark(#F7F5F0,#2A2826);border-bottom:1px solid var(--line)}
+.crime-cab b{display:block;font:700 24px/1.05 Teko,sans-serif;color:var(--ink)}
+.disp{display:inline-block;margin-top:6px;font:700 15px Rawline,sans-serif;background:var(--pri);color:var(--onpri);border-radius:8px;padding:4px 10px}
+.selos{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.selo{font:600 12.5px Rawline,sans-serif;border-radius:12px;padding:2px 9px;border:1px solid var(--line);color:var(--muted)}
+.selo.red{border-color:var(--red);color:var(--red)}.selo.ok{background:var(--okbg);color:var(--ok);border-color:transparent}.selo.wa{background:var(--wabg);color:var(--wa);border-color:transparent}
+.crime .corpo{padding:10px 14px}
+.crime .corpo p{margin:0 0 8px}
+.elem{width:100%;border-collapse:collapse;font-size:14.5px;margin:4px 0 10px}
+.elem th{text-align:left;font-weight:600;color:var(--muted);font-size:12.5px;padding:4px 6px;border-bottom:1px solid var(--line)}
+.elem td{padding:6px;border-bottom:1px solid light-dark(#efebe3,#2f2c29);vertical-align:top}
+.elem td:first-child{font-weight:600;width:42%}
+.kv{display:grid;grid-template-columns:130px minmax(0,1fr);gap:4px 10px;font-size:14.5px;margin:6px 0}
+.kv dt{color:var(--muted);font-weight:600}.kv dd{margin:0}
+.lei{background:light-dark(#fbfaf7,#1f1d1c);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:14px/1.55 Georgia,serif;margin:6px 0;max-height:320px;overflow:auto}
+.lei b{font-family:Rawline,sans-serif}
+.alerta{border-left:4px solid var(--red);background:light-dark(#fbf1f1,#2a1b1b);padding:10px 12px;border-radius:8px;margin:0 0 12px;font-size:14.5px}
+.dica{border-left:4px solid #A08F63;background:light-dark(#f7f4ec,#26231d);padding:10px 12px;border-radius:8px;margin:0 0 12px;font-size:14.5px}
+.militar{border-left:4px solid #373435;background:light-dark(#efede8,#26241f);padding:10px 12px;border-radius:8px;margin:0 0 12px;font-size:14.5px}
+.alerta ul,.dica ul,.militar ul{margin:4px 0 0;padding-left:20px}
+.duv button{display:block;width:100%;text-align:left;font:14.5px Rawline,sans-serif;background:transparent;border:1px solid var(--line);border-radius:9px;padding:8px 10px;margin:6px 0;color:var(--ink);cursor:pointer}
+.duv button::before{content:"❓ "}
+.conversa .q{font-weight:600;margin:12px 0 4px}.conversa .r{white-space:pre-wrap;background:light-dark(#fbfaf7,#1f1d1c);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:15px}
+details{margin:6px 0}summary{cursor:pointer;font-weight:600;color:var(--kh);min-height:32px}
+.side{position:sticky;top:12px;align-self:start}
+.mat{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:14.5px}.mat:first-of-type{border-top:0}
+.mat span{font-weight:700;text-align:right}.mat span.ok{color:var(--ok)}.mat span.no{color:var(--muted)}
+.hist button{display:block;width:100%;text-align:left;background:transparent;border:0;border-top:1px solid var(--line);padding:8px 0;color:var(--ink);font:14px Rawline,sans-serif;cursor:pointer}
+.hist button small{display:block;color:var(--muted)}
+.nov{font-size:14px;margin:0 0 8px}.nov b{color:var(--kh)}
+.carregando{display:flex;gap:10px;align-items:center;color:var(--muted)}
+.carregando::before{content:"";width:18px;height:18px;border:3px solid var(--line);border-top-color:#A08F63;border-radius:50%;animation:gira 1s linear infinite}
+@keyframes gira{to{transform:rotate(360deg)}}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:grid;place-items:center;z-index:60;padding:12px}
+.mbox{background:var(--card);color:var(--ink);border-radius:14px;padding:18px;max-width:640px;width:100%;max-height:92vh;overflow:auto}
+.mbox ol{padding-left:20px;margin:0 0 10px}.links{display:flex;flex-wrap:wrap;gap:8px}
+footer{padding:20px max(4vw,16px) 110px;color:var(--muted);font-size:13px;max-width:1320px;margin:0 auto}
+footer .cred{margin-top:6px}footer a{color:var(--kh)}.f34-links{display:flex;flex-wrap:wrap;gap:6px 16px}
+@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}.side{position:static}}
+@media(max-width:700px){.exemplos button:nth-child(n+3){display:none}header h1{font-size:28px}header{padding-bottom:14px}.wrap{padding-top:16px}.kv{grid-template-columns:minmax(0,1fr)}.kv dt{margin-top:4px}}
+@media print{header,.side,footer,.no-print,#f34-barra,.f34-barra,#iaCard,#fatoCard{display:none!important}.wrap{display:block;padding:0}.card{border:0;padding:0}}
+</style>
+</head>
+<body>
+<header>
+  <div class="marca"><img src="escudo.png" alt="Escudo do 34º BPM" width="74" height="83">
+    <div class="tit"><h1>ASSESSOR JURÍDICO <span>· 34º BPM</span></h1><p>Conte o fato, por texto ou por áudio: o Assessor diz a tipificação correta, de onde vem a norma e por quê.</p></div>
+    <button class="f34-btn-ferr" data-f34-ferramentas type="button" title="Outras ferramentas do 34º BPM"><span class="f34-grade"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="bt-txt">Ferramentas</span></button></div>
+</header>
+
+<main class="wrap">
+<div>
+  <div class="card" id="iaCard">
+    <div class="ia">
+      <label>IA<select id="iaSel"></select></label>
+      <button class="btn ghost mini" type="button" id="iaChaves">🔑 Chaves</button>
+    </div>
+    <p class="note" id="iaDica" style="margin:6px 0 0"></p>
+  </div>
+
+  <section class="card" id="fatoCard">
+    <h2>O que aconteceu? <small>escreva ou fale do seu jeito</small></h2>
+    <div class="fatobox">
+      <label for="fato" class="hidden">Fato</label>
+      <textarea id="fato" class="big" placeholder="Ex.: Abordamos um cara na praça com 12 pinos de cocaína, R$ 230 em notas trocadas e uma balança no bolso. Ele disse que é pra uso dele."></textarea>
+      <button class="mic" id="mic" type="button" aria-label="Falar o fato (ditado por voz)" title="Falar">🎤</button>
+    </div>
+    <p class="msg" id="micSt" role="status" style="margin:4px 0 8px"></p>
+    <div class="exemplos" id="exemplos"></div>
+    <label style="margin-bottom:4px">Quem é o autor?</label>
+    <div class="seg" role="group" aria-label="Quem é o autor" id="autorSeg">
+      <button type="button" data-a="" aria-pressed="true">Não sei / civil</button>
+      <button type="button" data-a="adolescente" aria-pressed="false">Adolescente</button>
+      <button type="button" data-a="pm-servico" aria-pressed="false">PM em serviço</button>
+      <button type="button" data-a="pm-folga" aria-pressed="false">PM de folga</button>
+    </div>
+    <details><summary>Mais contexto (opcional)</summary>
+      <label>Detalhes que ajudam: idade/relação da vítima, valor, local, se houve arma, lesão, flagrante…<input id="ctx" placeholder="Ex.: vítima é ex-companheira; tem medida protetiva"></label>
+    </details>
+    <div class="actions"><button class="btn pri grande" type="button" id="qualificar">⚖️ Qualificar o fato</button><button class="btn ghost" type="button" id="limpar">Limpar</button></div>
+    <div class="msg" id="st" role="status"></div>
+  </section>
+
+  <section id="resultado" aria-live="polite"></section>
+
+  <section class="card hidden" id="segue">
+    <h2>Perguntar mais <small>a IA continua deste fato</small></h2>
+    <div class="conversa" id="conversa"></div>
+    <div class="fatobox" style="margin-top:10px"><textarea id="pergunta" placeholder="Ex.: e se ele tivesse 17 anos? / a vítima não quer representar, e agora?"></textarea><button class="mic" id="mic2" type="button" aria-label="Falar a pergunta">🎤</button></div>
+    <div class="actions"><button class="btn pri" type="button" id="perguntar">Perguntar</button></div>
+    <div class="msg" id="st2" role="status"></div>
+  </section>
+</div>
+
+<aside class="side">
+  <div class="card" id="matCard">
+    <h2>Materiais <small>o que a IA consulta</small></h2>
+    <div id="matLista"><p class="carregando">Carregando a base de leis…</p></div>
+    <details id="matDet"><summary>Carregar DIAO e códigos anotados</summary>
+      <p class="note" style="margin-top:6px">A DIAO é <b>reservada</b> e as anotações do CP/CPM são de uso pessoal, por isso <b>não ficam no site</b>. Carregue o arquivo <b>Pacote Assessor Juridico.json</b> (ou os PDFs) uma vez: ele fica guardado <b>só neste aparelho</b>.</p>
+      <label class="btn ghost" style="display:inline-flex;width:auto;color:var(--ink)">📂 Escolher arquivo<input id="pacArq" type="file" accept=".json,.pdf,application/json,application/pdf" multiple style="display:none"></label>
+      <button class="btn ghost mini" type="button" id="pacApagar">Remover do aparelho</button>
+      <div class="msg" id="pacSt" role="status"></div>
+    </details>
+  </div>
+  <div class="card">
+    <h2>Novidades jurídicas <small>revisadas a cada 15 dias</small></h2>
+    <div id="novLista"></div>
+  </div>
+  <div class="card">
+    <h2>Consultas recentes <small>só neste aparelho</small></h2>
+    <div class="hist" id="hist"></div>
+  </div>
+  <div class="card">
+    <h2>Fontes oficiais</h2>
+    <div class="f34-links" style="font-size:14.5px">
+      <a href="https://www.planalto.gov.br/ccivil_03/decreto-lei/del2848compilado.htm" target="_blank" rel="noopener">Código Penal</a>
+      <a href="https://www.planalto.gov.br/ccivil_03/decreto-lei/del1001.htm" target="_blank" rel="noopener">Código Penal Militar</a>
+      <a href="https://www.planalto.gov.br/ccivil_03/decreto-lei/del3689compilado.htm" target="_blank" rel="noopener">CPP</a>
+      <a href="https://www.planalto.gov.br/ccivil_03/decreto-lei/del1002.htm" target="_blank" rel="noopener">CPPM</a>
+      <a href="https://www.planalto.gov.br/ccivil_03/decreto-lei/del3688.htm" target="_blank" rel="noopener">Contravenções</a>
+      <a href="https://www4.planalto.gov.br/legislacao/" target="_blank" rel="noopener">Legislação recente</a>
+    </div>
+  </div>
+</aside>
+</main>
+
+<div id="cpModal" class="modal hidden" role="dialog" aria-modal="true" aria-label="Usar a IA por copiar e colar">
+  <div class="mbox">
+    <h2>Copiar e colar na IA</h2>
+    <ol><li>O pedido já foi <b>copiado</b>. Abra a IA abaixo e <b>cole</b>.</li><li id="cpImgs" class="hidden"></li><li>Copie a resposta inteira da IA e <b>cole aqui embaixo</b>.</li></ol>
+    <div class="links" id="cpLinks"></div>
+    <div class="actions"><button class="btn ghost mini" id="cpRecopiar" type="button">📋 Copiar o pedido de novo</button></div>
+    <label>Resposta da IA<textarea id="cpResp" class="big mono" placeholder="Cole aqui a resposta da IA"></textarea></label>
+    <div class="actions"><button class="btn ghost" id="cpCanc" type="button">Cancelar</button><button class="btn pri" id="cpOk" type="button">Usar esta resposta</button></div>
+  </div>
+</div>
+<div id="chModal" class="modal hidden" role="dialog" aria-modal="true" aria-label="Chaves da IA">
+  <div class="mbox">
+    <h2>IA: chaves e privacidade</h2>
+    <p class="note">O fato digitado e os trechos de lei (e da DIAO, se carregada) vão para a IA escolhida, conforme os termos dela. Não coloque nomes, CPF ou dados sigilosos. Nada fica guardado em servidor do batalhão. As chaves são as mesmas do Gerador de Releases.</p>
+    <label>Chave gratuita do Gemini <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">(obter)</a><input id="chGem" type="password" autocomplete="off"></label>
+    <label>Chave da API do Claude (paga) <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">(obter)</a><input id="chCla" type="password" autocomplete="off"></label>
+    <label>Chave da OpenAI (paga) <a href="https://platform.openai.com/api-keys" target="_blank" rel="noopener">(obter)</a><input id="chOai" type="password" autocomplete="off"></label>
+    <label class="chk" style="display:flex;gap:10px;align-items:center;color:var(--ink)"><input id="chLembrar" type="checkbox" style="width:22px;min-height:22px;margin:0"> Lembrar neste aparelho (só no seu aparelho pessoal)</label>
+    <div class="actions"><button class="btn ghost" id="chApagar" type="button">Apagar chaves</button><button class="btn ghost" id="chFechar" type="button">Fechar</button><button class="btn pri" id="chOk" type="button">Salvar</button></div>
+    <div class="msg" id="chSt"></div>
+  </div>
+</div>
+
+<footer><p class="f34-links"><a href="https://apf-34bpm.github.io/doutrina-operacional/#/">📚 Doutrina Operacional</a><a href="https://apf-34bpm.github.io/bizu-do-encarregado/">⚖️ Bizu do Encarregado</a><a href="https://apf-34bpm.github.io/">🚔 Sistema APF</a><a href="https://apf-34bpm.github.io/releases/">📣 Gerador de Releases</a><a href="https://apf-34bpm.github.io/recompensa/">🎖️ Proposta de Recompensa</a><a href="https://34bpm.carrd.co/">🏠 34º BPM</a></p>
+<p>Base: Código Penal, Código Penal Militar e leis penais especiais (Planalto); DIAO e códigos anotados quando carregados no aparelho. O Assessor é apoio à decisão: a tipificação final é do policial e da autoridade de polícia judiciária, e pode mudar com a apuração. Confira sempre o texto vigente no Planalto.</p>
+<p class="cred"><b>ASSESSOR JURÍDICO - 34º BPM</b> · Desenvolvido por <b>Arêdes, Asp 26</b></p></footer>
+
+<script src="../ferramentas.js"></script>
+<script src="../releases/ia-site.js"></script>
+<script src="busca.js"></script>
+<script src="prompt.js"></script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const tr=s=>String(s||'').trim();
+function msg(id,t,cls){const e=$(id);e.textContent=t;e.className='msg'+(cls?' '+cls:'')}
+const paraB64=b=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.onerror=no;r.readAsDataURL(b)});
+const CHK='releases34-chaves';
+function chaves(){for(const st of[sessionStorage,localStorage]){try{const v=JSON.parse(st.getItem(CHK)||'null');if(v)return v}catch(e){}}return{}}
+function salvaChaves(c,lembrar){try{sessionStorage.removeItem(CHK);localStorage.removeItem(CHK);(lembrar?localStorage:sessionStorage).setItem(CHK,JSON.stringify(c))}catch(e){}}
+const CAP=(window.claude&&claude.use)?n=>claude.use(n).catch(()=>null):null;
+let OPC=[...(CAP?[['conta','🟣 Claude da sua conta (automático, recomendado)']]:[]),['site','🏠 IA do site (grátis, sem conta)'],['copiar:claude','📋 Copiar e colar no Claude (melhor escrita)'],['copiar:gemini','📋 Copiar e colar no Gemini'],['copiar:chatgpt','📋 Copiar e colar no ChatGPT'],['claude','🟠 Claude automático (chave da API)'],['gemini','✨ Gemini automático (sua chave)'],['openai','🟢 ChatGPT automático (chave da OpenAI)']];
+if(CAP)OPC=OPC.filter(([v])=>!['site','claude','gemini','openai'].includes(v));
+const DICAS={conta:'Usando o Claude da sua conta: automático, sem chave e sem custo extra (entra no limite do seu plano).',site:'IA própria do site (Gemini do batalhão), sem conta e sem chave. Se estiver ocupada, abre o copiar e colar no Claude.','copiar:claude':'Grátis com qualquer conta do Claude: o site copia o pedido, você cola no Claude e traz a resposta de volta.',claude:'Usa a sua chave da API da Anthropic (cobrança por uso).',gemini:'Usa a sua chave gratuita do Gemini.',openai:'Usa a sua chave da OpenAI (cobrança por uso).'};
+const IAK='assessor34-ia';
+$('iaSel').innerHTML=OPC.map(([v,t])=>`<option value="${v}">${t}</option>`).join('');
+const PADRAO=CAP?'conta':'site';$('iaSel').value=CAP?'conta':((window.F34&&F34.LS.get(IAK,PADRAO))||PADRAO);if(!$('iaSel').value)$('iaSel').value=PADRAO;
+if(CAP)$('iaChaves').classList.add('hidden');
+function dica(){$('iaDica').textContent=DICAS[$('iaSel').value]||'O site copia o pedido; você cola na IA e traz a resposta de volta.'}
+$('iaSel').addEventListener('change',()=>{F34.LS.set(IAK,$('iaSel').value);dica()});dica();
+function abrirChaves(){const c=chaves();$('chGem').value=c.gemini||'';$('chCla').value=c.claude||'';$('chOai').value=c.openai||'';$('chLembrar').checked=!!localStorage.getItem(CHK);msg('chSt','');$('chModal').classList.remove('hidden')}
+$('iaChaves').addEventListener('click',abrirChaves);$('chFechar').addEventListener('click',()=>$('chModal').classList.add('hidden'));
+$('chOk').addEventListener('click',()=>{const c=chaves();salvaChaves(Object.assign(c,{gemini:tr($('chGem').value),claude:tr($('chCla').value),openai:tr($('chOai').value)}),$('chLembrar').checked);$('chModal').classList.add('hidden');msg('iaSt','Chaves salvas.','ok')});
+$('chApagar').addEventListener('click',()=>{try{sessionStorage.removeItem(CHK);localStorage.removeItem(CHK)}catch(e){}$('chGem').value=$('chCla').value=$('chOai').value='';msg('chSt','Chaves apagadas deste aparelho.','ok')});
+const LINKS_IA={claude:['Claude','https://claude.ai/new'],gemini:['Gemini','https://gemini.google.com/app'],chatgpt:['ChatGPT','https://chatgpt.com/']};
+let cpPend=null;
+function copiarColar(prompt,imgs,alvo){return new Promise((ok,no)=>{(navigator.clipboard?navigator.clipboard.writeText(prompt):Promise.reject()).catch(()=>{$('cpResp').value=prompt});
+  $('cpLinks').innerHTML=[alvo,...Object.keys(LINKS_IA).filter(k=>k!==alvo)].map((k,i)=>`<a class="btn ${i?'ghost':'pri'} mini" href="${LINKS_IA[k][1]}" target="_blank" rel="noopener">Abrir ${LINKS_IA[k][0]}</a>`).join('');
+  $('cpImgs').classList.toggle('hidden',!imgs.length);$('cpImgs').innerHTML=imgs.length?`Na IA, <b>anexe também</b> as fotos ou o PDF do documento (o texto copiado não leva imagens).`:'';
+  $('cpResp').value='';cpPend={ok,no,prompt};$('cpModal').classList.remove('hidden')})}
+$('cpRecopiar').addEventListener('click',async()=>{if(!cpPend)return;try{await navigator.clipboard.writeText(cpPend.prompt);$('cpRecopiar').textContent='✅ Copiado'}catch(e){$('cpResp').value=cpPend.prompt;$('cpResp').select()}setTimeout(()=>$('cpRecopiar').textContent='📋 Copiar o pedido de novo',2500)});
+$('cpOk').addEventListener('click',()=>{const t=tr($('cpResp').value);if(!t||t===cpPend.prompt){$('cpResp').focus();return}$('cpModal').classList.add('hidden');const p=cpPend;cpPend=null;p.ok(t)});
+$('cpCanc').addEventListener('click',()=>{$('cpModal').classList.add('hidden');const p=cpPend;cpPend=null;if(p)p.no(new Error('Pedido à IA cancelado.'))});
+async function gemini(chave,modelo,prompt,imgs,doSite){
+  const parts=[{text:prompt}];for(const b of imgs)parts.push({inlineData:{mimeType:b.type||'image/jpeg',data:await paraB64(b)}});
+  const PX=doSite&&window.IA_SITE&&window.IA_SITE.proxy;let r;
+  try{r=PX?await fetch(PX,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({modelo,contents:[{role:'user',parts}]})})
+    :await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(modelo)+':generateContent',{method:'POST',referrerPolicy:'no-referrer',headers:{'Content-Type':'application/json','x-goog-api-key':chave},body:JSON.stringify({contents:[{role:'user',parts}],generationConfig:{temperature:.2}})})}
+  catch(e){const er=new Error('Sem conexão com a IA.');er.rede=1;throw er}
+  if(r.status===429||r.status===503){const er=new Error('IA ocupada ou cota do dia esgotada.');er.cota=1;throw er}
+  if(doSite&&r.status>=400){const er=new Error('IA do site indisponível (erro '+r.status+').');er.rede=1;throw er}
+  if(r.status===400||r.status===403)throw new Error('Chave do Gemini recusada. Confira em 🔑 Chaves.');
+  if(!r.ok)throw new Error('Erro '+r.status+' ao chamar o Gemini.');
+  const j=await r.json(),t=j&&j.candidates&&j.candidates[0]&&j.candidates[0].content&&(j.candidates[0].content.parts||[]).map(p=>p.text||'').join('');
+  if(!t)throw new Error('O Gemini não devolveu texto.');return t}
+async function pedirIA(prompt,imgs,st='iaSt'){const modo=$('iaSel').value,c=chaves();
+  if(modo==='conta'){const sample=CAP&&await CAP('sample');if(!sample)throw new Error('O Claude da conta não está disponível aqui. Escolha outra IA.');
+    let usar=[];if(imgs.length){const lim=sample.limits?await sample.limits().catch(()=>null):null;if(lim&&lim.images)usar=imgs;else throw new Error('Esta página não envia fotos ao Claude: anexe o REDS em PDF com texto, ou cole o texto.')}
+    msg(st,'O Claude está trabalhando…');const r=await sample(prompt,{images:usar.length?usar:undefined,modelTier:'default',onText:({text})=>msg(st,'O Claude está escrevendo… '+Math.min(99,Math.round(text.length/40))+'%')});return r.text}
+  if(modo.startsWith('copiar'))return copiarColar(prompt,imgs,modo.split(':')[1]);
+  msg(st,'A IA está trabalhando…');
+  if(modo==='site'){const S2=window.IA_SITE||{};
+    if(S2.proxy||S2.gemini){try{try{return await gemini(S2.gemini,'gemini-flash-latest',prompt,imgs,true)}catch(e1){if(!e1.cota&&!e1.rede)throw e1;msg(st,'IA do site ocupada: tentando o modelo reserva…');return await gemini(S2.gemini,'gemini-flash-lite-latest',prompt,imgs,true)}}catch(e){if(!e.cota&&!e.rede)throw e}}
+    msg(st,'A IA do site está indisponível agora: abrindo o copiar e colar no Claude (grátis)…');return copiarColar(prompt,imgs,'claude')}
+  if(modo==='gemini'){if(!c.gemini){abrirChaves();throw new Error('Informe a chave gratuita do Gemini (🔑 Chaves).')}return gemini(c.gemini,'gemini-flash-latest',prompt,imgs,false)}
+  if(modo==='claude'){if(!c.claude){abrirChaves();throw new Error('Informe a chave da API do Claude (🔑 Chaves).')}
+    const content=[];for(const b of imgs)content.push({type:'image',source:{type:'base64',media_type:'image/jpeg',data:await paraB64(b)}});content.push({type:'text',text:prompt});
+    const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',referrerPolicy:'no-referrer',headers:{'content-type':'application/json','x-api-key':c.claude,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:'claude-sonnet-5-5',max_tokens:6000,temperature:.2,messages:[{role:'user',content}]})});
+    if(!r.ok)throw new Error(r.status===401?'Chave do Claude recusada.':'Erro '+r.status+' ao chamar o Claude.');const j=await r.json();return(j.content||[]).map(x=>x.text||'').join('')}
+  if(modo==='openai'){if(!c.openai){abrirChaves();throw new Error('Informe a chave da OpenAI (🔑 Chaves).')}
+    const content=[{type:'text',text:prompt}];for(const b of imgs)content.push({type:'image_url',image_url:{url:'data:image/jpeg;base64,'+await paraB64(b)}});
+    const r=await fetch('https://api.openai.com/v1/chat/completions',{method:'POST',referrerPolicy:'no-referrer',headers:{'content-type':'application/json',authorization:'Bearer '+c.openai},body:JSON.stringify({model:c.openaiModelo||'gpt-4o-mini',temperature:.2,messages:[{role:'user',content}]})});
+    if(!r.ok)throw new Error(r.status===401?'Chave da OpenAI recusada.':'Erro '+r.status+' ao chamar a OpenAI.');const j=await r.json();return j.choices[0].message.content}
+  throw new Error('Escolha uma IA.')}
+function lerJSON(t){let s=String(t||'').replace(/```(?:json)?/gi,'');const a=s.indexOf('{'),b=s.lastIndexOf('}');if(a<0||b<a)throw new Error('A resposta da IA não veio no formato esperado. Tente de novo.');s=s.slice(a,b+1);
+  try{return JSON.parse(s)}catch(e){try{return JSON.parse(s.replace(/,\s*([}\]])/g,'$1').replace(/[“”]/g,'"'))}catch(e2){throw new Error('Não consegui ler a resposta da IA. Tente de novo ou use outra IA.')}}}
+
+</script>
+<script src="app.js"></script>
+</body>
+</html>
