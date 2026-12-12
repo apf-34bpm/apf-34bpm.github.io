@@ -6,7 +6,7 @@
 <title>PROPOSTA DE RECOMPENSA - 34º BPM</title>
 <meta name="theme-color" content="#373435">
 <meta name="description" content="Ajuda o chefe direto a verificar a recompensa cabível para cada militar, conferir os quesitos do MAPPA e redigir a proposta de recompensa.">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; worker-src 'self' blob: https://cdnjs.cloudflare.com; connect-src 'self' data: blob: https://ia-releases-34bpm.ferramentas34bpm.workers.dev https://generativelanguage.googleapis.com https://api.anthropic.com https://api.openai.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; worker-src 'self' blob: https://cdnjs.cloudflare.com; connect-src 'self' data: blob: https://ia-releases-34bpm.ferramentas34bpm.workers.dev https://generativelanguage.googleapis.com https://api.anthropic.com https://api.openai.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; base-uri 'self'; form-action 'none'">
 <link rel="icon" href="escudo.png">
 <style>@font-face{font-family:Rawline;font-weight:400;font-display:swap;src:url(../fonts/rawline-latin-400-normal.woff2) format("woff2")}
 @font-face{font-family:Rawline;font-weight:600;font-display:swap;src:url(../fonts/rawline-latin-600-normal.woff2) format("woff2")}
@@ -162,7 +162,7 @@ footer .cred{margin-top:6px}footer a{color:var(--kh)}
         <button type="button" data-tipo="operacional" aria-pressed="true">🚓 Operacional (atividade-fim)</button>
         <button type="button" data-tipo="administrativa" aria-pressed="false">🗂️ Administrativa</button>
       </div>
-      <label class="drop" id="drop" tabindex="0"><input id="arq" type="file" multiple accept=".pdf,.docx,.txt,image/*"><b>Anexar REDS, BOS ou relatório</b><span>PDF, DOCX, TXT ou foto</span></label>
+      <label class="drop" id="drop" tabindex="0"><input id="arq" type="file" multiple accept=".pdf,.docx,.txt,image/*"><b>Anexar REDS, BOS ou relatório</b><span>PDF (inclusive escaneado), DOCX, TXT ou foto</span></label>
       <div class="chips" id="chips"></div>
       <div class="fgrid">
         <label>Data do fato<input id="fData" type="date"></label>
@@ -279,6 +279,7 @@ footer .cred{margin-top:6px}footer a{color:var(--kh)}
 
 <script src="../ferramentas.js"></script>
 <script src="../releases/ia-site.js"></script>
+<script src="../leitor.js"></script>
 <script src="prompt.js"></script>
 <script>
 'use strict';
@@ -330,7 +331,7 @@ async function lerDocs(){let txt='';const imgs=[];
   return{txt:txt.trim(),imgs:imgs.slice(0,6)}}
 function chips(){$('chips').innerHTML=DOCS.map((f,i)=>`<span><i>${esc(f.name)}</i><button class="x" data-i="${i}" aria-label="Remover ${esc(f.name)}">✖</button></span>`).join('')}
 $('chips').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(!b)return;DOCS.splice(+b.dataset.i,1);chips()});
-$('arq').addEventListener('change',e=>{DOCS.push(...e.target.files);e.target.value='';chips()});
+$('arq').addEventListener('change',e=>{S.doc='';DOCS.push(...e.target.files);e.target.value='';chips()});
 const dr=$('drop');['dragenter','dragover'].forEach(t=>dr.addEventListener(t,e=>{e.preventDefault();dr.classList.add('on')}));['dragleave','drop'].forEach(t=>dr.addEventListener(t,e=>{e.preventDefault();dr.classList.remove('on')}));
 dr.addEventListener('drop',e=>{DOCS.push(...e.dataTransfer.files);chips()});
 dr.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('arq').click()}});
@@ -450,7 +451,12 @@ $('analisar').addEventListener('click',async()=>{lerForm();const b=$('analisar')
     const prompt=R.montar({tipo:S.tipo,data:dataBr(S.data),hora:S.hora,local:S.local,reds:S.reds,unidade:S.unid,fato:S.fato,documento:S.doc,militares:S.mil.map(m=>({num:m.num,grad:m.grad,nome:m.nome,unidade:m.unidade,servico:m.servico,negativa:m.negativa,atuacao:m.atuacao}))});
     const j=lerJSON(await pedirIA(prompt+(imgs.length?'\n\n(Também há imagens do documento anexadas: leia-as.)':''),imgs));aplicar(j);msg('iaSt','Análise pronta. Confira cada quesito: você pode corrigir qualquer marcação.','ok')}
   catch(e){msg('iaSt',e.message||String(e),'err')}finally{b.disabled=false}});
-async function obterDoc(st){if(!DOCS.length)return{txt:S.doc||'',imgs:[]};msg(st,'Lendo os documentos…');const r=await lerDocs();if(r.txt)S.doc=r.txt;return r}
+const SEM_VISAO=m=>m.startsWith('copiar');
+async function obterDoc(st){if(!DOCS.length)return{txt:S.doc||'',imgs:S.docImgs||[]};const ocr=SEM_VISAO($('iaSel').value);msg(st,'Lendo os documentos…');
+  const r=await F34Leitor.ler(DOCS,{ocr,maxPaginas:15,progresso:t=>msg(st,t)});
+  if(r.texto)S.doc=F34Leitor.limpar(r.texto);let imgs=r.imagens;if(ocr&&r.texto.replace(/\s/g,'').length>300)imgs=[];
+  if(r.escaneado&&!ocr)msg(st,`Documento escaneado: ${r.imagens.length} página(s) enviadas como imagem à IA…`);
+  if(r.avisos.length)console.info(r.avisos.join(' '));return{txt:S.doc,imgs:imgs.slice(0,15)}}
 function dadosBase(){return{tipo:S.tipo,data:dataBr(S.data),hora:S.hora,local:S.local,reds:S.reds,unidade:S.unid,fato:S.fato,documento:S.doc}}
 const NIMG='\n\n(Também há imagens do documento anexadas: leia-as.)';
 const isoData=d=>{const m=String(d||'').match(/(\d{2})\/(\d{2})\/(\d{4})/);return m?`${m[3]}-${m[2]}-${m[1]}`:''};

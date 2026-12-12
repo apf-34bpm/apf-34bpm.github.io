@@ -156,7 +156,7 @@
   // ---------------------------------------------------------- importar REDS
   A.abrirREDS = function () {
     A.abrirJanela('<h2>📄 Importar dados do REDS</h2><p class="muted">A leitura é feita <b>neste aparelho</b>, por regras. Nada é enviado. Confira cada campo antes de aplicar.</p>' +
-      '<label>Arquivo PDF do REDS<input type="file" id="reds-pdf" accept="application/pdf"></label>' +
+      '<label>Arquivo do REDS (PDF, inclusive escaneado, ou foto)<input type="file" id="reds-pdf" accept="application/pdf,image/*"></label>' +
       '<label>ou cole o texto do REDS<textarea id="reds-txt" rows="8" placeholder="Cole aqui o conteúdo do REDS"></textarea></label>' +
       '<div class="acoes-linha"><button class="btn" id="reds-ler">Ler REDS</button></div><div id="reds-res"></div>');
   };
@@ -176,13 +176,22 @@
   A.extrairREDS = function (t) {
     var r = {}, m;
     t = String(t || '').replace(/\r/g, '');
-    if ((m = t.match(/\b(\d{4}-\d{9}-\d{3})\b/))) r.reds = m[1];
+    if ((m = t.match(/N[º°o]\.?\s*(\d{4}-\d{9}-\d{3})\b/) || t.match(/\b(\d{4}-\d{9}-\d{3})\b/))) r.reds = m[1];
+    // layout do REDS/BO impresso (também texto lido de PDF escaneado): rótulo numa linha, valor na seguinte
+    if ((m = t.match(/DATA\s*\/?\s*HORA\s*DO\s*FATO[\s\S]{0,240}?(\d{2})\/(\d{2})\/(\d{4})\s+(\d{2})[:h](\d{2})/i))) { r.data_fato = m[3] + '-' + m[2] + '-' + m[1]; r.hora_fato = m[4] + ':' + m[5]; }
+    if ((m = t.match(/LOCAL\s*\(AV[^)\n]*\)[^\n]*\n\s*([^\n]{3,120})/i))) {
+      var rua = m[1].replace(/\s{2,}/g, ' ').trim(), dep = t.slice(m.index, m.index + 900), num = dep.match(/\bN[ÚU]MERO\b[^\n]*\n\s*(\d{1,6})\b/i), mun = dep.match(/\bMUNIC[ÍI]PIO\b[^\n]*\n\s*([A-ZÀ-Ú][A-ZÀ-Ú ]{2,40}?)(?:\s{2,}|\s+[A-Z]{2}\s|\n|$)/);
+      r.local_fato = rua + (num ? ', nº ' + num[1] : '') + (mun ? ', ' + mun[1].trim() : '');
+    }
+    if ((m = t.match(/HIST[ÓO]RICO\s+DA\s+OCORR[ÊE]NCIA\s*\/\s*ATIVIDADE[^\n]*\n([\s\S]{40,}?)(?:\n[^\n]*(?:PER[ÍI]CIA T[ÉE]CNICA|DADOS PARA CONTROLE|RECURSOS UTILIZADOS|VIATURAS? EMPENHADAS|MATERIAL APREENDIDO|OBJETOS? (?:APREENDIDOS|ENVOLVIDOS))|$)/i))) r.fato = m[1].replace(/^[^\n]*HIST[ÓO]RICO\s+DA\s+OCORR[ÊE]NCIA[^\n]*$/gim, '').replace(/\s+/g, ' ').trim().slice(0, 1500);
+    if ((m = t.match(/PROV[ÁA]VEL\s+DESCRI[ÇC][ÃA]O\s+DA\s+OCORR[ÊE]NCIA\s+PRINCIPAL[^\n]*\n\s*([^\n]{3,120})/i))) r.artigos = m[1].replace(/\s{2,}/g, ' ').trim();
     var dh = t.match(/(?:data\s*(?:e\s*hora)?\s*(?:do\s*)?(?:fato|ocorr[êe]ncia)[^\d]{0,40})(\d{2})\/(\d{2})\/(\d{4})[^\d]{0,15}(\d{2})[:h](\d{2})/i);
+    if (r.data_fato) dh = null;
     if (dh) { r.data_fato = dh[3] + '-' + dh[2] + '-' + dh[1]; r.hora_fato = dh[4] + ':' + dh[5]; }
-    else if ((m = t.match(/(\d{2})\/(\d{2})\/(\d{4})\s*(?:às|as|-)?\s*(\d{2})[:h](\d{2})/))) { r.data_fato = m[3] + '-' + m[2] + '-' + m[1]; r.hora_fato = m[4] + ':' + m[5]; }
-    if ((m = t.match(/(?:local|endere[çc]o)\s*(?:do\s*fato|da\s*ocorr[êe]ncia)?\s*[:\-]\s*([^\n]{8,140})/i))) r.local_fato = m[1].trim();
-    if ((m = t.match(/hist[óo]rico\s*(?:da\s*ocorr[êe]ncia)?\s*[:\-]?\s*([\s\S]{20,1500}?)(?:\n\s*\n|\n[A-ZÇÃÕÉÊÍÓÚ ]{6,}:|$)/i))) r.fato = m[1].replace(/\s+/g, ' ').trim().slice(0, 600);
-    if ((m = t.match(/(?:natureza|tipifica[çc][ãa]o)\s*[:\-]\s*([^\n]{3,120})/i))) r.artigos = m[1].trim();
+    else if (!r.data_fato && (m = t.match(/(\d{2})\/(\d{2})\/(\d{4})\s*(?:às|as|-)?\s*(\d{2})[:h](\d{2})/))) { r.data_fato = m[3] + '-' + m[2] + '-' + m[1]; r.hora_fato = m[4] + ':' + m[5]; }
+    if (!r.local_fato && (m = t.match(/(?:local|endere[çc]o)\s*(?:do\s*fato|da\s*ocorr[êe]ncia)?\s*[:\-]\s*([^\n]{8,140})/i))) r.local_fato = m[1].trim();
+    if (!r.fato && (m = t.match(/hist[óo]rico\s*(?:da\s*ocorr[êe]ncia)?\s*[:\-]?\s*([\s\S]{20,1500}?)(?:\n\s*\n|\n[A-ZÇÃÕÉÊÍÓÚ ]{6,}:|$)/i))) r.fato = m[1].replace(/\s+/g, ' ').trim().slice(0, 600);
+    if (!r.artigos && (m = t.match(/(?:natureza|tipifica[çc][ãa]o)\s*[:\-]\s*([^\n]{3,120})/i))) r.artigos = m[1].trim();
     return r;
   };
   var ROT_REDS = { reds: 'REDS nº', data_fato: 'Data do fato', hora_fato: 'Hora do fato', local_fato: 'Local do fato', fato: 'Síntese do fato (histórico)', artigos: 'Tipificação / natureza' };
@@ -198,7 +207,14 @@
     var b = e.target.closest('button'); if (!b) return;
     if (b.id === 'reds-ler') {
       var f = $('#reds-pdf').files[0], t = $('#reds-txt').value;
-      if (f) lerPdf(f).then(function (txt) { $('#reds-txt').value = txt; mostrarREDS(A.extrairREDS(txt)); }).catch(function (er) { A.toast('Não consegui ler o PDF: ' + er.message); });
+      var ocrLer = function () {
+        if (!window.F34Leitor) return Promise.reject(new Error('leitor de documento escaneado indisponível'));
+        b.disabled = true;
+        return window.F34Leitor.ler([f], { ocr: true, imagens: false, maxPaginas: 15, progresso: function (m) { $('#reds-res').innerHTML = '<p class="muted">⏳ ' + esc(m) + ' A leitura é feita neste aparelho e pode levar alguns minutos.</p>'; } })
+          .then(function (r) { b.disabled = false; return r.texto; }, function (e) { b.disabled = false; throw e; });
+      };
+      if (f) (/^image\//.test(f.type) ? ocrLer() : lerPdf(f).then(function (txt) { return txt.replace(/\s/g, '').length < 80 ? ocrLer() : txt; }))
+        .then(function (txt) { $('#reds-txt').value = txt; mostrarREDS(A.extrairREDS(txt)); }).catch(function (er) { A.toast('Não consegui ler o arquivo: ' + er.message); });
       else mostrarREDS(A.extrairREDS(t));
     }
     if (b.id === 'reds-aplicar') {

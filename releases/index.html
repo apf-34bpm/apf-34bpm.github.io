@@ -122,7 +122,7 @@ details{margin:6px 0 12px}summary{cursor:pointer;font-weight:600;color:var(--kh)
     <section class="card">
       <h2>1 · Documento da ocorrência</h2>
       <p class="note">Anexe o BO, BOS ou RAT (PDF, Word, foto ou texto). A IA escolhida lê o documento e preenche o release desta aba.</p>
-      <label class="drop" id="dropDoc"><input type="file" id="docs" multiple accept=".pdf,.docx,.txt,image/*"><b>Escolher ou arrastar arquivos</b><span>PDF, DOCX, TXT, JPG ou PNG</span></label>
+      <label class="drop" id="dropDoc"><input type="file" id="docs" multiple accept=".pdf,.docx,.txt,image/*"><b>Escolher ou arrastar arquivos</b><span>PDF (também escaneado), DOCX, TXT, JPG ou PNG</span></label>
       <div id="docList" class="chips"></div>
       <details><summary>Ou cole o texto do documento</summary><textarea id="docTxt" class="big" placeholder="Cole aqui o histórico do REDS, BOS ou RAT"></textarea></details>
       <label class="chk"><input type="checkbox" id="humano" checked> Melhorar a escrita mantendo um tom humanizado</label>
@@ -330,6 +330,7 @@ footer p{margin:0 0 8px;max-width:80ch}footer .f34-links{display:flex;flex-wrap:
 <footer><p class="f34-links"><a href="https://apf-34bpm.github.io/doutrina-operacional/#/">📚 Doutrina Operacional</a><a href="https://apf-34bpm.github.io/bizu-do-encarregado/">⚖️ Bizu do Encarregado</a><a href="https://apf-34bpm.github.io/">🚔 Sistema APF</a><a href="https://34bpm.carrd.co/">🏠 34º BPM</a></p><p>Rascunhos e preferências ficam só neste aparelho. A IA (ler documentos, melhorar a escrita, textos do vídeo) usa a IA escolhida no seletor “IA:”: Claude, ChatGPT ou Gemini, automáticos com a sua chave ou por copiar e colar, grátis e sem chave. Sem IA, preencha os campos à mão: prévia, conferência, artes, envio e vídeo continuam funcionando.</p><p class="cred"><b>GERADOR DE RELEASES - 34º BPM</b> · Seção de Comunicação Organizacional · Desenvolvido por <b>Arêdes, Asp 26</b></p></footer>
 
 <script src="../ferramentas.js"></script>
+<script src="../leitor.js"></script>
 <script src="ia-site.js"></script>
 <script>
 {
@@ -486,23 +487,13 @@ $('docList').addEventListener('click',e=>{const i=e.target.dataset.rm;if(i!==und
 function reduz(src,max=1600,q=.85){return new Promise(ok=>{const c=document.createElement('canvas');const w=src.naturalWidth||src.width,h=src.naturalHeight||src.height,s=Math.min(1,max/Math.max(w,h));c.width=Math.round(w*s);c.height=Math.round(h*s);c.getContext('2d').drawImage(src,0,0,c.width,c.height);c.toBlob(ok,'image/jpeg',q)})}
 const carregaImg=url=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>no(new Error('Imagem inválida'));i.src=url});
 async function lerDocs(lista=DOCS,comColado=true){
-  let txt='';const imgs=[];
-  for(const f of lista){
-    const nm=f.name.toLowerCase();
-    if(f.type.startsWith('image/')){const u=URL.createObjectURL(f);try{imgs.push(await reduz(await carregaImg(u)))}finally{URL.revokeObjectURL(u)}}
-    else if(nm.endsWith('.pdf')){
-      await lib(PDFJS+'pdf.min.js');pdfjsLib.GlobalWorkerOptions.workerSrc=PDFJS+'pdf.worker.min.js';
-      const doc=await pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise;let t='';
-      for(let i=1;i<=doc.numPages;i++){const pg=await doc.getPage(i);const it=(await pg.getTextContent()).items;let ly=null;it.forEach(x=>{t+=(ly!==null&&Math.abs(ly-x.transform[5])>3?'\n':' ')+x.str;ly=x.transform[5]});t+='\n'}
-      if(t.replace(/\s/g,'').length<80){for(let i=1;i<=Math.min(4,doc.numPages);i++){const pg=await doc.getPage(i),vp=pg.getViewport({scale:1.7}),c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;imgs.push(await reduz(c))}}
-      else txt+=`\n--- ${f.name} ---\n${t}`;
-    }else if(nm.endsWith('.docx')){
-      await lib('https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js');
-      const r=await mammoth.extractRawText({arrayBuffer:await f.arrayBuffer()});txt+=`\n--- ${f.name} ---\n${r.value}`;
-    }else txt+=`\n--- ${f.name} ---\n${await f.text()}`;
-  }
+  const modo=iaModo(),ocr=modo.startsWith('copiar')||['aparelho','navegador','off'].includes(modo);
+  const r=await F34Leitor.ler(lista,{ocr,maxPaginas:15,progresso:t=>msg('iaSt',t)});
+  let txt=r.texto?F34Leitor.limpar(r.texto):'',imgs=r.imagens;
+  if(ocr&&txt.replace(/\s/g,'').length>300)imgs=[];
+  if(r.avisos.length)msg('iaSt',r.avisos.join(' '));
   const col=comColado?tr($('docTxt').value):'';if(col)txt+='\n--- texto colado ---\n'+col;
-  return{txt:txt.trim().slice(0,60000),imgs};
+  return{txt:txt.trim().slice(0,60000),imgs:imgs.slice(0,15)};
 }
 
 /* ---------- IA ---------- */
@@ -601,7 +592,7 @@ async function aparelho(prompt,imgs,stId,soImg){
   const t=r&&r.choices&&r.choices[0]&&r.choices[0].message&&r.choices[0].message.content;if(!t)throw new Error('A IA no aparelho não devolveu texto.');return t;
 }
 async function pedirIA(prompt,imgs,stId,soImg){
-  const modo=iaModo(),c=chaves();imgs=(imgs||[]).slice(0,8);
+  const modo=iaModo(),c=chaves();imgs=(imgs||[]).slice(0,15);
   if(modo==='off')throw new Error('A IA está desligada. Escolha uma IA no seletor "IA:" (o copiar e colar é grátis e sem chave) ou preencha os campos à mão.');
   if(modo==='conta'){
     const sample=CAP&&await CAP('sample');

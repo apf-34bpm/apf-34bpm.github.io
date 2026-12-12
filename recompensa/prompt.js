@@ -138,7 +138,7 @@
       'Local: ' + (d.local || '[completar]'),
       'REDS/documento: ' + (d.reds || '[completar]'),
       'Relato do proponente: ' + (d.fato || '(não informado)'),
-      d.documento ? '\nTEXTO DO DOCUMENTO ANEXADO (REDS, BOS, relatório):\n"""\n' + String(d.documento).slice(0, 16000) + '\n"""' : ''
+      d.documento ? '\nTEXTO DO DOCUMENTO ANEXADO (REDS, BOS, relatório):\n"""\n' + String(d.documento).slice(0, 30000) + '\n"""' : ''
     ].join('\n');
   }
 
