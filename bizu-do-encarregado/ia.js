@@ -89,7 +89,23 @@
   };
 
   // ---------------------------------------------------------- provedores
+  /* Claude da conta: só existe quando o Bizu é aberto dentro do Claude (artefato). */
+  var CAP = (window.claude && window.claude.use) ? function (n) { return window.claude.use(n).catch(function () { return null; }); } : null;
+  A.temConta = !!CAP;
+  function chamarConta(cmd) {
+    return CAP('sample').then(function (sample) {
+      if (!sample) throw new Error('O Claude da conta não está disponível aqui. Troque de IA no seletor.');
+      var conversa = (cmd.historico || [{ role: 'user', parts: [{ text: cmd.usuario }] }]).map(function (h) {
+        var t = (h.parts || []).map(function (p) { return p.text || ''; }).join('');
+        return t ? (h.role === 'model' ? 'ASSISTENTE: ' : 'USUÁRIO: ') + t : '';
+      }).filter(Boolean);
+      var prompt = 'INSTRUÇÕES (siga à risca):\n' + cmd.sistema + (cmd.json === false ? '' : '\n\nResponda SOMENTE com um objeto JSON válido, sem nenhum texto antes ou depois.') +
+        '\n\n' + (conversa.length > 1 ? 'CONVERSA ATÉ AGORA (responda à última mensagem do usuário):\n' + conversa.join('\n\n') : (cmd.usuario || conversa.join('')));
+      return sample(prompt, { modelTier: 'default' }).then(function (r) { var t = r && r.text; if (!t) throw new Error('O Claude não devolveu texto.'); return t; });
+    });
+  }
   A.chamarIA = function (cmd) {
+    if (A.pref.ia === 'conta') return chamarConta(cmd);
     if (A.pref.ia === 'gemini') return chamarGemini(cmd);
     if (A.pref.ia === 'claude') return chamarClaude(cmd);
     if (A.pref.ia === 'navegador') return chamarNavegador(cmd);
@@ -154,6 +170,7 @@
     ['gemini', '✨ Gemini (automático, grátis)'], ['claude', '🟠 Claude (automático, chave paga)'],
     ['copiar:claude', '📋 Copiar e colar no Claude'], ['copiar:gemini', '📋 Copiar e colar no Gemini'], ['copiar:chatgpt', '📋 Copiar e colar no ChatGPT'],
     ['navegador', '🧪 IA do navegador'], ['off', '⛔ IA desligada']];
+  if (CAP) A.OPCOES_IA = [['conta', '🟣 Claude da sua conta (automático, recomendado)']].concat(A.OPCOES_IA.filter(function (o) { return ['gemini', 'claude', 'navegador'].indexOf(o[0]) < 0; }));
   A.valorIA = function () { return A.pref.ia === 'copiar' ? 'copiar:' + (A.pref.ia_colar || 'gemini') : A.pref.ia; };
   A.nomeIA = function () { var v = A.valorIA(), o = A.OPCOES_IA.filter(function (x) { return x[0] === v; })[0]; return o ? o[1].replace(/^\S+\s/, '') : v; };
   A.htmlSeletorIA = function () {
@@ -170,6 +187,7 @@
   };
   A.trocarIA = function (v) {
     var modo = v.split(':')[0], alvo = v.split(':')[1];
+    if (modo === 'conta') A.pref.ia_termo = true;
     if (modo !== 'off' && !A.pref.ia_termo && !window.confirm('Ao usar a IA, o texto vai para o serviço de IA que VOCÊ escolher, conforme os termos dele. Nomes, números, REDS, CPF e RG são anonimizados antes do envio. Concorda?')) return false;
     if (modo === 'gemini' && !A.chaveIA()) {
       var k = window.prompt('Cole sua chave GRATUITA do Gemini (crie em aistudio.google.com/apikey):');
@@ -193,6 +211,7 @@
     if (!A.trocarIA(e.target.value)) A.atualizarSeletoresIA();
   });
   document.addEventListener('DOMContentLoaded', function () {
+    if (CAP && (A.pref.ia === 'off' || ['gemini', 'claude', 'navegador'].indexOf(A.pref.ia) >= 0)) { A.pref.ia = 'conta'; A.pref.ia_termo = true; }
     Array.prototype.forEach.call(document.querySelectorAll('.ia-sel-slot'), function (s) { s.innerHTML = A.htmlSeletorIA(); });
     A.atualizarSeletoresIA();
   });

@@ -50,6 +50,11 @@
 
   A.baixarArquivo = function (nome, dados, mime) {
     var blob = dados instanceof Blob ? dados : new Blob([dados], { type: mime });
+    if (window.claude && window.claude.use) {  // dentro do Claude (artefato): o download passa pela permissão do Claude
+      window.claude.use('downloads').then(function (dl) { if (!dl) throw 0; return dl.save({ filename: nome, data: blob }); })
+        .then(function () { A.toast && A.toast('Arquivo salvo: ' + nome); }, function (e) { A.toast && A.toast(e && e.code === 'declined' ? 'Download cancelado.' : 'Não foi possível salvar o arquivo aqui.'); });
+      return;
+    }
     var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nome;
     document.body.appendChild(a); a.click();
     setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
