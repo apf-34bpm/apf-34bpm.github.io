@@ -350,7 +350,8 @@
       '<div class="acoes-linha"><button class="btn sec mini" id="cf-sair-google">Desconectar conta Google</button></div>' +
       '<h3>Tudo</h3><div class="acoes-linha"><button class="btn perigo mini" id="cf-apagar-tudo">Apagar todos os dados do site neste aparelho</button></div>' +
       '<div class="acoes-linha" style="justify-content:flex-end"><button class="btn" id="cf-salvar">Salvar</button></div>');
-    $('#cf-abrir').value = p.abrir_em; $('#cf-ia').value = p.ia; $('#cf-ia-colar').value = p.ia_colar || 'gemini';
+    if (A.temConta) Array.prototype.forEach.call($('#cf-ia').querySelectorAll('option'), function (o) { if (['gemini', 'claude', 'navegador'].indexOf(o.value) >= 0) o.remove(); });
+    $('#cf-abrir').value = p.abrir_em; $('#cf-ia').value = A.temConta && ['gemini', 'claude', 'navegador', 'off'].indexOf(p.ia) >= 0 ? 'conta' : p.ia; $('#cf-ia-colar').value = p.ia_colar || 'gemini';
     function vis() {
       $('#cf-gemini').hidden = $('#cf-ia').value !== 'gemini'; $('#cf-claude').hidden = $('#cf-ia').value !== 'claude'; $('#cf-colar').hidden = $('#cf-ia').value !== 'copiar'; $('#cf-nav').textContent = '';
       if ($('#cf-ia').value === 'navegador') A.navegadorTemIA().then(function (s) { $('#cf-nav').textContent = s === 'indisponivel' || s === 'unavailable' ? '⚠️ Este navegador não tem IA embutida disponível. Use "Copiar e colar".' : 'IA do navegador: ' + s + ' (o modelo pode ser baixado no 1º uso).'; });
@@ -368,6 +369,7 @@
     p.gemini_modelo = $('#cf-modelo').value.trim() || 'gemini-flash-latest';
     p.claude_modelo = $('#cf-modelo-claude').value.trim() || 'claude-sonnet-5-5'; p.ia_colar = $('#cf-ia-colar').value;
     var cc = $('#cf-chave-claude').value.trim(); if (cc) A.definirChaveClaude(cc);
+    if (A.temConta && ['claude', 'gemini', 'navegador'].indexOf(p.ia) >= 0) p.ia = 'conta';
     if (p.ia === 'claude' && !A.chaveClaude()) { A.toast('Informe a chave da API do Claude.'); return; }
     p.google_client_id = $('#cf-gid').value.trim();
     var ch = $('#cf-chave').value.trim(); if (ch) A.definirChaveIA(ch);

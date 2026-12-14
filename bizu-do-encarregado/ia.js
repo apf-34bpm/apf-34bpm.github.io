@@ -105,7 +105,7 @@
     });
   }
   A.chamarIA = function (cmd) {
-    if (A.pref.ia === 'conta') return chamarConta(cmd);
+    if (A.pref.ia === 'conta' || (CAP && (A.pref.ia === 'claude' || A.pref.ia === 'gemini' || A.pref.ia === 'navegador'))) return chamarConta(cmd);
     if (A.pref.ia === 'gemini') return chamarGemini(cmd);
     if (A.pref.ia === 'claude') return chamarClaude(cmd);
     if (A.pref.ia === 'navegador') return chamarNavegador(cmd);
@@ -187,6 +187,7 @@
   };
   A.trocarIA = function (v) {
     var modo = v.split(':')[0], alvo = v.split(':')[1];
+    if (CAP && (modo === 'claude' || modo === 'gemini' || modo === 'navegador')) modo = 'conta';  // dentro do Claude não há chave: usa a conta
     if (modo === 'conta') A.pref.ia_termo = true;
     if (modo !== 'off' && !A.pref.ia_termo && !window.confirm('Ao usar a IA, o texto vai para o serviço de IA que VOCÊ escolher, conforme os termos dele. Nomes, números, REDS, CPF e RG são anonimizados antes do envio. Concorda?')) return false;
     if (modo === 'gemini' && !A.chaveIA()) {
