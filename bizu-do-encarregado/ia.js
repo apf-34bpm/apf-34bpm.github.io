@@ -31,7 +31,7 @@
     function add(valor, rot) { valor = String(valor || '').trim(); if (valor.length >= 3) pares.push([valor, rot]); }
     function pessoa(m, rot) {
       if (!m) return;
-      if (m.nome) { add(A.fmt.pn(m), '[' + rot + ']'); add(A.fmt.up(m.nome), '[' + rot + ']'); add(m.nome, '[' + rot + ']');
+      if (m.nome) { add(A.fmt.pn(m), '[' + rot + ']'); add(A.fmt.up(m.nome), '[' + rot + ']'); if (A.fmt.nome) add(A.fmt.nome(m.nome), '[' + rot + ']'); add(m.nome, '[' + rot + ']');
         add(A.ctxPessoa(m).ass, '[' + rot + ']'); String(m.nome).trim().split(/\s+/).forEach(function (pt) { if (pt.length >= 4 && !/^(DOS|DAS|DE|DA|DO)$/i.test(pt)) add(pt, '[' + rot + ']'); }); }
       add(m.num, '[NUM_' + rot + ']');
     }

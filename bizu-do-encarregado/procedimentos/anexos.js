@@ -59,7 +59,7 @@
       var r = e.grupos.relator || {};
       c.relator_do = r.nome ? 'n. ' + (r.num || '____') + ', ' + (r.posto || '') + (A.OFICIAIS.indexOf(r.posto) >= 0 && r.posto === 'Asp Of' ? '' : ' PM') + ' ' + String(r.nome).trim() : '';
       if (r.posto === 'Asp Of') c.relator_do = 'n. ' + (r.num || '____') + ', Asp a Of ' + String(r.nome).trim();
-      c.relator_assinatura = r.nome ? A.fmt.up(r.nome) + ', ' + A.fmt.up(r.posto === 'Asp Of' ? 'Asp a Of' : r.posto) + ' PM' : '';
+      c.relator_assinatura = r.nome ? A.fmt.nome(r.nome) + ', ' + (r.posto === 'Asp Of' ? 'Asp a Of' : r.posto) + ' PM' : '';
       c.fecho_rel = (c.cidade || '') + ', ' + c.data_doc_ext + '.';
       c.terceiro_desc = c.terceiro_trat ? c.terceiro_trat + (c.terceiro_cpf ? ', CPF nº ' + c.terceiro_cpf : '') + (c.terceiro_nascimento ? ', nascido em ' + c.terceiro_nascimento : '') + (c.terceiro_endereco ? ', residente na ' + c.terceiro_endereco : '') : '';
     },

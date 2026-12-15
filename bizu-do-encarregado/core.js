@@ -202,11 +202,22 @@
 
   // ------------------------------------------------------------ contexto (dados -> campos dos modelos)
   function up(s) { return String(s || '').trim().replace(/\s+/g, ' ').toUpperCase(); }
+  /* Nome próprio: se veio todo em maiúsculas ou todo em minúsculas, vira "Marcos Augusto dos Santos Carmo";
+     se a pessoa digitou com maiúsculas e minúsculas, fica como digitou. */
+  var PART = { da: 1, de: 1, di: 1, do: 1, du: 1, das: 1, dos: 1, e: 1, d: 1 };
+  function nomeP(s) {
+    s = String(s || '').trim().replace(/\s+/g, ' ');
+    if (!s || (s !== s.toUpperCase() && s !== s.toLowerCase())) return s;
+    return s.toLowerCase().split(' ').map(function (w, i) {
+      if (i > 0 && PART[w]) return w;
+      return w.split('-').map(function (x) { return x.replace(/^(d')?(.)/, function (m, d, c) { return (d || '') + c.toUpperCase(); }); }).join('-');
+    }).join(' ');
+  }
   function junta(arr) { arr = arr.filter(Boolean); return arr.length < 2 ? (arr[0] || '') : arr.slice(0, -1).join(', ') + ' e ' + arr[arr.length - 1]; }
   function hora(h) { if (!h) return ''; var p = h.split(':'); return p[0] + 'h' + p[1] + 'min'; }
   function dataBR(iso) { return iso ? iso.slice(0, 10).split('-').reverse().join('/') : ''; }
-  function pn(m) { return m && m.nome ? ((m.posto || '') + ' PM ' + up(m.nome)).trim() : ''; }
-  A.fmt = { up: up, junta: junta, hora: hora, dataBR: dataBR, pn: pn };
+  function pn(m) { return m && m.nome ? ((m.posto || '') + ' PM ' + nomeP(m.nome)).trim() : ''; }
+  A.fmt = { up: up, nome: nomeP, junta: junta, hora: hora, dataBR: dataBR, pn: pn };
 
   function datas(c, k, iso) {
     if (!iso) return;
@@ -219,7 +230,7 @@
   var ORD_F = ['PRIMEIRA', 'SEGUNDA', 'TERCEIRA', 'QUARTA', 'QUINTA', 'SEXTA', 'SÉTIMA', 'OITAVA', 'NONA', 'DÉCIMA'];
   var ORD_M = ['PRIMEIRO', 'SEGUNDO', 'TERCEIRO', 'QUARTO', 'QUINTO', 'SEXTO', 'SÉTIMO', 'OITAVO', 'NONO', 'DÉCIMO'];
   A.ctxPessoa = function (m, i) {
-    m = m || {}; var o = {}, mil = !!m.posto, nome = up(m.nome);
+    m = m || {}; var o = {}, mil = !!m.posto, nome = nomeP(m.nome);
     Object.keys(m).forEach(function (k) {
       if (typeof m[k] !== 'string') return;
       var v = m[k].trim();
@@ -232,7 +243,7 @@
     o.posto_nome = mil ? pn(m) : nome;
     o.trat = mil ? pn(m) : (nome ? (m.sexo === 'F' ? 'Sra. ' : 'Sr. ') + nome : '');
     o.id = mil ? (m.num ? 'nº ' + String(m.num).trim() + ', ' : '') + pn(m) : (nome ? nome + (m.cpf ? ', CPF nº ' + m.cpf.trim() : '') : '');
-    o.ass = nome ? (mil ? nome + ', ' + up(m.posto) + ' PM' : nome) : '';
+    o.ass = nome ? (mil ? nome + ', ' + String(m.posto || '').trim() + ' PM' : nome) : '';
     var q = [];
     if (mil) { q.push(o.id); if (m.unidade) q.push('lotado(a) no(a) ' + m.unidade.trim()); }
     else if (nome) {
