@@ -119,7 +119,7 @@
     // precedência: encarregado deve ser mais antigo que o acusado
     var ord = A.POSTOS, enc = (e.grupos.encarregado || {}).posto;
     (e.grupos.acusados || e.grupos.investigados || []).forEach(function (x) {
-      if (enc && x.posto && ord.indexOf(enc) > ord.indexOf(x.posto)) aten('O encarregado (' + enc + ') é mais moderno que ' + x.posto + ' ' + (x.nome || '') + ': confira a precedência hierárquica (art. 178 do MAPPA).');
+      if (enc && x.posto && ord.indexOf(A.fmt.posto(enc)) > ord.indexOf(A.fmt.posto(x.posto))) aten('O encarregado (' + enc + ') é mais moderno que ' + x.posto + ' ' + (x.nome || '') + ': confira a precedência hierárquica (art. 178 do MAPPA).');
     });
     A.listaPrazos().forEach(function (z) { if (z.lim < Date.now()) aten('Prazo vencido: ' + z.rot + '.'); });
     var vazios = 0, amarelos = 0;

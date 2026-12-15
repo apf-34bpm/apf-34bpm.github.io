@@ -11,8 +11,8 @@
   var MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
   var ORD_U = ['', 'primeiro', 'segundo', 'terceiro', 'quarto', 'quinto', 'sexto', 'sétimo', 'oitavo', 'nono'];
   var ORD_D = ['', 'décimo', 'vigésimo', 'trigésimo', 'quadragésimo', 'quinquagésimo', 'sexagésimo', 'septuagésimo', 'octogésimo', 'nonagésimo'];
-  A.POSTOS = ['Cel', 'Ten Cel', 'Maj', 'Cap', '1º Ten', '2º Ten', 'Asp Of', 'Sub Ten', '1º Sgt', '2º Sgt', '3º Sgt', 'Cb', 'Sd'];
-  A.OFICIAIS = ['Cel', 'Ten Cel', 'Maj', 'Cap', '1º Ten', '2º Ten', 'Asp Of'];
+  A.POSTOS = ['Cel', 'Ten Cel', 'Maj', 'Cap', '1º Ten', '2º Ten', 'Asp a Of', 'Sub Ten', '1º Sgt', '2º Sgt', '3º Sgt', 'Cb', 'Sd'];
+  A.OFICIAIS = ['Cel', 'Ten Cel', 'Maj', 'Cap', '1º Ten', '2º Ten', 'Asp a Of', 'Asp Of'];
 
   function cardinal(n) {
     if (n < 20) return UNI[n];
@@ -216,8 +216,9 @@
   function junta(arr) { arr = arr.filter(Boolean); return arr.length < 2 ? (arr[0] || '') : arr.slice(0, -1).join(', ') + ' e ' + arr[arr.length - 1]; }
   function hora(h) { if (!h) return ''; var p = h.split(':'); return p[0] + 'h' + p[1] + 'min'; }
   function dataBR(iso) { return iso ? iso.slice(0, 10).split('-').reverse().join('/') : ''; }
-  function pn(m) { return m && m.nome ? ((m.posto || '') + ' PM ' + nomeP(m.nome)).trim() : ''; }
-  A.fmt = { up: up, nome: nomeP, junta: junta, hora: hora, dataBR: dataBR, pn: pn };
+  function postoT(p) { p = String(p || '').trim(); return p === 'Asp Of' ? 'Asp a Of' : p; }  // grafia correta: Aspirante a Oficial
+  function pn(m) { return m && m.nome ? (postoT(m.posto) + ' PM ' + nomeP(m.nome)).trim() : ''; }
+  A.fmt = { up: up, nome: nomeP, posto: postoT, junta: junta, hora: hora, dataBR: dataBR, pn: pn };
 
   function datas(c, k, iso) {
     if (!iso) return;
@@ -238,12 +239,12 @@
       if (/^\d{2}:\d{2}$/.test(v)) { o[k] = hora(v); return; }
       o[k] = v;
     });
-    o.nome = nome; o.posto = m.posto || '';
+    o.nome = nome; o.posto = postoT(m.posto);
     o.militar = mil ? 'sim' : ''; o.civil = mil || !nome ? '' : 'sim';
     o.posto_nome = mil ? pn(m) : nome;
     o.trat = mil ? pn(m) : (nome ? (m.sexo === 'F' ? 'Sra. ' : 'Sr. ') + nome : '');
     o.id = mil ? (m.num ? 'nº ' + String(m.num).trim() + ', ' : '') + pn(m) : (nome ? nome + (m.cpf ? ', CPF nº ' + m.cpf.trim() : '') : '');
-    o.ass = nome ? (mil ? nome + ', ' + String(m.posto || '').trim() + ' PM' : nome) : '';
+    o.ass = nome ? (mil ? nome + ', ' + postoT(m.posto) + ' PM' : nome) : '';
     var q = [];
     if (mil) { q.push(o.id); if (m.unidade) q.push('lotado(a) no(a) ' + m.unidade.trim()); }
     else if (nome) {

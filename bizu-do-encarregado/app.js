@@ -145,7 +145,7 @@
   }
   function opcoesPosto(sel, civil) {
     return (civil ? '<option value="">(civil / sem posto)</option>' : '<option value="">—</option>') +
-      A.POSTOS.map(function (p) { return '<option' + (p === sel ? ' selected' : '') + '>' + p + '</option>'; }).join('');
+      A.POSTOS.map(function (p) { return '<option' + (p === A.fmt.posto(sel) ? ' selected' : '') + '>' + p + '</option>'; }).join('');
   }
   var CAMPOS_PESSOA = [{ k: 'cpf', rot: 'CPF' }, { k: 'rg', rot: 'RG' }, { k: 'nascimento', rot: 'Nascimento', tipo: 'date' }, { k: 'sexo', rot: 'Sexo', tipo: 'select', op: ['', 'M', 'F'] },
     { k: 'filiacao', rot: 'Filiação', span: 2 }, { k: 'profissao', rot: 'Profissão' }, { k: 'endereco', rot: 'Endereço completo', span: 2 }, { k: 'telefone', rot: 'Telefone' }];
