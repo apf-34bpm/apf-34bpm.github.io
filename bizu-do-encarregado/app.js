@@ -360,12 +360,18 @@
   }
   function salvarConfig() {
     var p = A.pref, persist = $('#cf-persistir').checked;
-    if (persist !== p.persistir) {
-      if (persist && !window.confirm('Manter os dados neste aparelho? Use apenas no SEU celular ou computador pessoal, nunca em computador compartilhado.')) return;
-      A.mudarPersistencia(persist);
+    if (persist !== p.persistir && persist && !salvarConfig.ok1) {
+      A.confirmar('Manter os dados neste aparelho? Use apenas no SEU celular ou computador pessoal, nunca em computador compartilhado.', function () { salvarConfig.ok1 = true; salvarConfig(); });
+      return;
     }
+    salvarConfig.ok1 = false;
+    if (persist !== p.persistir) A.mudarPersistencia(persist);
+    if (!$('#cf-anon').checked && p.anonimizar && !salvarConfig.ok2) {
+      A.confirmar('Sem anonimização, nomes e números reais vão para o serviço de IA. Confirmar?', function () { salvarConfig.ok2 = true; salvarConfig(); }, function () { $('#cf-anon').checked = true; salvarConfig(); });
+      return;
+    }
+    salvarConfig.ok2 = false;
     p.abrir_em = $('#cf-abrir').value; p.ia = $('#cf-ia').value; p.anonimizar = $('#cf-anon').checked;
-    if (!p.anonimizar && !window.confirm('Sem anonimização, nomes e números reais vão para o serviço de IA. Confirmar?')) { p.anonimizar = true; }
     p.gemini_modelo = $('#cf-modelo').value.trim() || 'gemini-flash-latest';
     p.claude_modelo = $('#cf-modelo-claude').value.trim() || 'claude-sonnet-5-5'; p.ia_colar = $('#cf-ia-colar').value;
     var cc = $('#cf-chave-claude').value.trim(); if (cc) A.definirChaveClaude(cc);
@@ -435,13 +441,13 @@
       if (b.id === 'cf-apagar-claude') { A.definirChaveClaude(''); A.toast('Chave do Claude apagada deste aparelho.'); $('#cf-chave-claude').placeholder = 'cole sua chave aqui'; }
       if (b.id === 'cf-apagar-chave') { A.definirChaveIA(''); A.toast('Chave apagada deste aparelho.'); $('#cf-chave').placeholder = 'cole sua chave aqui'; }
       if (b.id === 'cf-sair-google') A.sairGoogle();
-      if (b.id === 'cf-apagar-tudo') { if (window.confirm('Apagar TODOS os dados do site neste aparelho (procedimentos, Unidade, preferências e chave)?')) { A.apagarTudo(); location.hash = ''; location.reload(); } }
+      if (b.id === 'cf-apagar-tudo') A.confirmar('Apagar TODOS os dados do site neste aparelho (procedimentos, Unidade, preferências e chave)?', function () { A.apagarTudo(); location.hash = ''; location.reload(); });
       if (b.id === 'faixa-mudar') {
         var on = !A.pref.persistir;
-        if (on && !window.confirm('Manter os dados neste aparelho? Use apenas no SEU celular ou computador pessoal.')) return;
-        A.mudarPersistencia(on); faixa(); A.toast(on ? 'Dados mantidos neste aparelho (apagados após 72h sem uso).' : 'Sessão protegida: os dados somem ao fechar a aba.');
+        var aplicar = function () { A.mudarPersistencia(on); faixa(); if ($('#janela') && !$('#janela').hidden && A.fecharJanela) A.fecharJanela(); A.toast(on ? 'Dados mantidos neste aparelho (apagados após 72h sem uso).' : 'Sessão protegida: os dados somem ao fechar a aba.'); };
+        if (on) A.confirmar('Manter os dados neste aparelho? Use apenas no SEU celular ou computador pessoal.', aplicar); else aplicar();
       }
-      if (b.id === 'limpar') { if (window.confirm('Apagar TODOS os dados deste procedimento? (A Unidade continua salva.)')) { A.apagarProc(); A.salvar(); A.entrarProc(A.estado.proc); A.toast('Dados apagados.'); } }
+      if (b.id === 'limpar') A.confirmar('Apagar TODOS os dados deste procedimento? (A Unidade continua salva.)', function () { A.apagarProc(); A.salvar(); A.entrarProc(A.estado.proc); A.toast('Dados apagados.'); });
       if (b.dataset.irCampo) { mostrarAba('dados'); var alvo = $(b.dataset.irCampo); if (alvo) { var det = alvo.closest('details'); if (det) det.open = true; alvo.scrollIntoView({ behavior: 'smooth', block: 'center' }); setTimeout(function () { alvo.focus(); }, 400); } }
     });
     $('#janela').addEventListener('click', function (e) { if (e.target.id === 'janela') A.fecharJanela(); });

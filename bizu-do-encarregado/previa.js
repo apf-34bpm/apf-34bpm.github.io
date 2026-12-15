@@ -95,17 +95,16 @@
     if (e === 'selecao') { if (!selecionado) { A.toast('Clique num parágrafo da peça para selecioná-lo.'); return false; } return [selecionado]; }
     return null;
   }
-  function garantirTermo() {
+  function garantirTermo(continuar) {
     if (A.pref.ia_termo) return true;
-    var ok = window.confirm('TERMO DE CIÊNCIA – ASSISTENTE DE IA\n\nAo usar a IA, o texto da peça e os dados necessários saem deste aparelho e vão para o serviço de IA que VOCÊ escolheu (Gemini, ChatGPT, Claude ou outro), conforme os termos desse serviço. Planos gratuitos podem usar o conteúdo para treinar modelos.\n\nCom "Anonimizar" ligado (padrão), nomes, números de polícia, REDS, CPF e RG são trocados por marcadores antes do envio e restaurados na volta.\n\nO Bizu do Encarregado não tem servidor e não guarda nada.\n\nVocê está ciente e concorda?');
-    if (ok) { A.pref.ia_termo = true; A.salvarPref(); }
-    return ok;
+    A.confirmar('TERMO DE CIÊNCIA – ASSISTENTE DE IA\n\nAo usar a IA, o texto da peça e os dados necessários saem deste aparelho e vão para o serviço de IA que VOCÊ escolheu (Gemini, ChatGPT, Claude ou outro), conforme os termos desse serviço. Planos gratuitos podem usar o conteúdo para treinar modelos.\n\nCom "Anonimizar" ligado (padrão), nomes, números de polícia, REDS, CPF e RG são trocados por marcadores antes do envio e restaurados na volta.\n\nO Bizu do Encarregado não tem servidor e não guarda nada.\n\nVocê está ciente e concorda?', function () { A.pref.ia_termo = true; A.salvarPref(); continuar(); });
+    return false;
   }
   var cmdAtual = null;
   function pedirIA(pedido) {
     pedido = (pedido || $('#ia-pedido').value).trim();
     if (!pedido) { A.toast('Escreva o que a IA deve fazer.'); return; }
-    if (!garantirTermo()) return;
+    if (!garantirTermo(function () { pedirIA(pedido); })) return;
     var ids = escopo(); if (ids === false) return;
     cmdAtual = A.montarComando(atual, pedido, ids);
     if (A.pref.ia === 'copiar') { $('#ia-colar').hidden = false; $('#ia-resposta').value = ''; A.toast('Comando pronto. Clique em "Copiar comando".'); return; }
@@ -173,7 +172,7 @@
       if (b.id === 'pv-prox') mover(1);
       if (b.id === 'pv-fechar') A.fecharPrevia();
       if (b.id === 'pv-desfazer') { if (A.desfazerPeca(atual)) { render(); A.toast('Desfeito.'); } else A.toast('Nada para desfazer.'); }
-      if (b.id === 'pv-restaurar') { if (window.confirm('Descartar as edições desta peça e voltar ao modelo preenchido?')) { A.restaurarPeca(atual); render(); } }
+      if (b.id === 'pv-restaurar') A.confirmar('Descartar as edições desta peça e voltar ao modelo preenchido?', function () { A.restaurarPeca(atual); render(); });
       if (b.id === 'pv-word') A.abrirNoWord(atual);
       if (b.id === 'pv-gdocs') A.abrirNoGoogleDocs([atual]);
       if (b.id === 'pv-imprimir') A.imprimirPecas([atual], false);

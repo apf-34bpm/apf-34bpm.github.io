@@ -63,7 +63,8 @@
   }
   function gravar(k) {
     if (!navigator.mediaDevices || !window.MediaRecorder) { A.toast('Este navegador não permite gravar áudio.'); return; }
-    if (!window.confirm('O depoente foi cientificado de que a inquirição será gravada?')) return;
+    if (!gravar.ok) { A.confirmar('O depoente foi cientificado de que a inquirição será gravada?', function () { gravar.ok = true; gravar(k); }); return; }
+    gravar.ok = false;
     navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }).then(function (s) {
       var tipo = tipoGravacao(); pedacos = []; gravChave = k; acumulado = 0; inicio = Date.now();
       gravador = new MediaRecorder(s, tipo ? { mimeType: tipo, audioBitsPerSecond: 32000 } : undefined);

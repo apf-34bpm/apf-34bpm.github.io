@@ -64,6 +64,32 @@
   A.$ = function (s, el) { return (el || document).querySelector(s); };
   A.$$ = function (s, el) { return Array.prototype.slice.call((el || document).querySelectorAll(s)); };
   A.esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  /* Confirmação e pergunta sem caixas do navegador: dentro do Claude (artefato) confirm() e prompt() são bloqueados. */
+  var DENTRO_CLAUDE = !!(window.claude && window.claude.use);
+  function caixa(msg, comCampo, ok, nao) {
+    if (!DENTRO_CLAUDE) {
+      if (comCampo) { var v = window.prompt(msg); if (v != null) ok(v); else if (nao) nao(); }
+      else if (window.confirm(msg)) ok(); else if (nao) nao();
+      return;
+    }
+    var f = document.createElement('div');
+    f.setAttribute('role', 'dialog'); f.setAttribute('aria-modal', 'true');
+    f.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.55);display:grid;place-items:center;padding:16px';
+    f.innerHTML = '<div style="background:var(--card,#fff);color:var(--txt,#1e1c1c);border-radius:14px;padding:20px;max-width:520px;width:100%;box-shadow:0 10px 40px rgba(0,0,0,.4);font:16px/1.5 Rawline,Arial,sans-serif">' +
+      '<p style="margin:0 0 14px;white-space:pre-wrap"></p>' + (comCampo ? '<input style="width:100%;min-height:44px;font:16px Rawline,Arial,sans-serif;padding:8px 10px;border:1px solid #D9D2C1;border-radius:9px;margin:0 0 14px" autocomplete="off">' : '') +
+      '<div style="display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap"><button type="button" data-r="0" style="min-height:44px;padding:0 16px;border-radius:10px;border:1px solid #D9D2C1;background:transparent;color:inherit;font:600 15px Rawline,Arial,sans-serif;cursor:pointer">Cancelar</button>' +
+      '<button type="button" data-r="1" style="min-height:44px;padding:0 18px;border-radius:10px;border:0;background:#373435;color:#F1EEE8;font:600 15px Rawline,Arial,sans-serif;cursor:pointer">Confirmar</button></div></div>';
+    f.querySelector('p').textContent = msg;
+    var campo = f.querySelector('input');
+    function fim(r) { f.remove(); document.removeEventListener('keydown', tecla, true); if (r) ok(campo ? campo.value : undefined); else if (nao) nao(); }
+    function tecla(e) { if (e.key === 'Escape') { e.preventDefault(); fim(false); } if (e.key === 'Enter' && campo && document.activeElement === campo) { e.preventDefault(); fim(true); } }
+    f.addEventListener('click', function (e) { var b = e.target.closest('[data-r]'); if (b) fim(b.dataset.r === '1'); });
+    document.addEventListener('keydown', tecla, true);
+    document.body.appendChild(f);
+    (campo || f.querySelector('[data-r="1"]')).focus();
+  }
+  A.confirmar = function (msg, ok, nao) { caixa(msg, false, ok, nao); };
+  A.perguntarTexto = function (msg, ok, nao) { caixa(msg, true, ok, nao); };
   A.toast = function (msg, ms) {
     var t = A.$('#toast'); if (!t) return; t.textContent = msg; t.classList.add('show');
     clearTimeout(A._tt); A._tt = setTimeout(function () { t.classList.remove('show'); }, ms || 4000);

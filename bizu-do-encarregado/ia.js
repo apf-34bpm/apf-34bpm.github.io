@@ -189,7 +189,7 @@
     var modo = v.split(':')[0], alvo = v.split(':')[1];
     if (CAP && (modo === 'claude' || modo === 'gemini' || modo === 'navegador')) modo = 'conta';  // dentro do Claude não há chave: usa a conta
     if (modo === 'conta') A.pref.ia_termo = true;
-    if (modo !== 'off' && !A.pref.ia_termo && !window.confirm('Ao usar a IA, o texto vai para o serviço de IA que VOCÊ escolher, conforme os termos dele. Nomes, números, REDS, CPF e RG são anonimizados antes do envio. Concorda?')) return false;
+    if (modo !== 'off' && !A.pref.ia_termo) { A.confirmar('Ao usar a IA, o texto vai para o serviço de IA que VOCÊ escolher, conforme os termos dele. Nomes, números, REDS, CPF e RG são anonimizados antes do envio. Concorda?', function () { A.pref.ia_termo = true; A.salvarPref && A.salvarPref(); A.trocarIA(v); }); return false; }
     if (modo === 'gemini' && !A.chaveIA()) {
       var k = window.prompt('Cole sua chave GRATUITA do Gemini (crie em aistudio.google.com/apikey):');
       if (!k) { A.toast('Sem a chave, o Gemini automático não funciona. Você pode usar "Copiar e colar no Gemini".', 6000); return false; }

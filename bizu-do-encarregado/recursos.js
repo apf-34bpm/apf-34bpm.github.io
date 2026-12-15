@@ -278,7 +278,8 @@
   };
   A.pdfSicor = function () {
     var r = A.validar().filter(function (x) { return x.n === 'erro'; });
-    if (r.length && !window.confirm('O validador encontrou ' + r.length + ' erro(s). Gerar o PDF mesmo assim?')) return;
+    if (r.length && !A.pdfSicor.ok) { A.confirmar('O validador encontrou ' + r.length + ' erro(s). Gerar o PDF mesmo assim?', function () { A.pdfSicor.ok = true; A.pdfSicor(); }); return; }
+    A.pdfSicor.ok = false;
     A.toast('Na janela de impressão, escolha "Salvar como PDF" e "Preto e branco".', 7000);
     A.imprimirPecas(A.idsDoPacote(), true);
   };

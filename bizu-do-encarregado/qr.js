@@ -92,14 +92,17 @@
     }
     function finalizar() {
       var txt = ''; for (var i = 1; i <= total; i++) txt += partes[i];
-      var pin = window.prompt('Todos os quadros recebidos. Digite o PIN de 6 dígitos informado pelo outro militar:');
+      A.perguntarTexto('Todos os quadros recebidos. Digite o PIN de 6 dígitos informado pelo outro militar:', function (pin) {
       if (!pin) return;
       A.decifrarEstado(txt, pin.trim()).then(function (d) {
-        if (!A.PROCS[d.estado.proc] || !window.confirm((A.PROCS[d.estado.proc] || {}).sigla + ' recebido (' + (d.estado.dados.portaria || d.estado.dados.numero || d.estado.dados.reds || '—') + '). Substituir os dados deste procedimento neste aparelho?')) return;
+        if (!A.PROCS[d.estado.proc]) return;
+        A.confirmar((A.PROCS[d.estado.proc] || {}).sigla + ' recebido (' + (d.estado.dados.portaria || d.estado.dados.numero || d.estado.dados.reds || '—') + '). Substituir os dados deste procedimento neste aparelho?', function () {
         A.estado = Object.assign(A.novoEstado(d.estado.proc), d.estado); A.salvar();
         if (d.unidade) { A.unidade = d.unidade; A.salvarUnidade(); }
         A.fecharJanela(); A.entrarProc(d.estado.proc); A.toast('Procedimento recebido com sucesso.');
+        });
       }).catch(function () { A.toast('PIN incorreto ou dados corrompidos. Tente de novo.', 6000); $('#qr-st').textContent = 'Falhou. Clique em "Receber" para tentar novamente.'; });
+      });
     }
   }
   document.addEventListener('click', function (e) {
