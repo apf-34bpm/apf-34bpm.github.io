@@ -82,9 +82,26 @@
     if (A.pref.ia === 'navegador') return chamarNavegador(cmd);
     return Promise.reject(new Error('Modo copiar e colar: use os botões abaixo.'));
   };
+  /* Gemini do batalhão: sem chave do usuário, os pedidos passam pelo intermediário do 34º BPM no Cloudflare
+     (chave gratuita guardada lá, só aceita pedidos de apf-34bpm.github.io). */
+  var PROXY_SITE = 'https://ia-releases-34bpm.ferramentas34bpm.workers.dev/';
+  function chamarBatalhao(cmd, modelo) {
+    var texto = 'INSTRUÇÕES (siga à risca):\n' + cmd.sistema + (cmd.json === false ? '' : '\n\nResponda SOMENTE com um objeto JSON válido, sem texto antes ou depois.') + '\n\n' + cmd.usuario;
+    return fetch(PROXY_SITE, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ modelo: modelo, contents: [{ role: 'user', parts: [{ text: texto }] }] }) })
+      .then(function (r) {
+        if ((r.status === 429 || r.status === 503) && modelo !== 'gemini-flash-lite-latest') return chamarBatalhao(cmd, 'gemini-flash-lite-latest');
+        if (r.status === 429) throw new Error('A cota gratuita do Gemini do batalhão acabou por hoje. Use "Copiar e colar".');
+        if (!r.ok) throw new Error('O Gemini do batalhão está indisponível agora (erro ' + r.status + '). Use "Copiar e colar".');
+        return r.json().then(function (j) {
+          var t = j && j.candidates && j.candidates[0] && j.candidates[0].content && (j.candidates[0].content.parts || []).map(function (p) { return p.text || ''; }).join('');
+          if (!t) throw new Error('O Gemini não devolveu texto.');
+          return t.replace(/^\s*```(?:json)?\s*/i, '').replace(/\s*```\s*$/, '');
+        });
+      }, function () { throw new Error('Sem conexão com o Gemini do batalhão.'); });
+  }
   function chamarGemini(cmd) {
     var chave = A.chaveIA();
-    if (!chave) return Promise.reject(new Error('Informe sua chave gratuita do Gemini em Configurações.'));
+    if (!chave) return chamarBatalhao(cmd, 'gemini-flash-latest');
     var modelo = encodeURIComponent(A.pref.gemini_modelo || 'gemini-flash-latest');
     return fetch('https://generativelanguage.googleapis.com/v1beta/models/' + modelo + ':generateContent', {
       method: 'POST', referrerPolicy: 'no-referrer',
