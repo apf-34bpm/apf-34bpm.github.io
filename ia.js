@@ -90,14 +90,14 @@
     return fetch(PROXY_SITE, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ modelo: modelo, contents: [{ role: 'user', parts: [{ text: texto }] }] }) })
       .then(function (r) {
         if ((r.status === 429 || r.status === 503) && modelo !== 'gemini-flash-lite-latest') return chamarBatalhao(cmd, 'gemini-flash-lite-latest');
-        if (r.status === 429) throw new Error('A cota gratuita do Gemini do batalhão acabou por hoje. Use "Copiar e colar".');
-        if (!r.ok) throw new Error('O Gemini do batalhão está indisponível agora (erro ' + r.status + '). Use "Copiar e colar".');
+        if (r.status === 429) throw new Error('A cota do Gemini grátis acabou por hoje. Use "Copiar e colar".');
+        if (!r.ok) throw new Error('O Gemini grátis está indisponível agora (erro ' + r.status + '). Use "Copiar e colar".');
         return r.json().then(function (j) {
           var t = j && j.candidates && j.candidates[0] && j.candidates[0].content && (j.candidates[0].content.parts || []).map(function (p) { return p.text || ''; }).join('');
           if (!t) throw new Error('O Gemini não devolveu texto.');
           return t.replace(/^\s*```(?:json)?\s*/i, '').replace(/\s*```\s*$/, '');
         });
-      }, function () { throw new Error('Sem conexão com o Gemini do batalhão.'); });
+      }, function () { throw new Error('Sem conexão com o Gemini grátis.'); });
   }
   function chamarGemini(cmd) {
     var chave = A.chaveIA();

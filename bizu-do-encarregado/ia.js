@@ -119,14 +119,14 @@
     return fetch(PROXY_SITE, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ modelo: modelo, contents: [{ role: 'user', parts: [{ text: texto }] }] }) })
       .then(function (r) {
         if ((r.status === 429 || r.status === 503) && modelo !== 'gemini-flash-lite-latest') return chamarBatalhao(cmd, 'gemini-flash-lite-latest');
-        if (r.status === 429) throw new Error('A cota gratuita do Gemini do batalhão acabou por hoje. Use "Copiar e colar".');
-        if (!r.ok) throw new Error('O Gemini do batalhão está indisponível agora (erro ' + r.status + '). Use "Copiar e colar".');
+        if (r.status === 429) throw new Error('A cota do Gemini grátis acabou por hoje. Use "Copiar e colar".');
+        if (!r.ok) throw new Error('O Gemini grátis está indisponível agora (erro ' + r.status + '). Use "Copiar e colar".');
         return r.json().then(function (j) {
           var t = j && j.candidates && j.candidates[0] && j.candidates[0].content && (j.candidates[0].content.parts || []).map(function (p) { return p.text || ''; }).join('');
           if (!t) throw new Error('O Gemini não devolveu texto.');
           return t.replace(/^\s*```(?:json)?\s*/i, '').replace(/\s*```\s*$/, '');
         });
-      }, function () { throw new Error('Sem conexão com o Gemini do batalhão.'); });
+      }, function () { throw new Error('Sem conexão com o Gemini grátis.'); });
   }
   function chamarGemini(cmd) {
     var chave = A.chaveIA();
@@ -184,7 +184,7 @@
   // ---------------------------------------------------------- seletor de IA (Dúvidas, Assistente, peças)
   var LINKS = { gemini: ['Gemini', 'https://gemini.google.com/app'], chatgpt: ['ChatGPT', 'https://chatgpt.com/'], claude: ['Claude', 'https://claude.ai/new'] };
   A.OPCOES_IA = [
-    ['gemini', '✨ Gemini do batalhão (grátis, sem chave)'], ['claude', '🟠 Claude (automático, chave paga)'],
+    ['gemini', '✨ Gemini grátis'], ['claude', '🟠 Claude (automático, chave paga)'],
     ['copiar:claude', '📋 Copiar e colar no Claude'], ['copiar:gemini', '📋 Copiar e colar no Gemini'], ['copiar:chatgpt', '📋 Copiar e colar no ChatGPT'],
     ['navegador', '🧪 IA do navegador'], ['off', '⛔ IA desligada']];
   if (CAP) A.OPCOES_IA = [['conta', '🟣 Claude da sua conta (automático, recomendado)']].concat(A.OPCOES_IA.filter(function (o) { return ['gemini', 'claude', 'navegador'].indexOf(o[0]) < 0; }));
@@ -207,7 +207,7 @@
     if (CAP && (modo === 'claude' || modo === 'gemini' || modo === 'navegador')) modo = 'conta';  // dentro do Claude não há chave: usa a conta
     if (modo === 'conta') A.pref.ia_termo = true;
     if (modo !== 'off' && !A.pref.ia_termo) { A.confirmar('Ao usar a IA, o texto vai para o serviço de IA que VOCÊ escolher, conforme os termos dele. Nomes, números, REDS, CPF e RG são anonimizados antes do envio. Concorda?', function () { A.pref.ia_termo = true; A.salvarPref && A.salvarPref(); A.trocarIA(v); }); return false; }
-    if (modo === 'gemini' && !A.chaveIA()) A.toast('Usando o Gemini do batalhão: grátis e sem chave.', 4000);
+    if (modo === 'gemini' && !A.chaveIA()) A.toast('Usando o Gemini grátis, sem chave.', 4000);
     if (modo === 'claude' && !A.chaveClaude()) {
       var c = window.prompt('Cole a chave da API do Claude (crie em console.anthropic.com → API Keys).\nAtenção: a API do Claude é PAGA por uso (créditos na conta). Sem créditos, use "Copiar e colar no Claude", que é grátis.');
       if (!c) { A.toast('Sem a chave, use "Copiar e colar no Claude" (grátis).', 6000); return false; }

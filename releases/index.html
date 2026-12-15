@@ -309,7 +309,7 @@ footer p{margin:0 0 8px;max-width:80ch}footer .f34-links{display:flex;flex-wrap:
   <div class="mbox">
     <h2>IA: chaves e privacidade</h2>
     <p class="note">O documento anexado é enviado à IA que você escolher, conforme os termos dela. Não envie documentos sigilosos. O Gerador não guarda nada em servidor.</p>
-    <label>Sua chave do Gemini (opcional: sem ela, o site usa o Gemini do batalhão) <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">(obter)</a><input id="chGem" type="password" autocomplete="off" placeholder="cole a chave aqui"></label>
+    <label>Sua chave do Gemini (opcional: sem ela, o site usa o Gemini grátis) <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">(obter)</a><input id="chGem" type="password" autocomplete="off" placeholder="cole a chave aqui"></label>
     <label>Chave da API do Claude, paga por uso <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">(obter)</a><input id="chCla" type="password" autocomplete="off" placeholder="cole a chave aqui"></label>
     <label>Chave da API da OpenAI (ChatGPT), paga por uso <a href="https://platform.openai.com/api-keys" target="_blank" rel="noopener">(obter)</a><input id="chOai" type="password" autocomplete="off" placeholder="cole a chave aqui"></label>
     <label>Modelo do ChatGPT<input id="chOaiM" autocomplete="off" placeholder="gpt-4.1-mini"></label>
@@ -507,7 +507,7 @@ const REGRAS=`REGRAS DE REDAÇÃO
 /* ---------- IA: escolha igual aos demais sistemas (Gemini, Claude, copiar e colar, IA do navegador) ---------- */
 const IAK='releases34-ia',CHK='releases34-chaves';
 const CAP=(window.claude&&claude.use)?n=>claude.use(n).catch(()=>null):null;
-let OPC_IA=[...(CAP?[['conta','🟣 Claude da sua conta (automático, recomendado)']]:[]),['copiar:claude','📋 Copiar e colar no Claude'+(CAP?'':' (recomendado)')],['site','✨ Gemini do batalhão (grátis, sem chave)'],['aparelho','📱 IA no aparelho (grátis, offline)'],['claude','🟠 Claude automático (chave da API, paga)'],['gemini','🔑 Gemini com a sua chave'],['openai','🟢 ChatGPT automático (chave da OpenAI, paga)'],['copiar:gemini','📋 Copiar e colar no Gemini'],['copiar:chatgpt','📋 Copiar e colar no ChatGPT'],['navegador','🧪 IA do navegador'],['off','⛔ IA desligada']];
+let OPC_IA=[...(CAP?[['conta','🟣 Claude da sua conta (automático, recomendado)']]:[]),['copiar:claude','📋 Copiar e colar no Claude'+(CAP?'':' (recomendado)')],['site','✨ Gemini grátis'],['aparelho','📱 IA no aparelho (grátis, offline)'],['claude','🟠 Claude automático (chave da API, paga)'],['gemini','🔑 Gemini com a sua chave'],['openai','🟢 ChatGPT automático (chave da OpenAI, paga)'],['copiar:gemini','📋 Copiar e colar no Gemini'],['copiar:chatgpt','📋 Copiar e colar no ChatGPT'],['navegador','🧪 IA do navegador'],['off','⛔ IA desligada']];
 const LINKS_IA={gemini:['Gemini','https://gemini.google.com/app'],chatgpt:['ChatGPT','https://chatgpt.com/'],claude:['Claude','https://claude.ai/new']};
 if(CAP)for(let i=OPC_IA.length-1;i>=0;i--)if(['claude','gemini','openai','site','aparelho'].includes(OPC_IA[i][0]))OPC_IA.splice(i,1);
 const IA_PADRAO=CAP?'conta':'copiar:claude';
@@ -515,7 +515,7 @@ const iaModo=()=>{let v=null;try{v=localStorage.getItem(IAK)}catch(e){}return v&
 function chaves(){for(const st of[sessionStorage,localStorage]){try{const v=JSON.parse(st.getItem(CHK)||'null');if(v)return v}catch(e){}}return{}}
 function salvaChaves(c,lembrar){try{sessionStorage.removeItem(CHK);localStorage.removeItem(CHK);(lembrar?localStorage:sessionStorage).setItem(CHK,JSON.stringify(c))}catch(e){}}
 $('iaSel').innerHTML=OPC_IA.map(o=>`<option value="${o[0]}">${o[1]}</option>`).join('');$('iaSel').value=iaModo();
-const dicas={site:'IA própria do site (Gemini do batalhão), sem conta e sem chave. Se estiver ocupada ou a cota do dia acabar, abre o copiar e colar no Claude.',aparelho:'Roda no próprio aparelho, sem internet depois de baixar (cerca de 1 a 2 GB na primeira vez). Escreve pior que o Claude: revise sempre. Precisa de Chrome ou Edge atualizado.'};
+const dicas={site:'Gemini grátis, sem conta e sem chave. Se estiver ocupada ou a cota do dia acabar, abre o copiar e colar no Claude.',aparelho:'Roda no próprio aparelho, sem internet depois de baixar (cerca de 1 a 2 GB na primeira vez). Escreve pior que o Claude: revise sempre. Precisa de Chrome ou Edge atualizado.'};
 const dicaPadrao=CAP?'Usando o Claude da sua conta: mesma escrita de sempre, sem chave.':'Para a escrita do Claude: use <b>Copiar e colar no Claude</b> (grátis) ou <a href="https://claude.ai/artifact/PxndLhRQNx3Hffz1Yaejdk" target="_blank" rel="noopener">abra esta mesma página dentro do Claude</a> para o Claude automático com a sua conta. Sem conta? Use a <b>🏠 IA do site</b>.';
 const dicaIA=()=>{const v=$('iaSel').value;if(dicas[v])$('iaDica').textContent=dicas[v];else $('iaDica').innerHTML=dicaPadrao};dicaIA();
 $('iaSel').addEventListener('change',dicaIA);
@@ -548,7 +548,7 @@ async function gemini(chave,modelo,prompt,imgs,doSite){
     :await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(modelo||'gemini-flash-latest')+':generateContent',{method:'POST',referrerPolicy:doSite?'strict-origin-when-cross-origin':'no-referrer',headers:{'Content-Type':'application/json','x-goog-api-key':chave},body:JSON.stringify({contents:[{role:'user',parts}],generationConfig:{temperature:.3}})})}
   catch(e){const er=new Error('Sem conexão com a IA.');er.rede=1;throw er}
   if(r.status===429||r.status===503){const er=new Error('Limite do Gemini atingido. Tente mais tarde ou use outra IA.');er.cota=1;throw er}
-  if(doSite&&(r.status>=400)){const er=new Error('A IA do site está indisponível agora (erro '+r.status+').');if(r.status===429||r.status===503)er.cota=1;else er.rede=1;throw er}
+  if(doSite&&(r.status>=400)){const er=new Error('O Gemini grátis está indisponível agora (erro '+r.status+').');if(r.status===429||r.status===503)er.cota=1;else er.rede=1;throw er}
   if(r.status===400||r.status===403)throw new Error('Chave do Gemini recusada. Confira em 🔑 Chaves.');
   if(!r.ok)throw new Error('Erro '+r.status+' ao chamar o Gemini.');
   const j=await r.json(),t=j&&j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts.map(p=>p.text||'').join('');
@@ -613,9 +613,9 @@ async function pedirIA(prompt,imgs,stId,soImg){
   msg(stId,'A IA está escrevendo…');
   if(modo==='site'){
     const S=window.IA_SITE||{};
-    if(S.gemini||S.proxy){try{try{return await gemini(S.gemini,S.modelo,prompt,imgs,true)}catch(e1){if(!e1.cota&&!e1.rede)throw e1;msg(stId,'IA do site ocupada: tentando o modelo reserva…');return await gemini(S.gemini,'gemini-flash-lite-latest',prompt,imgs,true)}}catch(e){if(!e.cota&&!e.rede)throw e;msg(stId,(e.cota?'A cota gratuita do dia da IA do site acabou':'Sem conexão com a IA do site')+': usando a IA no aparelho…')}}
+    if(S.gemini||S.proxy){try{try{return await gemini(S.gemini,S.modelo,prompt,imgs,true)}catch(e1){if(!e1.cota&&!e1.rede)throw e1;msg(stId,'Gemini grátis ocupado: tentando o modelo reserva…');return await gemini(S.gemini,'gemini-flash-lite-latest',prompt,imgs,true)}}catch(e){if(!e.cota&&!e.rede)throw e;msg(stId,(e.cota?'A cota do dia do Gemini grátis acabou':'Sem conexão com o Gemini grátis')+': usando a IA no aparelho…')}}
     if(MOT){try{return await aparelho(prompt,imgs,stId,soImg)}catch(e){if(!e.semAparelho)throw e}}
-    msg(stId,'A IA do site está indisponível agora: abrindo o copiar e colar no Claude (grátis)…');return copiarColar(prompt,imgs,'claude');
+    msg(stId,'O Gemini grátis está indisponível agora: abrindo o copiar e colar no Claude (grátis)…');return copiarColar(prompt,imgs,'claude');
   }
   if(modo==='aparelho')return aparelho(prompt,imgs,stId,soImg);
   if(modo==='gemini'){
