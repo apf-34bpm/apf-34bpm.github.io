@@ -10,13 +10,13 @@
 
   var RPR_BASE = '<w:rFonts w:ascii="Rawline" w:hAnsi="Rawline" w:cs="Arial"/>';
   function run(seg, opts) {
-    var sz = String(((A.proc() && A.proc().fonte_pt) || 12) * 2);
+    var sz = '22';  // Rawline 11 em todas as peças
     var hl = seg.hl && !opts.semDestaque;
     var rpr = RPR_BASE + (seg.b ? '<w:b/><w:bCs/>' : '') + (hl ? '<w:highlight w:val="yellow"/>' : '') + '<w:sz w:val="' + sz + '"/><w:szCs w:val="' + sz + '"/>';
     return '<w:r><w:rPr>' + rpr + '</w:rPr><w:t xml:space="preserve">' + x(seg.t) + '</w:t></w:r>';
   }
   function par(p, opts) {
-    var jc = { c: 'center', j: 'both', r: 'right', l: 'left' }[p.a] || 'left';
+    var jc = { c: 'center', r: 'right' }[p.a] || 'both';  // texto justificado (centralizado e à direita continuam)
     var txt = A.textoPar(p);
     var assinatura = /^_{10,}$/.test(txt.trim());
     var ppr = '<w:spacing w:before="' + (assinatura ? 720 : 0) + '" w:after="0" w:line="360" w:lineRule="auto"/>' +
