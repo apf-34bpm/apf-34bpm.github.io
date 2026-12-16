@@ -505,7 +505,8 @@ const REGRAS=`REGRAS DE REDAÇÃO
 - Preserve exatamente números de REDS, RAT, chamada, placas e números de polícia.
 - Não cite nomes de crianças ou adolescentes (use "um adolescente", "uma criança"). Omita CPF, RG e telefones.
 - O campo "local" é obrigatório sempre que o documento trouxer o endereço do fato (rótulos como "Endereço do Fato / Atividade", "Local do fato", "Logradouro"); não o deixe vazio. Se o fato ocorreu na residência da vítima, informe só o logradouro, o bairro e a cidade, sem número e sem complemento (ex.: "Rua Entre Rios, bairro Carlos Prates – BH/MG"). No histórico, não escreva o endereço residencial completo de vítimas.
-- Em crimes sexuais, de exposição ou ameaça com imagens íntimas, violência doméstica, extorsão e golpes, não cite o nome da vítima: use sexo e idade (ex.: "uma mulher de 57 anos"). Não cite números de telefone, contas bancárias ou perfis de redes sociais.
+- VÍTIMAS: são as pessoas marcadas como vítima no documento (no REDS e no "Resumo do Evento" da Polícia Civil, o campo "Envolvimento" dos envolvidos traz "VÍTIMA DE AÇÃO CRIMINAL / CÍVEL"; o solicitante ou noticiante que relata ter sofrido o crime também é vítima). Informe nome em letras normais e idade (a "Idade Aparente" ou a calculada pela data de nascimento até a data do fato), ex.: "Bruno Alves Martins de Carvalho, 50 anos". Nunca deixe o campo de vítima vazio se houver vítima no documento.
+- Só em crimes sexuais, de exposição de imagens íntimas e de violência doméstica, ou quando a vítima for criança ou adolescente, não cite o nome da vítima: use sexo e idade (ex.: "uma mulher de 57 anos"). Não cite números de telefone, contas bancárias ou perfis de redes sociais.
 - Não use emojis nem asteriscos dentro dos valores.`;
 const tamHist=()=>($('tamHist')&&$('tamHist').value)||'curto';
 const REGRA_TAM=()=>tamHist()==='curto'?'TAMANHO: histórico CURTO, no máximo 3 parágrafos curtos e cerca de 120 palavras no total. Fique só com o essencial (o fato, a dinâmica principal, as providências e o desfecho); corte repetições, detalhes acessórios e trechos burocráticos (ex.: "registra-se para os devidos fins").':'TAMANHO: histórico completo, com todos os fatos relevantes do documento, sem repetições.';
@@ -672,6 +673,17 @@ function localDoTexto(t){
   cid=/BELO HORIZONTE/i.test(cid)?'BH/MG':tc(cid.replace(/\s*\/\s*/,'/')).replace(/\/(\w\w)$/i,(a,u)=>'/'+u.toUpperCase());
   return[rua,bairro?'bairro '+tc(bairro):''].filter(Boolean).join(', ')+(cid?' – '+cid:'');
 }
+/* Se a IA deixar a vítima vazia, tenta tirar do texto: blocos "Nome: … Envolvimento: VÍTIMA …" (REDS e Resumo do Evento da PC) */
+function vitimasDoTexto(t){
+  t=String(t||'');const out=[];const tc=x=>x.toLowerCase().replace(/(^|\s)(\p{L})/gu,(a,b,c)=>b+c.toUpperCase()).replace(/\s(Da|De|Do|Das|Dos|E)\s/g,a=>a.toLowerCase());
+  const blocos=t.split(/(?=\bNome\s*[:;]\s)/i).filter(b=>/^Nome/i.test(b));
+  for(const b of blocos){const nm=b.match(/^Nome\s*[:;]\s*([A-ZÀ-Úa-zà-ú' ]{5,80})/);if(!nm)continue;
+    const ini=b.slice(0,400);if(!/Envolvimento\s*[:;]?\s*\S*V?[IÍ]TIMA/i.test(ini))continue;
+    let id=(ini.match(/Idade(?:\s*Aparente)?\s*[:;]?\s*(\d{1,3})/i)||[])[1];
+    if(!id){const dn=ini.match(/Nascimento\s*[:;]?\s*(\d{2})\/(\d{2})\/(\d{4})/i);if(dn){const d=new Date(+dn[3],+dn[2]-1,+dn[1]),h=new Date();id=h.getFullYear()-d.getFullYear()-((h.getMonth()<d.getMonth()||(h.getMonth()===d.getMonth()&&h.getDate()<d.getDate()))?1:0)}}
+    const n=tc(nm[1].trim().replace(/\s+/g,' '));if(!out.some(x=>x.startsWith(n)))out.push(n+(id?', '+id+' anos':''));}
+  return out.join('; ');
+}
 function aplica(o,alvo){Object.keys(alvo).forEach(k=>{if(typeof o[k]!=='string')return;let v=o[k];if(k==='data')v=normData(v);if(k==='hora')v=normHora(v);if(v||!['fonte','local','lema','fecho'].includes(k))alvo[k]=v})}
 try{const v=localStorage.getItem('releases34-tam');if(v)$('tamHist').value=v}catch(e){}
 $('tamHist').addEventListener('change',()=>{try{localStorage.setItem('releases34-tam',$('tamHist').value)}catch(e){}});
@@ -724,7 +736,12 @@ DOCUMENTO:
 ${txt}
 """${imgs.length?'\n(Também há imagens do documento anexadas: leia-as.)':''}`;
     const o=json(await pedirIA(p,imgs,'iaSt',!txt));
-    if(o&&!tr(o.local||''))o.local=localDoTexto(txt);
+    let base=txt;const falta=()=>o&&(!tr(o.local||'')||('vitimas' in T.pad()&&!tr(o.vitimas||'')));
+    if(falta()&&imgs.length&&!/Endere[çc]o do Fato|Envolvimento/i.test(base)){
+      try{msg('iaSt','Conferindo local e vítima na foto…');const r=await F34Leitor.ler(DOCS,{ocr:true,maxPaginas:4,progresso:t=>msg('iaSt',t)});base+='\n'+(r.texto||'')}catch(e){}
+    }
+    if(o&&!tr(o.local||''))o.local=localDoTexto(base);
+    if(o&&'vitimas' in T.pad()&&!tr(o.vitimas||''))o.vitimas=vitimasDoTexto(base);
     if(T.lista){const its=ST[tipo].itens,ult=its.at(-1),vazio=Object.values(ult).every(v=>!tr(v));const novo=T.vazio();aplica(o,novo);if(vazio)its[its.length-1]=novo;else its.push(novo)}
     else aplica(o,ST[tipo]);
     montaForm();render();msg('iaSt','Release gerado. Confira os dados antes de enviar.','ok');
