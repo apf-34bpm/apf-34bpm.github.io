@@ -174,3 +174,8 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--dourado); o
   #impressao.pb mark { background: none; }
   @page { size: A4; margin: 20mm; }
 }
+/* Importar e formatar */
+.imp-item { border: 1px solid var(--linha, #d8d2c2); border-radius: 8px; padding: 6px 10px; margin: 8px 0; }
+.imp-item summary { cursor: pointer; }
+.folha.imp-folha { width: auto; min-height: 0; padding: 8mm 10mm; margin: 8px 0 4px; box-shadow: none; border: 1px solid #ccc; font-size: 10pt; max-height: 55vh; overflow: auto; }
+.val-inl { color: #9a5b00; }

@@ -94,6 +94,7 @@
     <section id="aba-dados" class="card aba">
       <h2><span>1</span> Dados <small>preencha uma vez: todas as peças saem preenchidas</small></h2>
       <div class="acoes-linha">
+        <button type="button" class="btn" id="abrir-importar">📥 Importar documento e formatar</button>
         <button type="button" class="btn sec" id="abrir-reds" data-so="reds">📄 Importar do REDS</button>
         <button type="button" class="btn sec" id="abrir-audios" data-so="oitivas">🎙 Oitivas em áudio</button>
         <button type="button" class="btn sec" id="copiar-gdocs">📋 Copiar dados para o Google Docs</button>
@@ -157,6 +158,7 @@
         <button class="btn sec" id="pv-prox" title="Próxima peça">→</button>
         <span class="esp"></span>
         <button class="btn sec" id="pv-desfazer">↶ Desfazer</button>
+        <button class="btn sec" id="pv-importar" title="Enviar Word/PDF ou colar texto para esta peça">📥 Importar texto</button>
         <button class="btn sec" id="pv-restaurar">⟲ Restaurar do modelo</button>
         <button class="btn" id="pv-word">Word</button>
         <button class="btn" id="pv-gdocs">Google Docs</button>
@@ -256,6 +258,7 @@
 <script src="previa.js"></script>
 <script src="../leitor.js"></script>
 <script src="recursos.js"></script>
+<script src="importar.js"></script>
 <script src="qr.js"></script>
 <script src="audio.js"></script>
 <script src="config.js"></script>

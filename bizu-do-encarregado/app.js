@@ -240,6 +240,7 @@
     var box = $('#impressao'); box.className = 'so-impressao'; box.innerHTML = h;
     setTimeout(function () { window.print(); setTimeout(function () { box.innerHTML = ''; }, 1000); }, 50);
   }
+  A.preencherForm = function () { if (!A.estado) return; renderForm(); renderRoteiro(); };
   A.atualizarTudo = function () { if (!A.estado) return; resumo(); A.atualizarPrazos(); A.desenharLinhaTempo(); if (abaAtual === 'conf') A.renderValidador(); renderLateral(); };
   A.recarregarTela = function () { if (A.estado) A.entrarProc(A.estado.proc); else irInicio(); };
 
