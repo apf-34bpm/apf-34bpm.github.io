@@ -126,9 +126,10 @@ details{margin:6px 0 12px}summary{cursor:pointer;font-weight:600;color:var(--kh)
       <div id="docList" class="chips"></div>
       <details><summary>Ou cole o texto do documento</summary><textarea id="docTxt" class="big" placeholder="Cole aqui o histórico do REDS, BOS ou RAT"></textarea></details>
       <label class="chk"><input type="checkbox" id="humano" checked> Melhorar a escrita mantendo um tom humanizado</label>
+      <div class="iasel"><label for="tamHist">Histórico:</label><select id="tamHist" aria-label="Tamanho do histórico"><option value="curto">Curto (até 3 parágrafos, só o essencial)</option><option value="completo">Completo (todos os detalhes do documento)</option></select></div>
       <div class="iasel"><label for="iaSel">IA:</label><select id="iaSel" aria-label="Escolher a IA"></select><button type="button" class="btn ghost mini" id="iaChaves" title="Chaves e privacidade da IA">🔑 Chaves</button></div>
       <p class="note iadica" id="iaDica"></p>
-      <div class="actions"><button class="btn pri" id="gerar" type="button">Gerar release com IA</button><button class="btn ghost" id="limpar" type="button">Limpar esta aba</button></div>
+      <div class="actions"><button class="btn pri" id="gerar" type="button">Gerar release com IA</button><button class="btn ghost" id="encurtar" type="button" title="Resume o histórico já gerado, sem perder os fatos principais">✂️ Encurtar histórico</button><button class="btn ghost" id="limpar" type="button">Limpar esta aba</button></div>
       <div id="iaSt" class="msg" role="status"></div>
     </section>
     <section class="card">
@@ -504,7 +505,10 @@ const REGRAS=`REGRAS DE REDAÇÃO
 - Preserve exatamente números de REDS, RAT, chamada, placas e números de polícia.
 - Não cite nomes de crianças ou adolescentes (use "um adolescente", "uma criança"). Omita CPF, RG e telefones.
 - O campo "local" é obrigatório sempre que o documento trouxer o endereço do fato (rótulos como "Endereço do Fato / Atividade", "Local do fato", "Logradouro"); não o deixe vazio. Se o fato ocorreu na residência da vítima, informe só o logradouro, o bairro e a cidade, sem número e sem complemento (ex.: "Rua Entre Rios, bairro Carlos Prates – BH/MG"). No histórico, não escreva o endereço residencial completo de vítimas.
+- Em crimes sexuais, de exposição ou ameaça com imagens íntimas, violência doméstica, extorsão e golpes, não cite o nome da vítima: use sexo e idade (ex.: "uma mulher de 57 anos"). Não cite números de telefone, contas bancárias ou perfis de redes sociais.
 - Não use emojis nem asteriscos dentro dos valores.`;
+const tamHist=()=>($('tamHist')&&$('tamHist').value)||'curto';
+const REGRA_TAM=()=>tamHist()==='curto'?'TAMANHO: histórico CURTO, no máximo 3 parágrafos curtos e cerca de 120 palavras no total. Fique só com o essencial (o fato, a dinâmica principal, as providências e o desfecho); corte repetições, detalhes acessórios e trechos burocráticos (ex.: "registra-se para os devidos fins").':'TAMANHO: histórico completo, com todos os fatos relevantes do documento, sem repetições.';
 /* ---------- IA: escolha igual aos demais sistemas (Gemini, Claude, copiar e colar, IA do navegador) ---------- */
 const IAK='releases34-ia',CHK='releases34-chaves';
 const CAP=(window.claude&&claude.use)?n=>claude.use(n).catch(()=>null):null;
@@ -669,6 +673,33 @@ function localDoTexto(t){
   return[rua,bairro?'bairro '+tc(bairro):''].filter(Boolean).join(', ')+(cid?' – '+cid:'');
 }
 function aplica(o,alvo){Object.keys(alvo).forEach(k=>{if(typeof o[k]!=='string')return;let v=o[k];if(k==='data')v=normData(v);if(k==='hora')v=normHora(v);if(v||!['fonte','local','lema','fecho'].includes(k))alvo[k]=v})}
+try{const v=localStorage.getItem('releases34-tam');if(v)$('tamHist').value=v}catch(e){}
+$('tamHist').addEventListener('change',()=>{try{localStorage.setItem('releases34-tam',$('tamHist').value)}catch(e){}});
+$('encurtar').addEventListener('click',async()=>{
+  const T=TIPOS[tipo],b=$('encurtar');
+  const alvos=T.lista?ST[tipo].itens.map((it,i)=>({o:it,k:'sintese'})).filter(a=>tr(a.o.sintese)):(tr(ST[tipo].historico||'')?[{o:ST[tipo],k:'historico'}]:[]);
+  if(!alvos.length){msg('iaSt','Ainda não há histórico para encurtar. Gere o release primeiro.','err');return}
+  b.disabled=true;
+  try{
+    for(let i=0;i<alvos.length;i++){
+      const a=alvos[i];msg('iaSt',alvos.length>1?`Encurtando ${i+1} de ${alvos.length}…`:'Encurtando o histórico…');
+      const p=`Você é o redator da Seção de Comunicação Organizacional (P5) do 34º BPM da PMMG. Encurte o texto abaixo, de um release, para cerca de metade do tamanho${a.k==='historico'?' (no máximo 3 parágrafos curtos, separados por linha em branco)':' (um único parágrafo)'}, mantendo o essencial: o fato, a dinâmica principal, as providências e o desfecho. Não acrescente nada que não esteja no texto.
+
+${REGRAS}
+
+Responda APENAS com um objeto JSON: {"texto": "..."}
+
+TEXTO:
+"""
+${a.o[a.k]}
+"""`;
+      const o=json(await pedirIA(p,[],'iaSt',false));
+      if(tr(o.texto||''))a.o[a.k]=o.texto.trim();
+    }
+    montaForm();render();msg('iaSt','Histórico encurtado. Confira antes de enviar.','ok');
+  }catch(e){msg('iaSt',e.message||'Não foi possível encurtar.','err')}
+  b.disabled=false;
+});
 $('gerar').addEventListener('click',async()=>{
   const b=$('gerar');
   if(!DOCS.length&&!tr($('docTxt').value)){msg('iaSt','Anexe o BO, BOS ou RAT, ou cole o texto do documento.','err');return}
@@ -683,6 +714,7 @@ $('gerar').addEventListener('click',async()=>{
 ${$('humano').checked?'Reescreva o histórico melhorando a escrita, com tom humanizado e acolhedor, mantendo a sobriedade institucional.':'Mantenha a redação do histórico o mais próxima possível do documento, corrigindo apenas erros de português.'}
 
 ${REGRAS}
+${REGRA_TAM()}
 
 Responda APENAS com um objeto JSON (sem comentários e sem markdown) com estas chaves, todas com valores do tipo texto:
 ${T.ia}${T.lista?'':', historico (texto em parágrafos separados por \\n\\n)'}
