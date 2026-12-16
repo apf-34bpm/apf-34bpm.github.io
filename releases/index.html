@@ -502,7 +502,8 @@ const REGRAS=`REGRAS DE REDAÇÃO
 - Escreva em português do Brasil, terceira pessoa, linguagem institucional da PMMG, clara e humanizada: frases fluidas, verbos ativos, sem jargão excessivo, sem juízo de valor e sem sensacionalismo.
 - Organize o histórico em parágrafos curtos (2 a 4 frases), separados por uma linha em branco, na ordem: acionamento/contexto, dinâmica do fato, providências e diligências, desfecho.
 - Preserve exatamente números de REDS, RAT, chamada, placas e números de polícia.
-- Não cite nomes de crianças ou adolescentes (use "um adolescente", "uma criança"). Omita CPF, RG, telefones e endereço residencial de vítimas.
+- Não cite nomes de crianças ou adolescentes (use "um adolescente", "uma criança"). Omita CPF, RG e telefones.
+- O campo "local" é obrigatório sempre que o documento trouxer o endereço do fato (rótulos como "Endereço do Fato / Atividade", "Local do fato", "Logradouro"); não o deixe vazio. Se o fato ocorreu na residência da vítima, informe só o logradouro, o bairro e a cidade, sem número e sem complemento (ex.: "Rua Entre Rios, bairro Carlos Prates – BH/MG"). No histórico, não escreva o endereço residencial completo de vítimas.
 - Não use emojis nem asteriscos dentro dos valores.`;
 /* ---------- IA: escolha igual aos demais sistemas (Gemini, Claude, copiar e colar, IA do navegador) ---------- */
 const IAK='releases34-ia',CHK='releases34-chaves';
@@ -649,6 +650,24 @@ async function pedirIA(prompt,imgs,stId,soImg){
 const json=t=>{const a=t.indexOf('{'),b=t.lastIndexOf('}');if(a<0||b<a)throw new Error('A IA não devolveu os dados no formato esperado. Tente de novo.');return JSON.parse(t.slice(a,b+1))};
 const normData=v=>{v=tr(v);let m=v.match(/^(\d{4})-(\d{2})-(\d{2})/);if(m)return m[0];m=v.match(/(\d{1,2})\/(\d{1,2})\/(\d{2,4})/);if(m){const a=m[3].length===2?'20'+m[3]:m[3];return `${a}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`}return ''};
 const normHora=v=>{const m=tr(v).match(/(\d{1,2})\s*[:hH]\s*(\d{2})/);return m?`${m[1].padStart(2,'0')}:${m[2]}`:''};
+/* Se a IA deixar o Local vazio, tenta tirar do próprio texto (REDS da PM ou "Resumo do Evento" da PC); sem número e complemento, por cautela */
+function localDoTexto(t){
+  t=String(t||'').replace(/[\[\]|]/g,' ');
+  const r=/ENDERE[ÇC]O DO FATO(?:\s*\/\s*ATIVIDADE)?|^[ \t]*LOCAL(?: DO FATO)?(?=\s*[:\-])|LOGRADOURO/im.exec(t);
+  let m=null;
+  if(r){const ls=t.slice(r.index+r[0].length).replace(/^[ \t]*[:\-]?/,'').split('\n').map(x=>x.trim());
+    let k=0;while(k<ls.length&&!/[A-Za-zÀ-ú]{3}/.test(ls[k]))k++;let l=ls[k]||'';
+    if(l&&!/\/\s*[A-Z]{2}\s*\.?$/i.test(l)&&ls[k+1]&&/^[A-ZÀ-Ú\s]{2,40}\/\s*[A-Z]{2}\s*\.?$/i.test(ls[k+1]))l+=' '+ls[k+1];
+    m=[0,l.replace(/\.$/,'')];}
+  if(!m||!m[1]||m[1].length<6)return'';
+  const tc=x=>x.toLowerCase().replace(/(^|[\s\/(-])(\p{L})/gu,(a,b,c)=>b+c.toUpperCase()).replace(/\s(Da|De|Do|Das|Dos|E)\s/g,a=>a.toLowerCase());
+  const partes=m[1].split(',').map(x=>x.trim()).filter(Boolean);
+  const rua=tc(partes[0].replace(/\s*(?:-\s*)?\b(?:N[ºo°]?\.?|NUMERO|NÚMERO)\s*\d.*$/i,'').replace(/\s+\d+\s*(?:-.*)?$/,'').trim());
+  let resto=partes.slice(1).join(', '),bairro='',cid='';
+  const bm=resto.split(/\s+-\s+/);if(bm.length>1){bairro=bm[0];cid=bm.slice(1).join(' ')}else cid=resto;
+  cid=/BELO HORIZONTE/i.test(cid)?'BH/MG':tc(cid.replace(/\s*\/\s*/,'/')).replace(/\/(\w\w)$/i,(a,u)=>'/'+u.toUpperCase());
+  return[rua,bairro?'bairro '+tc(bairro):''].filter(Boolean).join(', ')+(cid?' – '+cid:'');
+}
 function aplica(o,alvo){Object.keys(alvo).forEach(k=>{if(typeof o[k]!=='string')return;let v=o[k];if(k==='data')v=normData(v);if(k==='hora')v=normHora(v);if(v||!['fonte','local','lema','fecho'].includes(k))alvo[k]=v})}
 $('gerar').addEventListener('click',async()=>{
   const b=$('gerar');
@@ -673,6 +692,7 @@ DOCUMENTO:
 ${txt}
 """${imgs.length?'\n(Também há imagens do documento anexadas: leia-as.)':''}`;
     const o=json(await pedirIA(p,imgs,'iaSt',!txt));
+    if(o&&!tr(o.local||''))o.local=localDoTexto(txt);
     if(T.lista){const its=ST[tipo].itens,ult=its.at(-1),vazio=Object.values(ult).every(v=>!tr(v));const novo=T.vazio();aplica(o,novo);if(vazio)its[its.length-1]=novo;else its.push(novo)}
     else aplica(o,ST[tipo]);
     montaForm();render();msg('iaSt','Release gerado. Confira os dados antes de enviar.','ok');
@@ -1165,7 +1185,7 @@ DOCUMENTO:
 """
 ${txt}
 """${imgs.length?'\n(Também há imagens do documento anexadas: leia-as.)':''}`;
-    const o=json(await pedirIA(p,imgs,'iaSt',!txt));const novo=T.vazio();aplica(o,novo);its.push(novo);feitos++;
+    const o=json(await pedirIA(p,imgs,'iaSt',!txt));if(o&&!tr(o.local||''))o.local=localDoTexto(txt);const novo=T.vazio();aplica(o,novo);its.push(novo);feitos++;
     montaForm();render();
   }
   if(!its.length)its.push(T.vazio());
