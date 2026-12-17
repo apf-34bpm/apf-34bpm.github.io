@@ -56,7 +56,7 @@
         var l = ['> CERTIFICO, para os devidos fins, que, em ' + data(v('ct-data')) + ', realizei contato telefônico com ' + (pl ? 'as pessoas' : 'a pessoa') +
           ' abaixo relacionada' + (pl ? 's' : '') + (v('ct-ind') ? ', indicada' + (pl ? 's ' : ' ') + v('ct-ind') : '') + ', a fim de ' + fin + ', a saber:'];
         ps.forEach(function (p, i) {
-          l.push('> ' + p.letra + ') **' + p.nome + '**' + (p.qual ? ', ' + p.qual : '') + ', telefone ' + ou(p.tel, 'telefone') + ', contatado(a) às ' + hora(p.hora) + ', que ' + p.frase + (i === ps.length - 1 ? '.' : ';'));
+          l.push('> ' + p.letra + ') **' + p.nome + '**' + (p.qual ? ', ' + p.qual : '') + ', telefone ' + ou(p.tel, '(__) _ ____-____') + ', contatado(a) às ' + hora(p.hora) + ', que ' + p.frase + (i === ps.length - 1 ? '.' : ';'));
         });
         if (!ps.length) l.push('> a) ==nome==, telefone ==telefone==, contatado(a) às ____h____min, que ==resultado==.');
         l.push('> Na ocasião, identifiquei-me como ' + (A.proc().enc || 'ENCARREGADO').toLowerCase() + ' do presente procedimento (' + c.ref + ').');
