@@ -145,6 +145,7 @@
   /* Gemini do batalhão: sem chave do usuário, os pedidos passam pelo intermediário do 34º BPM no Cloudflare
      (chave gratuita guardada lá, só aceita pedidos de apf-34bpm.github.io). */
   var PROXY_SITE = 'https://ia-releases-34bpm.ferramentas34bpm.workers.dev/';
+  A.PROXY_SITE = PROXY_SITE;
   function chamarBatalhao(cmd, modelo) {
     var texto = 'INSTRUÇÕES (siga à risca):\n' + cmd.sistema + (cmd.json === false ? '' : '\n\nResponda SOMENTE com um objeto JSON válido, sem texto antes ou depois.') + '\n\n' + cmd.usuario;
     return fetch(PROXY_SITE, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ modelo: modelo, contents: [{ role: 'user', parts: [{ text: texto }] }] }) })

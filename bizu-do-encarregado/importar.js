@@ -388,10 +388,278 @@
     if (A.abrirPrevia) A.abrirPrevia(abrir);
   }
 
+
+  // ======================================================= Concluir com a IA
+  /* O encarregado envia o material (documentos, PDFs, fotos, vídeos) e/ou usa as peças já prontas; a IA sugere o desfecho
+     entre as opções do próprio procedimento; ele confirma (ou troca), escreve pontos de atenção se quiser, e a IA redige o
+     relatório e as demais peças finais nos modelos do Bizu, sem inventar fatos. */
+  var FORMATO = REGRAS.slice(REGRAS.indexOf('FORMATO DA RESPOSTA'));
+  var REGRAS_FINAL = 'Você é assistente de redação de peças de procedimentos administrativos e de Polícia Judiciária Militar da PMMG (NJD do 34º BPM), ' +
+    'conforme o MAPPA (Res. Conj. 4.220/2012), o CEDM, o CPPM, o CPM e o Manual de PJM. ' +
+    'TAREFA: redigir a PEÇA indicada (relatório, solução, ofício de remessa etc.) com base EXCLUSIVAMENTE nos AUTOS, seguindo o DESFECHO escolhido pelo encarregado. REGRAS: ' +
+    '(1) Siga a estrutura do MODELO DA PEÇA: mantenha títulos, itens numerados, fórmulas, fecho e assinaturas; preencha as lacunas (== ==, "__________"). ' +
+    '(2) Use somente fatos que estão nos autos. NUNCA invente fatos, nomes, datas, horários, números, folhas, artigos ou provas. Folha não informada: "fls. ____". ' +
+    '(3) No relatório: sintetize, em itens próprios, cada prova (declarações, depoimentos, respostas a quesitos, certidões, documentos, REDS, escalas, mídias e fotos); na análise, confronte as provas entre si e fundamente o desfecho escolhido de forma técnica e impessoal. ' +
+    '(4) Cumpra a ORIENTAÇÃO DO MODELO e a legislação do procedimento (ex.: no RIP, havendo indícios, a conclusão é só a remessa à autoridade delegante, sem parecer). ' +
+    '(5) Se houver PONTOS DE ATENÇÃO do encarregado, trate cada um deles expressamente na análise. ' +
+    '(6) Se as provas não sustentarem bem o desfecho escolhido, redija conforme o escolhido, mas aponte as fragilidades nas observações. ' +
+    '(7) Fotos e vídeos: use só o que consta da descrição das imagens ("conforme as imagens juntadas aos autos"), sem acrescentar detalhes. ' +
+    '(8) Linguagem formal, terceira pessoa, frases claras; nomes em letras normais; posto de aspirante "Asp a Of PM"; marcadores entre colchetes (ex.: [INTERESSADOS_1]) copiados exatamente como estão. ' +
+    '(9) Não escreva o cabeçalho institucional: ele é colocado automaticamente. ' + FORMATO;
+  var conc = null;   // material já lido: { chave, docs, desc, avisos }
+
+  var DESF_EXTRA = { ipd: ['consumada a deserção (ausência por mais de oito dias – CPM art. 187), com remessa à Justiça Militar Estadual', 'não consumada a deserção: o militar apresentou-se ou foi capturado antes de completar oito dias de ausência'] };
+  function campoDesfecho() {
+    var c = (A.proc().campos || []).filter(function (f) { return (f.k === 'conclusao' || f.k === 'responsavel') && f.tipo === 'select' && f.op; })[0];
+    if (c) return c;
+    var ex = DESF_EXTRA[A.proc().id]; return ex ? { k: 'conclusao', op: [''].concat(ex) } : null;
+  }
+  function pecasFinais() {
+    var fs = A.proc().fases || [], ult = fs[fs.length - 1];
+    return ult ? A.passos().filter(function (ps) { return ps.fase === ult.id && ps.modelo; }) : [];
+  }
+  function textoPecasProntas() {
+    var out = [];
+    A.passos().forEach(function (ps) {
+      var pc = ps.modelo && A.estado.pecas[ps.modelo];
+      if (pc && pc.paragrafos && pc.paragrafos.length) out.push('=== ' + ps.titulo + ' ===\n' + pc.paragrafos.map(A.textoPar).join('\n'));
+    });
+    return out.join('\n\n');
+  }
+  function mmss(t) { t = Math.round(t); return Math.floor(t / 60) + 'min' + String(t % 60).padStart(2, '0') + 's'; }
+  function reduzir(fonte, w, h, max) {
+    return new Promise(function (ok) {
+      var s = Math.min(1, max / Math.max(w, h)), c = document.createElement('canvas');
+      c.width = Math.round(w * s); c.height = Math.round(h * s); c.getContext('2d').drawImage(fonte, 0, 0, c.width, c.height);
+      c.toBlob(function (b) { ok(b); }, 'image/jpeg', 0.78);
+    });
+  }
+  function foto(f) {
+    return (window.createImageBitmap ? createImageBitmap(f) : Promise.reject())
+      .then(function (bm) { return reduzir(bm, bm.width, bm.height, 1400); })
+      .then(function (b) { return [{ blob: b, rot: f.name }]; }, function () { return []; });
+  }
+  /* Tira quadros espaçados do vídeo (o próprio navegador decodifica; vídeos HEVC/.mov de iPhone podem não abrir no Windows) */
+  function quadrosVideo(f) {
+    return new Promise(function (ok) {
+      var v = document.createElement('video'), url = URL.createObjectURL(f), out = [], fim = false;
+      function acabar(erro) { if (fim) return; fim = true; URL.revokeObjectURL(url); ok({ quadros: out, erro: erro, nome: f.name }); }
+      v.muted = true; v.preload = 'auto'; v.playsInline = true; v.src = url;
+      v.onerror = function () { acabar('não abriu neste navegador'); };
+      setTimeout(function () { acabar(out.length ? null : 'demorou demais para abrir'); }, 60000);
+      v.onloadedmetadata = function () {
+        var d = v.duration; if (!isFinite(d) || d <= 0) return acabar('duração desconhecida');
+        var n = Math.max(4, Math.min(12, Math.ceil(d / 8))), tempos = [], k = 0;
+        for (var i = 0; i < n; i++) tempos.push(Math.min(d - 0.05, d * (i + 0.5) / n));
+        v.onseeked = function () {
+          var t = tempos[k];
+          reduzir(v, v.videoWidth || 640, v.videoHeight || 360, 960).then(function (b) {
+            if (b) out.push({ blob: b, rot: f.name + ' – quadro aos ' + mmss(t) + ' de ' + mmss(d) });
+            k++; if (k < tempos.length) v.currentTime = tempos[k]; else acabar(null);
+          });
+        };
+        v.currentTime = tempos[0];
+      };
+    });
+  }
+  function b64(blob) { return new Promise(function (ok) { var r = new FileReader(); r.onload = function () { ok(String(r.result).split(',')[1]); }; r.readAsDataURL(blob); }); }
+  var P_IMG = 'Você auxilia o encarregado de um procedimento da PMMG. Descreva de forma objetiva e factual o que se vê em cada imagem, na ordem, começando cada item pelo rótulo indicado entre colchetes. ' +
+    'Registre: ambiente e local; pessoas (sem identificá-las por nome); fardas, viaturas e placas/prefixos legíveis; ações em curso; uso de força ou de equipamentos (espargidor, bastão, granada, arma, munição de elastômero); objetos; textos, datas e horários visíveis. ' +
+    'Não interprete intenções e não tire conclusões; o que não estiver nítido, diga "não nítido". Quadros do mesmo vídeo são sequenciais no tempo.';
+  /* Descreve fotos e quadros de vídeo com IA de visão: Claude da conta (lotes de 4) ou Gemini grátis (lotes de 8) */
+  function descreverImagens(itens) {
+    if (!itens.length) return Promise.resolve('');
+    var conta = A.pref.ia === 'conta' && window.claude && window.claude.use, lote = conta ? 4 : 8, partes = [], seq = Promise.resolve(), total = Math.ceil(itens.length / lote);
+    for (var i = 0; i < itens.length; i += lote) (function (grupo, k) {
+      seq = seq.then(function () {
+        prog('Analisando fotos e vídeos (' + k + ' de ' + total + ')…');
+        var pedido = P_IMG + '\nRÓTULOS, NA ORDEM: ' + grupo.map(function (x) { return '[' + x.rot + ']'; }).join(' ');
+        if (conta) return window.claude.use('sample').then(function (sample) { return sample(pedido, { images: grupo.map(function (x) { return x.blob; }), modelTier: 'default' }); })
+          .then(function (r) { partes.push((r && r.text) || ''); });
+        return Promise.all(grupo.map(function (x) { return b64(x.blob); })).then(function (dados) {
+          var parts = [{ text: pedido }].concat(dados.map(function (d) { return { inlineData: { mimeType: 'image/jpeg', data: d } }; }));
+          var ir = function (modelo) {
+            return fetch(A.PROXY_SITE, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ modelo: modelo, contents: [{ role: 'user', parts: parts }] }) })
+              .then(function (r) {
+                if ((r.status === 429 || r.status === 503) && modelo !== 'gemini-flash-lite-latest') return ir('gemini-flash-lite-latest');
+                if (!r.ok) throw new Error('O Gemini grátis não conseguiu analisar as imagens agora (erro ' + r.status + ').');
+                return r.json().then(function (j) { return ((j.candidates || [])[0] || {}).content ? j.candidates[0].content.parts.map(function (p) { return p.text || ''; }).join('') : ''; });
+              });
+          };
+          return ir('gemini-flash-latest').then(function (t) { partes.push(t); });
+        });
+      });
+    })(itens.slice(i, i + lote), i / lote + 1);
+    return seq.then(function () { return partes.join('\n\n').trim(); });
+  }
+  function chaveMaterial() {
+    var fs = Array.prototype.map.call($('#cc-arq').files, function (f) { return f.name + f.size; }).join('|');
+    return fs + '#' + A.pref.ia;
+  }
+  /* Lê o material uma vez (documentos + análise das imagens) e guarda para a sugestão e a geração */
+  function lerMaterial() {
+    var chave = chaveMaterial();
+    if (conc && conc.chave === chave) return Promise.resolve(conc);
+    var files = Array.prototype.slice.call($('#cc-arq').files), avisos = [];
+    var ehVid = function (f) { return /^video\//.test(f.type) || /\.(mp4|mov|m4v|webm|3gp|avi|mkv)$/i.test(f.name); };
+    var ehImg = function (f) { return /^image\//.test(f.type) && !/\.pdf$/i.test(f.name); };
+    var docs = files.filter(function (f) { return !ehVid(f) && !ehImg(f); }), imgs = files.filter(ehImg), vids = files.filter(ehVid);
+    var semVisao = A.pref.ia === 'copiar' || A.pref.ia === 'off';
+    return (docs.length ? lerArquivos(docs, prog) : Promise.resolve('')).then(function (txt) {
+      if (semVisao && (imgs.length || vids.length)) { avisos.push('No modo copiar e colar, fotos e vídeos não são analisados: descreva o que eles mostram nos pontos de atenção.'); return { txt: txt, itens: [] }; }
+      var itens = [], seq = Promise.resolve();
+      imgs.forEach(function (f) { seq = seq.then(function () { return foto(f).then(function (r) { itens = itens.concat(r); }); }); });
+      vids.forEach(function (f) {
+        seq = seq.then(function () {
+          prog('Tirando quadros do vídeo ' + f.name + '…');
+          return quadrosVideo(f).then(function (r) {
+            if (r.erro && !r.quadros.length) avisos.push('O vídeo "' + f.name + '" ' + r.erro + '. Descreva o que ele mostra nos pontos de atenção.');
+            itens = itens.concat(r.quadros);
+          });
+        });
+      });
+      return seq.then(function () { return { txt: txt, itens: itens.slice(0, 48) }; });
+    }).then(function (r) {
+      return descreverImagens(r.itens).then(function (desc) {
+        conc = { chave: chave, docs: r.txt, desc: desc, avisos: avisos, nImgs: r.itens.length };
+        return conc;
+      });
+    });
+  }
+  function montarAutos(m) {
+    var partes = ['DADOS DO PROCEDIMENTO:\n' + JSON.stringify(dadosProc(), null, 1)];
+    if ($('#cc-pecas').checked) { var t = textoPecasProntas(); if (t) partes.push('PEÇAS JÁ PRODUZIDAS NOS AUTOS:\n' + t.slice(0, 120000)); }
+    if (m.docs && m.docs.trim()) partes.push('DOCUMENTOS ENVIADOS PELO ENCARREGADO:\n' + m.docs.slice(0, 120000));
+    var col = $('#cc-txt').value.trim(); if (col) partes.push('TEXTO INFORMADO PELO ENCARREGADO:\n' + col);
+    if (m.desc) partes.push('DESCRIÇÃO DAS FOTOS E DOS QUADROS DE VÍDEO (feita por IA a partir das imagens juntadas):\n' + m.desc);
+    return partes.join('\n\n');
+  }
+  function regrasProc() {
+    var p = A.proc(), ors = pecasFinais().map(function (ps) { var m = A.modelo(ps.modelo); return m.orientacao ? '- ' + m.titulo + ': ' + m.orientacao : ''; }).filter(Boolean);
+    return 'PROCEDIMENTO: ' + p.nome + ' (' + p.sigla + ')\nLEGISLAÇÃO: ' + (p.legislacao || []).join('; ') + (ors.length ? '\nORIENTAÇÕES DOS MODELOS:\n' + ors.join('\n') : '');
+  }
+  function desfechoEscolhido() {
+    var s = $('#cc-desf'); if (!s) return '';
+    return s.value === '__outro' ? 'outro (ver pontos de atenção)' : s.value;
+  }
+
+  A.abrirConcluir = function () {
+    if (!A.estado) { A.toast('Abra um procedimento primeiro.'); return; }
+    var fin = pecasFinais(); if (!fin.length) { A.toast('Este procedimento não tem peças finais no Bizu.'); return; }
+    estado = null; var cd = campoDesfecho(), atual = cd ? A.estado.dados[cd.k] || '' : '', nProntas = A.passos().filter(function (ps) { var pc = ps.modelo && A.estado.pecas[ps.modelo]; return pc && pc.paragrafos && pc.paragrafos.length; }).length;
+    var opcoes = '<option value="">— escolha, ou peça a sugestão da IA —</option>' + (cd ? cd.op.filter(Boolean).map(function (o) { return '<option' + (o === atual ? ' selected' : '') + '>' + esc(o) + '</option>'; }).join('') : '') + '<option value="__outro">Outro desfecho (descreva nos pontos de atenção)</option>';
+    A.abrirJanela('<h2>🏁 Concluir com a IA</h2>' +
+      '<p class="muted">Envie o material do ' + esc(A.proc().sigla) + ' (documentos, PDFs, fotos e vídeos). A IA analisa tudo, <b>sugere o desfecho</b> entre as opções deste procedimento e, depois que você confirmar, redige o relatório e as peças finais nos modelos do Bizu. Nada é inventado: o que faltar sai em <mark>amarelo</mark>.</p>' +
+      '<label>Material: documentos (Word, PDF, inclusive escaneado), fotos e vídeos<input type="file" id="cc-arq" multiple accept=".docx,.odt,.pdf,.txt,application/pdf,image/*,video/*,.mp4,.mov"></label>' +
+      '<label class="chk"><input type="checkbox" id="cc-pecas" checked> <span>Usar também as peças já prontas no Bizu (' + nProntas + ')</span></label>' +
+      '<label class="chk"><input type="checkbox" id="cc-instr"> <span>Também montar as peças de instrução a partir dos documentos enviados (termos, depoimentos, juntadas…)</span></label>' +
+      '<label>Texto adicional (opcional)<textarea id="cc-txt" rows="3" placeholder="Cole aqui algo que não esteja nos arquivos (ex.: respostas dos quesitos recebidas por mensagem)"></textarea></label>' +
+      '<label class="ia-linha-sel">IA: <span class="ia-sel-slot">' + A.htmlSeletorIA() + '</span></label>' +
+      '<h3>Desfecho</h3><label>Desfecho do procedimento<select id="cc-desf">' + opcoes + '</select></label>' +
+      '<div class="acoes-linha"><button class="btn sec" id="cc-sugerir">💡 Sugerir desfecho pela análise das provas</button></div><div id="cc-sug"></div>' +
+      '<label>Pontos de atenção (opcional)<textarea id="cc-pontos" rows="3" placeholder="Se quiser, diga o que a IA deve observar com mais cuidado. Ex.: o vídeo não mostra agressão; as testemunhas não quiseram depor; conferir se o REDS justifica o uso do espargidor."></textarea></label>' +
+      '<h3>Peças a gerar</h3>' + fin.map(function (ps) {
+        return '<label class="chk"><input type="checkbox" data-cc-peca="' + esc(ps.modelo) + '"' + (ps.opcional ? '' : ' checked') + '> <span>' + esc(ps.titulo) + '</span></label>';
+      }).join('') +
+      '<div class="acoes-linha"><button class="btn" id="cc-gerar">✨ Gerar as peças</button></div>' +
+      '<div id="imp-colar" hidden><p class="muted">Modo copiar e colar: copie o comando, cole na IA, e traga a resposta inteira.</p>' +
+      '<div class="acoes-linha"><button class="btn" id="imp-copiar">📋 Copiar comando</button><span class="ia-links" data-cls="btn sec mini"></span></div>' +
+      '<textarea id="imp-resp" rows="6" placeholder="Cole aqui a resposta da IA"></textarea><div class="acoes-linha"><button class="btn" id="cc-processar">Processar resposta</button></div></div>' +
+      '<div id="imp-prog"></div><div id="imp-res"></div>');
+    A.atualizarSeletoresIA();
+  };
+
+  function cmdSugerir(autos, mapa) {
+    var cd = campoDesfecho(), ops = cd ? cd.op.filter(Boolean) : [];
+    var sis = 'Você é assessor técnico do encarregado de procedimentos administrativos e de Polícia Judiciária Militar da PMMG (MAPPA, CEDM, CPPM, CPM, Manual de PJM). ' +
+      'Analise os AUTOS e indique o desfecho mais adequado' + (ops.length ? ' ENTRE AS OPÇÕES NUMERADAS' : '') + ', com base exclusivamente nas provas, sem inventar fatos. ' +
+      'Se houver PONTOS DE ATENÇÃO do encarregado, considere-os expressamente. Seja honesto quanto à força das provas. ' +
+      'Responda SOMENTE com JSON: {"opcao": número da opção escolhida (0 se nenhuma se aplicar), "desfecho": "frase curta", "fundamentos": ["…"], "provas_chave": ["prova e o que ela demonstra"], "pontos_fracos": ["…"], "diligencias_pendentes": ["…"], "confianca": "alta" | "média" | "baixa"}.';
+    var corpo = regrasProc() + '\n\n' + (ops.length ? 'OPÇÕES DE DESFECHO:\n' + ops.map(function (o, i) { return (i + 1) + ') ' + o; }).join('\n') + '\n\n' : '') +
+      ($('#cc-pontos').value.trim() ? 'PONTOS DE ATENÇÃO DO ENCARREGADO:\n' + $('#cc-pontos').value.trim() + '\n\n' : '') + 'AUTOS:\n' + autos;
+    return { sistema: sis, usuario: anon(corpo, mapa), mapa: mapa, json: true };
+  }
+  function cmdPecaFinal(id, autos, mapa) {
+    var m = A.modelo(id);
+    var corpo = 'PEÇA A REDIGIR: ' + m.titulo + '\n' + regrasProc() + '\n\nDESFECHO ESCOLHIDO PELO ENCARREGADO: ' + (desfechoEscolhido() || 'não informado: conclua conforme as provas') +
+      ($('#cc-pontos').value.trim() ? '\nPONTOS DE ATENÇÃO DO ENCARREGADO:\n' + $('#cc-pontos').value.trim() : '') +
+      '\n\nMODELO DA PEÇA (já preenchido com os dados cadastrados):\n' + paraMarcacao(A.preencher(id, true)) +
+      '\n\nAUTOS:\n' + autos + '\n\nDepois da peça, se houver observações para o encarregado (fragilidades, diligências pendentes, folhas a conferir), escreva uma linha só com %%OBS%% e as observações.';
+    return { sistema: REGRAS_FINAL, usuario: anon(corpo, mapa), mapa: mapa, json: false };
+  }
+  function aplicarDesfechoNoForm() {
+    var cd = campoDesfecho(), v = $('#cc-desf').value;
+    if (cd && v && v !== '__outro') { A.estado.dados[cd.k] = v; A.salvar(); }
+  }
+  function mostrarSugestao(j) {
+    var cd = campoDesfecho(), ops = cd ? cd.op.filter(Boolean) : [], n = +j.opcao || 0, op = ops[n - 1];
+    var lista = function (rot, a) { return a && a.length ? '<p><b>' + rot + '</b></p><ul>' + a.map(function (x) { return '<li>' + esc(String(x)) + '</li>'; }).join('') + '</ul>' : ''; };
+    $('#cc-sug').innerHTML = '<div class="imp-item"><p>💡 <b>Sugestão da IA:</b> ' + esc(op || j.desfecho || '—') + (j.confianca ? ' <small class="muted">(confiança ' + esc(j.confianca) + ')</small>' : '') + '</p>' +
+      (op && j.desfecho && j.desfecho !== op ? '<p class="muted">' + esc(j.desfecho) + '</p>' : '') +
+      lista('Fundamentos', j.fundamentos) + lista('Provas-chave', j.provas_chave) + lista('Pontos fracos', j.pontos_fracos) + lista('Diligências que ainda podem ser feitas', j.diligencias_pendentes) +
+      (op ? '<div class="acoes-linha"><button class="btn sec mini" id="cc-usar" data-op="' + esc(op) + '">✔ Usar este desfecho</button></div>' : '<p class="muted">Nenhuma opção da lista se aplica: escolha "Outro desfecho" e descreva-o nos pontos de atenção.</p>') + '</div>';
+  }
+  function sugerir() {
+    if (A.pref.ia === 'off') { A.toast('Escolha uma IA no seletor (o Gemini grátis funciona sem chave).', 6000); return; }
+    var b = $('#cc-sugerir'); b.disabled = true; $('#cc-sug').innerHTML = '';
+    lerMaterial().then(function (m) {
+      var mapa = A.pref.anonimizar ? A.mapaAnonimizacao() : [], cmd = cmdSugerir(montarAutos(m), mapa);
+      if (A.pref.ia === 'copiar') { colarSugestao(cmd); return; }
+      prog('Analisando as provas para sugerir o desfecho…');
+      return A.chamarIA(cmd).then(function (t) { prog(''); var j = lerJSON(desanon(t, mapa)); if (!j) throw new Error('A IA não devolveu a sugestão no formato esperado. Tente de novo.'); mostrarSugestao(j); });
+    }).catch(function (e) { prog(''); A.toast(e.message || String(e), 8000); }).then(function () { b.disabled = false; });
+  }
+  function colarSugestao(cmd) {
+    prog('');
+    $('#cc-sug').innerHTML = '<p class="muted">Modo copiar e colar: copie o comando, cole na IA e traga a resposta (o JSON).</p><div class="acoes-linha"><button class="btn sec mini" id="cc-sug-copiar">📋 Copiar comando</button></div>' +
+      '<textarea id="cc-sug-resp" rows="4" placeholder="Cole aqui a resposta"></textarea><div class="acoes-linha"><button class="btn sec mini" id="cc-sug-ler">Ler sugestão</button></div>';
+    $('#cc-sug').dataset.cmd = 'INSTRUÇÕES (siga à risca):\n' + cmd.sistema + '\n\n' + cmd.usuario;
+    estado = { mapa: cmd.mapa };
+  }
+  function gerar() {
+    if (A.pref.ia === 'off') { A.toast('Escolha uma IA no seletor (o Gemini grátis funciona sem chave).', 6000); return; }
+    var ids = $$('[data-cc-peca]').filter(function (c) { return c.checked; }).map(function (c) { return c.dataset.ccPeca; });
+    if (!ids.length) { A.toast('Marque ao menos uma peça.'); return; }
+    if (!desfechoEscolhido() && !$('#cc-pontos').value.trim()) { A.toast('Escolha o desfecho (ou peça a sugestão da IA) antes de gerar.', 6000); return; }
+    var b = $('#cc-gerar'); b.disabled = true; $('#imp-res').innerHTML = '';
+    aplicarDesfechoNoForm();
+    lerMaterial().then(function (m) {
+      var mapa = A.pref.anonimizar ? A.mapaAnonimizacao() : [], autos = montarAutos(m);
+      estado = { linhas: linhasDe(m.docs || ''), texto: '', dest: 'auto', mapa: mapa, resultados: [], dados: {}, obs: m.avisos.join(' ') };
+      if (A.pref.ia === 'copiar') {
+        var sis = REGRAS_FINAL + ' Devolva TODAS as peças pedidas, cada uma começando por uma linha "%%PECA id%%" com o id indicado, e no fim, opcionalmente, uma linha %%OBS%% com observações.';
+        var corpo = regrasProc() + '\n\nDESFECHO ESCOLHIDO PELO ENCARREGADO: ' + (desfechoEscolhido() || 'não informado') + ($('#cc-pontos').value.trim() ? '\nPONTOS DE ATENÇÃO:\n' + $('#cc-pontos').value.trim() : '') +
+          '\n\nPEÇAS A REDIGIR:\n' + ids.map(function (id) { return '%%MODELO ' + id.replace(A.proc().id + '-', '') + ' – ' + A.modelo(id).titulo + '%%\n' + paraMarcacao(A.preencher(id, true)); }).join('\n\n') + '\n\nAUTOS:\n' + autos;
+        estado.cmd = { sistema: sis, usuario: anon(corpo, mapa), mapa: mapa };
+        $('#imp-colar').hidden = false; prog(''); A.atualizarSeletoresIA(); A.toast('Comando pronto: clique em "Copiar comando".', 5000); return;
+      }
+      var seq = Promise.resolve();
+      if ($('#cc-instr').checked && estado.linhas.length) seq = automatico().catch(function (e) { estado.resultados.push({ erro: e.message, titulo: 'Peças de instrução', trecho: '' }); });
+      ids.forEach(function (id) {
+        seq = seq.then(function () {
+          var m2 = A.modelo(id); prog('Redigindo: ' + m2.titulo + '…');
+          var extra = estado.resultados.filter(function (r) { return r.pars; }).map(function (r) { return '=== ' + r.titulo + ' (montada agora) ===\n' + r.pars.map(A.textoPar).join('\n'); }).join('\n\n');
+          return A.chamarIA(cmdPecaFinal(id, autos + (extra ? '\n\nPEÇAS DE INSTRUÇÃO MONTADAS AGORA:\n' + extra : ''), mapa)).then(function (t) {
+            var r = separarObs(desanon(t, mapa));
+            estado.resultados.push({ dest: id, alvo: { id: id, base: id.split('@')[0] }, pars: A.marcacaoParaPars(r.peca), obs: r.obs, titulo: m2.titulo });
+          }, function (e) { estado.resultados.push({ erro: e.message, titulo: m2.titulo, trecho: '' }); });
+        });
+      });
+      return seq.then(function () { mostrar(); });
+    }).catch(function (e) { prog(''); A.toast(e.message || String(e), 8000); }).then(function () { b.disabled = false; });
+  }
+
   document.addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b) return;
     if (b.id === 'abrir-importar' || b.id === 'pv-importar') A.abrirImportar(b.id === 'pv-importar' && A.pecaAtual ? A.pecaAtual() : null);
     if (b.id === 'imp-ir') iniciar();
+    if (b.id === 'abrir-concluir') A.abrirConcluir();
+    if (b.id === 'cc-sugerir') sugerir();
+    if (b.id === 'cc-gerar') gerar();
+    if (b.id === 'cc-processar') { estado.dest = 'auto'; processarColado(); }
+    if (b.id === 'cc-usar') { var sel = $('#cc-desf'); sel.value = b.dataset.op; aplicarDesfechoNoForm(); A.toast('Desfecho escolhido: agora é só gerar as peças.'); }
+    if (b.id === 'cc-sug-copiar') { var t = $('#cc-sug').dataset.cmd; (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { A.toast('Comando copiado.'); }, function () { $('#cc-sug-resp').value = t; $('#cc-sug-resp').select(); }); }
+    if (b.id === 'cc-sug-ler') { var j = lerJSON(desanon($('#cc-sug-resp').value, (estado && estado.mapa) || [])); if (j) mostrarSugestao(j); else A.toast('Não reconheci a resposta. Cole o JSON inteiro.'); }
     if (b.id === 'imp-aplicar') aplicar();
     if (b.id === 'imp-processar') processarColado();
     if (b.id === 'imp-copiar' && estado && estado.cmd) {
@@ -400,5 +668,6 @@
         .catch(function () { $('#imp-resp').value = txt; $('#imp-resp').select(); A.toast('Copie o texto selecionado (Ctrl+C), depois apague e cole a resposta.'); });
     }
   });
+  document.addEventListener('change', function (e) { if (e.target && e.target.id === 'cc-arq') conc = null; });
   document.addEventListener('bizu-ia-trocada', function () { var c = $('#imp-colar'); if (c && A.pref.ia !== 'copiar') c.hidden = true; });
 })();
