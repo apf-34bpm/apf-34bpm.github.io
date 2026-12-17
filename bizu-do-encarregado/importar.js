@@ -488,22 +488,32 @@
     'ambiente e local; quantidade aproximada de pessoas e o que fazem; veículos, motocicletas e manobras; viaturas, fardas, placas e prefixos legíveis; aproximação das guarnições; ordens ou falas audíveis (transcreva o que for compreensível); ' +
     'arremesso de objetos; uso de força ou de equipamentos (espargidor, bastão, granada, munição de elastômero, arma de fogo); contato físico, agressões, entradas em estabelecimentos; sons de música, estampidos, gritos. ' +
     'Ao final, informe: duração aproximada; se há cortes ou se o vídeo parece editado; o ponto de vista (quem parece filmar); e o que NÃO aparece no vídeo. Seja factual: não interprete intenções e não conclua; o que não estiver nítido, diga "não nítido".';
-  /* Gemini grátis assiste ao vídeo inteiro (com movimento e áudio). Limite de 15 MB por vídeo. */
+  /* Gemini grátis assiste ao vídeo inteiro (com movimento e áudio): até 14 MB vai junto com o pedido; de 14 a 30 MB o servidor
+     do batalhão envia o vídeo para a área de arquivos do Gemini, pede a análise e apaga o arquivo em seguida. */
+  var MAX_VIDEO_MB = 30;
+  function textoGemini(r) {
+    if (!r.ok) return null;
+    return r.json().then(function (j) { var c = ((j.candidates || [])[0] || {}).content; return c ? c.parts.map(function (p) { return p.text || ''; }).join('').trim() || null : null; });
+  }
   function videoGemini(f) {
-    if (f.size > 15 * 1024 * 1024) return Promise.resolve(null);
+    if (f.size > MAX_VIDEO_MB * 1024 * 1024) return Promise.resolve(null);
+    var tipo = f.type || (/\.mov$/i.test(f.name) ? 'video/quicktime' : 'video/mp4');
+    if (f.size > 14 * 1024 * 1024) {
+      var irArq = function (modelo) {
+        return fetch(A.PROXY_SITE + '?acao=video&p=' + encodeURIComponent(P_VID), { method: 'POST', headers: { 'Content-Type': tipo, 'X-Modelo': modelo }, body: f })
+          .then(function (r) { if ((r.status === 429 || r.status === 503) && modelo !== 'gemini-flash-lite-latest') return irArq('gemini-flash-lite-latest'); return textoGemini(r); }, function () { return null; });
+      };
+      return irArq('gemini-flash-latest');
+    }
     return b64(f).then(function (d) {
-      var tipo = f.type || (/\.mov$/i.test(f.name) ? 'video/quicktime' : 'video/mp4');
       var ir = function (modelo) {
         return fetch(A.PROXY_SITE, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ modelo: modelo, contents: [{ role: 'user', parts: [{ text: P_VID }, { inlineData: { mimeType: tipo, data: d } }] }] }) })
-          .then(function (r) {
-            if ((r.status === 429 || r.status === 503) && modelo !== 'gemini-flash-lite-latest') return ir('gemini-flash-lite-latest');
-            if (!r.ok) return null;
-            return r.json().then(function (j) { var c = ((j.candidates || [])[0] || {}).content; return c ? c.parts.map(function (p) { return p.text || ''; }).join('').trim() || null : null; });
-          }, function () { return null; });
+          .then(function (r) { if ((r.status === 429 || r.status === 503) && modelo !== 'gemini-flash-lite-latest') return ir('gemini-flash-lite-latest'); return textoGemini(r); }, function () { return null; });
       };
       return ir('gemini-flash-latest');
     });
   }
+
   var P_IMG = 'Você auxilia o encarregado de um procedimento da PMMG. Descreva de forma objetiva e factual o que se vê em cada imagem, na ordem, começando cada item pelo rótulo indicado entre colchetes. ' +
     'Registre: ambiente e local; pessoas (sem identificá-las por nome); fardas, viaturas e placas/prefixos legíveis; ações em curso; uso de força ou de equipamentos (espargidor, bastão, granada, arma, munição de elastômero); objetos; textos, datas e horários visíveis. ' +
     'Não interprete intenções e não tire conclusões; o que não estiver nítido, diga "não nítido". Quadros do mesmo vídeo são sequenciais no tempo.';
