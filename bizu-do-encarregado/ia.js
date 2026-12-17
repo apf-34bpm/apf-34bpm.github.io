@@ -26,20 +26,32 @@
   ];
 
   // ---------------------------------------------------------- anonimização
+  /* Cada forma de cada nome tem o seu próprio marcador, que volta exatamente igual (antes, partes do nome do reclamante
+     contaminavam outros nomes, como o do pai, e o posto saía duplicado). Só palavras inteiras são trocadas. */
   A.mapaAnonimizacao = function () {
-    var e = A.estado, d = e.dados, pares = [];
-    function add(valor, rot) { valor = String(valor || '').trim(); if (valor.length >= 3) pares.push([valor, rot]); }
+    var e = A.estado, d = e.dados, pares = [], vistos = {};
+    function add(valor, marc) {
+      valor = String(valor || '').trim(); var k = valor.toLowerCase();
+      if (valor.length < 3 || vistos[k]) return; vistos[k] = 1; pares.push([valor, marc]);
+    }
     function pessoa(m, rot) {
       if (!m) return;
-      if (m.nome) { add(A.fmt.pn(m), '[' + rot + ']'); add(A.fmt.up(m.nome), '[' + rot + ']'); if (A.fmt.nome) add(A.fmt.nome(m.nome), '[' + rot + ']'); add(m.nome, '[' + rot + ']');
-        add(A.ctxPessoa(m).ass, '[' + rot + ']'); String(m.nome).trim().split(/\s+/).forEach(function (pt) { if (pt.length >= 4 && !/^(DOS|DAS|DE|DA|DO)$/i.test(pt)) add(pt, '[' + rot + ']'); }); }
+      if (m.nome) {
+        var nome = A.fmt.nome ? A.fmt.nome(m.nome) : String(m.nome).trim(), c = A.ctxPessoa(m);
+        if (m.posto) { add(A.fmt.pn(m), '[' + rot + '_POSTO_NOME]'); add(c.ass, '[' + rot + '_ASSINATURA]'); }
+        add(nome, '[' + rot + ']');
+        var k = 0;
+        nome.split(/\s+/).forEach(function (pt) { if (pt.length >= 4 && !/^(dos|das|de|da|do)$/i.test(pt)) add(pt, '[' + rot + '_NOME' + (++k) + ']'); });
+      }
       add(m.num, '[NUM_' + rot + ']');
+      var dg = String(m.cpf || '').replace(/\D/g, '');
+      if (dg.length === 11) { add(dg.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, '$1.$2.$3-$4'), '[CPF_' + rot + ']'); add(dg, '[CPF_' + rot + ']'); } else add(m.cpf, '[CPF_' + rot + ']'); add(m.endereco, '[ENDERECO_' + rot + ']'); add(m.telefone, '[TELEFONE_' + rot + ']');
     }
     var p = A.proc();
     (p.grupos || []).forEach(function (g) {
       var R = g.k.toUpperCase();
-      if (g.lista) (e.grupos[g.k] || []).forEach(function (x, i) { pessoa(x, R + '_' + (i + 1)); add(x && x.cpf, '[CPF]'); add(x && x.endereco, '[ENDERECO_' + R + '_' + (i + 1) + ']'); add(x && x.telefone, '[TELEFONE]'); });
-      else { var x = e.grupos[g.k] || {}; pessoa(x, R); add(x.cpf, '[CPF]'); add(x.endereco, '[ENDERECO_' + R + ']'); add(x.telefone, '[TELEFONE]'); }
+      if (g.lista) (e.grupos[g.k] || []).forEach(function (x, i) { pessoa(x, R + '_' + (i + 1)); });
+      else pessoa(e.grupos[g.k] || {}, R);
     });
     ['reclamante', 'autoridade', 'destinatario'].forEach(function (k) { if (d[k]) add(d[k], '[' + k.toUpperCase() + ']'); });
     add(d.reds, '[REDS]'); add(d.portaria, '[PORTARIA]'); add(A.unidade.cmt, '[COMANDANTE]');
@@ -48,12 +60,22 @@
   };
   function escRe(s) { return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
   A.anonimizar = function (txt, pares) {
-    pares.forEach(function (p) { txt = txt.replace(new RegExp(escRe(p[0]), 'gi'), p[1]); });
-    return txt.replace(/\b\d{3}\.?\d{3}\.?\d{3}-?\d{2}\b/g, '[CPF]').replace(/\bMG-?\d{1,2}\.?\d{3}\.?\d{3}\b/gi, '[RG]');
+    txt = String(txt || '');
+    pares.forEach(function (p) {
+      txt = txt.replace(new RegExp('(^|[^\\p{L}\\p{N}])(' + escRe(p[0]) + ')(?![\\p{L}\\p{N}])', 'giu'), function (_, a) { return a + p[1]; });
+    });
+    /* CPF e RG que só aparecem no documento: marcador próprio, guardado no mapa para voltar intacto */
+    function guarda(v, tipo) {
+      var ja = pares.filter(function (p) { return p[0] === v && /_DOC\d+\]$/.test(p[1]); })[0]; if (ja) return ja[1];
+      var marc = '[' + tipo + '_DOC' + (pares.filter(function (p) { return /_DOC\d+\]$/.test(p[1]); }).length + 1) + ']'; pares.push([v, marc]); return marc;
+    }
+    return txt.replace(/\b\d{3}\.?\d{3}\.?\d{3}-?\d{2}\b/g, function (v) { return guarda(v, 'CPF'); })
+      .replace(/\bMG-?\d{1,2}\.?\d{3}\.?\d{3}\b/gi, function (v) { return guarda(v, 'RG'); });
   };
   A.desanonimizar = function (txt, pares) {
-    var vistos = {};
-    pares.forEach(function (p) { if (!vistos[p[1]]) { vistos[p[1]] = 1; txt = txt.split(p[1]).join(p[0].toUpperCase() === p[0] ? p[0] : p[0]); } });
+    txt = String(txt || '');
+    var feito = {};
+    pares.forEach(function (p) { if (feito[p[1]]) return; feito[p[1]] = 1; txt = txt.split(p[1]).join(p[0]); });
     return txt;
   };
 
