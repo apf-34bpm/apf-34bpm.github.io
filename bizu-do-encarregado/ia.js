@@ -76,7 +76,16 @@
     txt = String(txt || '');
     var feito = {};
     pares.forEach(function (p) { if (feito[p[1]]) return; feito[p[1]] = 1; txt = txt.split(p[1]).join(p[0]); });
-    return txt;
+    return A.tirarPostoRepetido(txt);
+  };
+  /* "Asp a Of PM Asp a Of PM Fulano" ou "Fulano, Asp a Of PM, Asp a Of PM" → uma vez só (a IA às vezes repete o posto) */
+  A.tirarPostoRepetido = function (txt) {
+    var alt = (A.POSTOS || []).concat(['Asp Of', 'Asp. Of.', 'Aspirante a Oficial'])
+      .map(function (x) { return escRe(x).replace(/\\?\s+|\\ /g, '\\s+').replace(/º/g, '[º°o]?'); })
+      .sort(function (a, b) { return b.length - a.length; }).join('|');
+    var P = '(?:' + alt + ')\\s+PM';
+    txt = String(txt || '').replace(new RegExp('(?:' + P + '\\s*,?\\s+)+(' + P + '\\s+)', 'gi'), '$1');
+    return txt.replace(new RegExp('(,\\s*' + P + ')(?:\\s*,\\s*' + P + ')+(?![\\p{L}])', 'giu'), '$1');
   };
 
   // ---------------------------------------------------------- dados do procedimento para a IA (sem dados pessoais além dos nomes, que são anonimizados)
