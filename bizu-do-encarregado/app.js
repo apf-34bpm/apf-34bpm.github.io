@@ -471,7 +471,7 @@
     $('#alertas-on').checked = !!A.pref.alertas && 'Notification' in window && Notification.permission === 'granted';
     renderUnidade(); renderCards(''); faixa(); status();
     var m = location.hash.match(/^#p\/(\w+)/), ant = A.procAnterior();
-    if (location.hash === '#duvidas') { irInicio(); irDuvidas(); } else if (m && A.PROCS[m[1]]) A.entrarProc(m[1]); else if (ant && A.PROCS[ant] && !location.hash) A.entrarProc(ant); else irInicio();
+    if (A.receberLevado && /^#levar=/.test(location.hash)) { var lev = location.hash; irInicio(); setTimeout(function () { A.receberLevado(lev); }, 300); } else if (location.hash === '#duvidas') { irInicio(); irDuvidas(); } else if (m && A.PROCS[m[1]]) A.entrarProc(m[1]); else if (ant && A.PROCS[ant] && !location.hash) A.entrarProc(ant); else irInicio();
     if (window.F34) {
       var tour = F34.tour('bizu34-tour-v1', [
         { titulo: 'Bem-vindo ao Bizu do Encarregado', texto: 'Monte as peças, controle os prazos e tire dúvidas dos procedimentos administrativos e de PJM. É uma <b>ferramenta de apoio</b>: não substitui o MAPPA, o CEDM, o CPPM nem o MAGEF. Valide sempre com o NJD.' },

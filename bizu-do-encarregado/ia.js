@@ -219,7 +219,7 @@
     ['gemini', '✨ Gemini grátis'], ['claude', '🟠 Claude (automático, chave paga)'],
     ['copiar:claude', '📋 Copiar e colar no Claude'], ['copiar:gemini', '📋 Copiar e colar no Gemini'], ['copiar:chatgpt', '📋 Copiar e colar no ChatGPT'],
     ['navegador', '🧪 IA do navegador'], ['off', '⛔ IA desligada']];
-  if (CAP) A.OPCOES_IA = [['conta', '🟣 Claude da sua conta (automático, recomendado)']].concat(A.OPCOES_IA.filter(function (o) { return ['gemini', 'claude', 'navegador'].indexOf(o[0]) < 0; }));
+  if (CAP) A.OPCOES_IA = [['conta', '🟣 Claude da sua conta (automático, recomendado)'], ['levar', '✨ Gemini grátis (abre no site do batalhão)']].concat(A.OPCOES_IA.filter(function (o) { return ['gemini', 'claude', 'navegador'].indexOf(o[0]) < 0; }));
   A.valorIA = function () { return A.pref.ia === 'copiar' ? 'copiar:' + (A.pref.ia_colar || 'gemini') : A.pref.ia; };
   A.nomeIA = function () { var v = A.valorIA(), o = A.OPCOES_IA.filter(function (x) { return x[0] === v; })[0]; return o ? o[1].replace(/^\S+\s/, '') : v; };
   A.htmlSeletorIA = function () {
@@ -235,6 +235,7 @@
     Array.prototype.forEach.call(document.querySelectorAll('.ia-links'), function (d) { d.innerHTML = A.htmlLinksIA(d.dataset.cls || 'btn sec mini', d.dataset.pre || ''); });
   };
   A.trocarIA = function (v) {
+    if (v === 'levar') { A.levarAoSite(); return false; }
     var modo = v.split(':')[0], alvo = v.split(':')[1];
     if (CAP && (modo === 'claude' || modo === 'gemini' || modo === 'navegador')) modo = 'conta';  // dentro do Claude não há chave: usa a conta
     if (modo === 'conta') A.pref.ia_termo = true;
@@ -261,6 +262,55 @@
     Array.prototype.forEach.call(document.querySelectorAll('.ia-sel-slot'), function (s) { s.innerHTML = A.htmlSeletorIA(); });
     A.atualizarSeletoresIA();
   });
+
+  // ---------------------------------------------------------- levar o procedimento ao site do batalhão (Gemini grátis)
+  // Dentro do Claude a página não alcança o servidor do Gemini grátis. O procedimento vai compactado
+  // no endereço, depois do "#": essa parte não é enviada a nenhum servidor, só lida pelo site ao abrir.
+  A.SITE_BIZU = 'https://apf-34bpm.github.io/bizu-do-encarregado/';
+  function b64url(u8) { var s = ''; for (var i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
+  function fluxo(dados, t) { return new Response(new Blob([dados]).stream().pipeThrough(t)); }
+  A.levarAoSite = function () {
+    if (!A.estado) { A.toast('Abra um procedimento primeiro. O Gemini grátis funciona no site do batalhão: ' + A.SITE_BIZU, 8000); return; }
+    if (!window.CompressionStream) { A.toast('Este navegador não consegue levar o procedimento. Abra ' + A.SITE_BIZU, 8000); return; }
+    var janela = document.getElementById('cc-arq') ? 'concluir' : document.getElementById('ct-arqs') ? 'certidoes' : document.getElementById('imp-arq') ? 'importar' : '';
+    var est = JSON.parse(JSON.stringify(A.estado)), montar = function (e) { return JSON.stringify({ v: 1, proc: e.proc, estado: e, unidade: A.unidade, abrir: janela }); };
+    var gerar = function (txt) { return fluxo(txt, new CompressionStream('gzip')).arrayBuffer().then(function (b) { return A.SITE_BIZU + '#levar=' + b64url(new Uint8Array(b)); }); };
+    gerar(montar(est)).then(function (url) {
+      if (url.length < 1900000) return url;
+      Object.keys(est.pecas || {}).forEach(function (k) { if (est.pecas[k]) delete est.pecas[k].historico; });   // sem o "desfazer" das peças, que pesa
+      return gerar(montar(est));
+    }).then(function (url) {
+      if (url.length >= 1900000) { A.toast('O procedimento está grande demais para levar pelo endereço. Use o Claude da sua conta.', 8000); return; }
+      var sigla = (A.proc && A.proc().sigla) || '';
+      A.abrirJanela('<h2>✨ Usar o Gemini grátis</h2><p>Aqui dentro do Claude a página não consegue falar com o Gemini grátis do batalhão. O botão abaixo abre o <b>site do Bizu</b> em outra aba já com este ' + sigla + ' (dados e peças)' + (janela ? ' e reabre a mesma janela' : '') + '.</p>' +
+        '<ul class="muted"><li>Os <b>arquivos</b> (documentos, fotos, vídeos) precisam ser escolhidos de novo lá.</li><li>O procedimento vai só no endereço, depois do “#”, que não é enviado a nenhum servidor.</li><li>O que você fizer lá fica lá: para voltar a usar aqui, siga no site ou refaça aqui.</li></ul>' +
+        '<div class="acoes-linha"><a class="btn" href="' + url + '" target="_blank" rel="noopener" id="levar-ir">↗ Abrir no site do batalhão</a><button class="btn sec" id="levar-voltar">Voltar</button></div>');
+      var v = document.getElementById('levar-voltar'); if (v) v.onclick = function () { A.fecharJanela(); if (janela === 'concluir') A.abrirConcluir(); else if (janela === 'certidoes') A.abrirCertidoes(); else if (janela === 'importar') A.abrirImportar(); };
+    }).catch(function (e) { A.toast('Não consegui preparar o procedimento: ' + (e.message || e), 7000); });
+  };
+  A.receberLevado = function (h) {
+    var m = String(h || location.hash).match(/^#levar=([\w-]+)/); if (!m) return false;
+    if (/^#levar=/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search);
+    var s = m[1].replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '=';
+    var bin; try { bin = atob(s); } catch (e) { A.toast('O endereço chegou incompleto.'); return true; }
+    var u8 = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+    fluxo(u8, new DecompressionStream('gzip')).text().then(function (t) {
+      var p = JSON.parse(t); if (!p || !A.PROCS[p.proc]) throw new Error('procedimento desconhecido');
+      var sig = A.PROCS[p.proc].sigla || p.proc, ja = A.emAndamento(p.proc);
+      A.confirmar('Trazer o ' + sig + ' que estava no Bizu do Claude para este aparelho?' + (ja ? ' O ' + sig + ' que já está aqui será substituído.' : ''), function () {
+        if (p.unidade) { A.unidade = p.unidade; A.salvarUnidade(); }
+        A.estado = Object.assign(A.novoEstado(p.proc), p.estado); A.salvar();
+        A.entrarProc(p.proc);
+        var abrir = function () {
+          if (p.abrir === 'concluir') A.abrirConcluir(); else if (p.abrir === 'certidoes') A.abrirCertidoes(); else if (p.abrir === 'importar') A.abrirImportar();
+          A.toast('✔ ' + sig + ' trazido do Claude. IA: Gemini grátis.' + (p.abrir ? ' Escolha os arquivos de novo.' : ''), 8000);
+        };
+        if (A.pref.ia === 'gemini') abrir();
+        else { document.addEventListener('bizu-ia-trocada', function f() { document.removeEventListener('bizu-ia-trocada', f); abrir(); }); if (A.trocarIA('gemini')) { /* já disparou */ } }
+      });
+    }).catch(function () { A.toast('Não consegui abrir o procedimento enviado pelo Claude.', 7000); });
+    return true;
+  };
 
   A.navegadorTemIA = function () {
     if (!('LanguageModel' in window)) return Promise.resolve('indisponivel');
