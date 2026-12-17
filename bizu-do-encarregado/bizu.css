@@ -95,3 +95,5 @@ button.link { background: none; border: 0; padding: 0; color: inherit; text-deco
 .dv-acv { border-left: 3px solid var(--dourado); background: var(--dourado-cl); border-radius: 8px; padding: 8px 10px; margin: 6px 0; font-size: 14px; }
 .dv-acv p { margin: 0 0 4px; }
 .dv-acv a { color: inherit; font-weight: 700; }
+/* o botão "Dúvida?" não pode cobrir os botões da prévia nem das janelas */
+.pv-aberta .dv-fab, body:has(#janela:not([hidden])) .dv-fab { display: none !important; }

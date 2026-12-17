@@ -354,9 +354,9 @@
       var quem = r.pessoa && r.pessoa.nome ? ' – ' + A.fmt.nome(r.pessoa.nome) + (r.alvo.novo ? ' <small>(será cadastrado(a))</small>' : '') : '';
       var falta = r.pars.filter(function (x) { return x.s.some(function (s) { return s.hl; }); }).length;
       var truncou = !r.pars.some(function (x) { return /^_{10,}$/.test(A.textoPar(x).trim()); }) && /@ /.test(paraMarcacao(A.preencher(r.alvo.id, true)));
-      return '<details class="imp-item"><summary><label class="chk" onclick="event.stopPropagation()"><input type="checkbox" checked data-imp="' + k + '"></label> <b>' + esc(r.titulo) + '</b>' + quem +
+      return '<div class="imp-linha"><label class="chk imp-marca" title="Incluir esta peça"><input type="checkbox" checked data-imp="' + k + '" aria-label="Incluir ' + esc(r.titulo) + '"></label><details class="imp-item"><summary><b>' + esc(r.titulo) + '</b>' + quem +
         ' <small class="muted">· ' + r.pars.length + ' parágrafos' + (falta ? ' · ' + falta + ' a conferir' : '') + '</small>' + (truncou ? ' <small class="val-inl">⚠️ sem assinatura: a resposta pode ter sido cortada</small>' : '') + '</summary>' +
-        (r.obs ? '<p class="muted">📝 ' + esc(r.obs) + '</p>' : '') + '<div class="folha imp-folha">' + htmlPars(r.pars) + '</div></details>';
+        (r.obs ? '<p class="muted">📝 ' + esc(r.obs) + '</p>' : '') + '<div class="folha imp-folha">' + htmlPars(r.pars) + '</div></details></div>';
     }).join('');
     var ds = Object.keys(estado.dados || {}).filter(function (k) { return estado.dados[k] && p.campos.some(function (f) { return f.k === k; }); });
     if (ds.length) h += '<h3>Dados encontrados para o formulário</h3>' + ds.map(function (k) {
@@ -445,6 +445,7 @@
       var pc = ps.modelo && A.estado.pecas[ps.modelo];
       if (pc && pc.paragrafos && pc.paragrafos.length) out.push('=== ' + ps.titulo + ' ===\n' + pc.paragrafos.map(A.textoPar).join('\n'));
     });
+    (A.certidoesDoProc ? A.certidoesDoProc() : []).forEach(function (c) { out.push('=== ' + c.titulo + ' ===\n' + c.pars.map(A.textoPar).join('\n')); });
     return out.join('\n\n');
   }
   function mmss(t) { t = Math.round(t); return Math.floor(t / 60) + 'min' + String(t % 60).padStart(2, '0') + 's'; }

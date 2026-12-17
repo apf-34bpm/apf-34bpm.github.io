@@ -105,9 +105,10 @@
     });
   }
   /* Desenha uma peça do Bizu no PDF e devolve o nº de páginas usadas */
-  function desenharPeca(doc, F, id) {
+  function parsDoItem(it) { return it.tipo === 'cert' ? (A.certidoesDoProc()[it.k] || { pars: [] }).pars : A.paragrafosDa(it.id); }
+  function desenharPeca(doc, F, it) {
     var fl = new Folha(doc, F); fl.nova(); fl.cabecalho(A.cabecalho());
-    A.paragrafosDa(id).forEach(function (p) { fl.paragrafo(p); });
+    parsDoItem(it).forEach(function (p) { fl.paragrafo(p); });
     return fl.paginas.length;
   }
 
@@ -121,6 +122,7 @@
       if (ps.opcional && !editada && !(pc && pc.incluir === true)) return;
       it.push({ tipo: 'peca', id: ps.modelo, rot: ps.titulo, incluir: !!(editada || feito) });
     });
+    (A.certidoesDoProc ? A.certidoesDoProc() : []).forEach(function (c, k) { it.push({ tipo: 'cert', k: k, rot: c.titulo, incluir: true }); });
     return it;
   }
   A.abrirAutos = function () {
@@ -145,7 +147,7 @@
     el.innerHTML = autos.itens.length ? '<ol class="au-lista">' + autos.itens.map(function (it, k) {
       return '<li><label class="chk"><input type="checkbox" data-au-inc="' + k + '"' + (it.incluir ? ' checked' : '') + '></label>' +
         '<input type="text" data-au-rot="' + k + '" value="' + esc(it.rot) + '" aria-label="Nome do item" style="flex:1;min-width:0">' +
-        '<small class="muted">' + (it.tipo === 'peca' ? 'peça do Bizu' : it.file.name.split('.').pop().toUpperCase() + ' · ' + tam(it.file.size)) + '</small>' +
+        '<small class="muted">' + (it.tipo === 'peca' ? 'peça do Bizu' : it.tipo === 'cert' ? 'certidão' : it.file.name.split('.').pop().toUpperCase() + ' · ' + tam(it.file.size)) + '</small>' +
         '<button class="btn sec mini" data-au-mov="' + k + ':-1" title="Subir">↑</button><button class="btn sec mini" data-au-mov="' + k + ':1" title="Descer">↓</button>' +
         (it.tipo === 'arquivo' ? '<button class="btn sec mini" data-au-del="' + k + '" title="Tirar da lista">✕</button>' : '') + '</li>';
     }).join('') + '</ol>' : '<p class="muted">Nenhum item. Acrescente documentos acima.</p>';
@@ -157,8 +159,8 @@
   function preencherFolhas(faixas) {
     var feitos = 0, pendentes = 0;
     faixas.forEach(function (fx) {
-      if (fx.it.tipo !== 'peca') return;
-      var pars = A.paragrafosDa(fx.it.id).map(function (x) { return JSON.parse(JSON.stringify(x)); }), mudou = false;
+      if (fx.it.tipo !== 'peca' && fx.it.tipo !== 'cert') return;
+      var pars = parsDoItem(fx.it).map(function (x) { return JSON.parse(JSON.stringify(x)); }), mudou = false;
       pars.forEach(function (p) {
         p.s.forEach(function (s) {
           s.t = s.t.replace(/(fls?\.\s*)(_{3,})/gi, function (m, pre, lac, off, txt) {
@@ -180,7 +182,7 @@
           });
         });
       });
-      if (mudou) A.salvarPeca(fx.it.id, pars, 'folhas dos autos');
+      if (mudou) { if (fx.it.tipo === 'cert') { A.certidoesDoProc()[fx.it.k].pars = pars; A.salvar(); } else A.salvarPeca(fx.it.id, pars, 'folhas dos autos'); }
     });
     return { feitos: feitos, pendentes: pendentes };
   }
@@ -191,7 +193,7 @@
         autos.itens.filter(function (it) { return it.incluir; }).forEach(function (it) {
           seq = seq.then(function () {
             var antes = doc.getPageCount();
-            var feito = it.tipo === 'peca' ? Promise.resolve(desenharPeca(doc, F, it.id)) : it.file.arrayBuffer().then(function (buf) {
+            var feito = (it.tipo === 'peca' || it.tipo === 'cert') ? Promise.resolve(desenharPeca(doc, F, it)) : it.file.arrayBuffer().then(function (buf) {
               if (/pdf$/i.test(it.file.type) || /\.pdf$/i.test(it.file.name)) {
                 return PDFLib.PDFDocument.load(buf, { ignoreEncryption: true }).then(function (src) {
                   return doc.copyPages(src, src.getPageIndices()).then(function (ps) { ps.forEach(function (p) { doc.addPage(p); }); });
@@ -353,6 +355,10 @@
       if (completar) out.push({ g: 'alta', peca: p.titulo, problema: completar + ' marcação(ões) [COMPLETAR] deixada(s) pela IA.', como: 'Complete com o dado correto.' });
       if (fls) out.push({ g: 'média', peca: p.titulo, problema: fls + ' referência(s) "fls. ____" sem número.', como: 'Numere as folhas (📚 Montar os autos em PDF) ou preencha à mão.' });
     });
+    (A.certidoesDoProc ? A.certidoesDoProc() : []).forEach(function (c) {
+      var am = 0; c.pars.forEach(function (x) { x.s.forEach(function (s) { if (s.hl) am++; }); });
+      if (am) out.push({ g: 'alta', peca: c.titulo, problema: am + ' campo(s) em amarelo não preenchido(s).', como: 'Abra 📜 Certidões rápidas, apague e refaça a certidão com os dados completos.' });
+    });
     (A.listaPrazos ? A.listaPrazos() : []).forEach(function (z) {
       var dias = Math.ceil((z.lim - agora) / 864e5);
       if (dias < 0) out.push({ g: 'alta', peca: 'Prazos', problema: z.rot + ': vencido há ' + Math.abs(dias) + ' dia(s).', como: 'Verifique prorrogação ou sobrestamento formalizados e justifique o excesso no relatório.' });
@@ -368,6 +374,7 @@
       var pc = p.modelo && A.estado.pecas[p.modelo];
       if (pc && pc.paragrafos) partes.push('=== ' + p.titulo + (A.estado.feitos[p.id] ? ' (concluída)' : '') + ' ===\n' + pc.paragrafos.map(A.textoPar).join('\n'));
     });
+    (A.certidoesDoProc ? A.certidoesDoProc() : []).forEach(function (c) { partes.push('=== ' + c.titulo + ' ===\n' + c.pars.map(A.textoPar).join('\n')); });
     return partes.join('\n\n');
   }
   A.abrirRevisao = function () {

@@ -186,3 +186,6 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--dourado); o
 .tab-fls td { border: 1px solid var(--linha, #d8d2c2); padding: 3px 8px; }
 .painel-prz .prz { display: block; width: 100%; text-align: left; cursor: pointer; margin: 6px 0; }
 .painel-prz .prz b, .painel-prz .prz span, .painel-prz .prz em { display: block; }
+.imp-linha { display: flex; gap: 6px; align-items: flex-start; }
+.imp-linha .imp-item { flex: 1; min-width: 0; }
+.imp-linha .imp-marca { margin-top: 12px; }

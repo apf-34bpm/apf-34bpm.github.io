@@ -46,10 +46,10 @@
   A.abrirPrevia = function (id) {
     var ps = lista(); if (!ps.length) return;
     atual = id || atual || ps[0].modelo; if (!ps.some(function (p) { return p.modelo === atual; })) atual = ps[0].modelo;
-    $('#previa').hidden = false; document.body.style.overflow = 'hidden';
+    $('#previa').hidden = false; document.body.style.overflow = 'hidden'; document.body.classList.add('pv-aberta');
     render();
   };
-  A.fecharPrevia = function () { $('#previa').hidden = true; document.body.style.overflow = ''; A.atualizarTudo && A.atualizarTudo(); };
+  A.fecharPrevia = function () { $('#previa').hidden = true; document.body.style.overflow = ''; document.body.classList.remove('pv-aberta'); A.atualizarTudo && A.atualizarTudo(); };
   function render() {
     var ps = lista(), fases = {};
     var h = '', fAnt = '';

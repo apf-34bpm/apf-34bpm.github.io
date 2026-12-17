@@ -32,11 +32,11 @@
     var zip = new window.PizZip(folhaBytes);
     var xml = zip.file('word/document.xml').asText();
     var cab = A.cabecalho();
-    var pars = opts.preencher === false ? A.preencher(id, false) : A.paragrafosDa(id);
+    var pars = opts.pars || (opts.preencher === false ? A.preencher(id, false) : A.paragrafosDa(id));
     var corpo = '<w:p><w:pPr><w:spacing w:after="0" w:line="360" w:lineRule="auto"/></w:pPr></w:p>' +
       pars.map(function (p) { return par(p, opts); }).join('');
-    var m = A.modelo(id);
-    if (opts.incluirOrientacao && m.orientacao) {
+    var m = id ? A.modelo(id) : {};
+    if (opts.incluirOrientacao && m && m.orientacao) {
       corpo += par({ a: 'j', s: [{ t: 'ORIENTAÇÃO DO SISTEMA (apague antes de imprimir): ', b: true, hl: true }, { t: m.orientacao, hl: true }] }, {});
     }
     xml = xml.replace('{{CMD}}', x(cab.cmd || 'REGIÃO DE POLÍCIA MILITAR')).replace('{{UNI}}', x(cab.uni || 'UNIDADE'))
