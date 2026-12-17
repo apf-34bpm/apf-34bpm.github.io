@@ -51,6 +51,7 @@
       });
     }).then(function () { return partes.join('\n\n'); });
   }
+  A.lerArquivosImportacao = function (files) { return lerArquivos(files, function () {}); };
   function linhasDe(texto) {
     return String(texto || '').replace(/\r/g, '').replace(/ /g, ' ').split('\n')
       .map(function (l) { return l.replace(/[ \t]+/g, ' ').trim(); }).filter(Boolean);
@@ -394,18 +395,38 @@
      entre as opções do próprio procedimento; ele confirma (ou troca), escreve pontos de atenção se quiser, e a IA redige o
      relatório e as demais peças finais nos modelos do Bizu, sem inventar fatos. */
   var FORMATO = REGRAS.slice(REGRAS.indexOf('FORMATO DA RESPOSTA'));
-  var REGRAS_FINAL = 'Você é assistente de redação de peças de procedimentos administrativos e de Polícia Judiciária Militar da PMMG (NJD do 34º BPM), ' +
-    'conforme o MAPPA (Res. Conj. 4.220/2012), o CEDM, o CPPM, o CPM e o Manual de PJM. ' +
-    'TAREFA: redigir a PEÇA indicada (relatório, solução, ofício de remessa etc.) com base EXCLUSIVAMENTE nos AUTOS, seguindo o DESFECHO escolhido pelo encarregado. REGRAS: ' +
-    '(1) Siga a estrutura do MODELO DA PEÇA: mantenha títulos, itens numerados, fórmulas, fecho e assinaturas; preencha as lacunas (== ==, "__________"). ' +
-    '(2) Use somente fatos que estão nos autos. NUNCA invente fatos, nomes, datas, horários, números, folhas, artigos ou provas. Folha não informada: "fls. ____". ' +
-    '(3) No relatório: sintetize, em itens próprios, cada prova (declarações, depoimentos, respostas a quesitos, certidões, documentos, REDS, escalas, mídias e fotos); na análise, confronte as provas entre si e fundamente o desfecho escolhido de forma técnica e impessoal. ' +
-    '(4) Cumpra a ORIENTAÇÃO DO MODELO e a legislação do procedimento (ex.: no RIP, havendo indícios, a conclusão é só a remessa à autoridade delegante, sem parecer). ' +
-    '(5) Se houver PONTOS DE ATENÇÃO do encarregado, trate cada um deles expressamente na análise. ' +
-    '(6) Se as provas não sustentarem bem o desfecho escolhido, redija conforme o escolhido, mas aponte as fragilidades nas observações. ' +
-    '(7) Fotos e vídeos: use só o que consta da descrição das imagens ("conforme as imagens juntadas aos autos"), sem acrescentar detalhes. ' +
-    '(8) Linguagem formal, terceira pessoa, frases claras; nomes em letras normais; posto de aspirante "Asp a Of PM"; marcadores entre colchetes (ex.: [INTERESSADOS_1]) copiados exatamente como estão. ' +
-    '(9) Não escreva o cabeçalho institucional: ele é colocado automaticamente. ' + FORMATO;
+  /* Base jurídica e doutrinária conferida: a IA só pode citar o que está aqui (ou o que constar dos próprios autos). */
+  var BASE_JUR = [
+    'CF/88: art. 5º, LIV e LV (devido processo legal, contraditório e ampla defesa); art. 5º, LVII (presunção de inocência); art. 37, caput (legalidade, impessoalidade, moralidade, publicidade e eficiência); art. 144, § 5º (às polícias militares cabem a polícia ostensiva e a preservação da ordem pública).',
+    'Lei nº 13.060/2014: disciplina o uso dos instrumentos de menor potencial ofensivo pelos agentes de segurança pública; seu art. 2º exige a observância dos princípios da legalidade, necessidade, razoabilidade e proporcionalidade.',
+    'Portaria Interministerial nº 4.226/2010 (MJ/SDH): diretrizes sobre o uso da força pelos agentes de segurança pública, orientadas pelos princípios da legalidade, necessidade, proporcionalidade, moderação e conveniência.',
+    'CPPM, art. 234: o emprego de força só é permitido quando indispensável, no caso de desobediência, resistência ou tentativa de fuga.',
+    'CPM, art. 42, e CP, art. 23: não há crime quando o agente pratica o fato em estado de necessidade, em legítima defesa, em estrito cumprimento do dever legal ou no exercício regular de direito.',
+    'MAPPA (Res. Conj. nº 4.220/2012): art. 6º (causas de justificação) e art. 7º (causas de absolvição), como fundamentos de arquivamento.',
+    'Decreto-Lei nº 3.688/1941 (LCP), art. 42: perturbação do trabalho ou do sossego alheios (gritaria, algazarra, abuso de instrumentos sonoros etc.).',
+    'CTB (Lei nº 9.503/1997), art. 175: utilizar-se de veículo para demonstrar ou exibir manobra perigosa em via pública.',
+    'CP, art. 330 (desobediência) e art. 331 (desacato).',
+    'Lei nº 13.869/2019 (abuso de autoridade): art. 1º, § 1º – as condutas só constituem crime quando praticadas com a finalidade específica de prejudicar outrem ou beneficiar a si mesmo ou a terceiro, ou por mero capricho ou satisfação pessoal.',
+    'CTN, art. 78: conceito legal de poder de polícia.',
+    'DPSSP nº 3.01.01/2019-CG (diretriz da PMMG citada nos autos): referir apenas pelo nome, sem atribuir-lhe conteúdo que não conste dos autos.',
+    'DOUTRINA (cite apenas o conceito e o autor/obra, sem número de página): atributos do ato administrativo – presunção de legitimidade e veracidade, imperatividade e autoexecutoriedade (Hely Lopes Meirelles, Direito Administrativo Brasileiro; Maria Sylvia Zanella Di Pietro, Direito Administrativo); poder de polícia limitado pela proporcionalidade e pela razoabilidade (Celso Antônio Bandeira de Mello, Curso de Direito Administrativo); uso diferenciado (progressivo) da força – a resposta do agente deve ser proporcional ao nível de resistência ou ameaça encontrado; busca da verdade real e livre convencimento motivado; a dúvida razoável favorece o investigado (in dubio pro reo).'
+  ].join('\n- ');
+  var REGRAS_FINAL = [
+    'PAPEL: você é um encarregado de procedimentos experiente e redator jurídico da PMMG (NJD do 34º BPM), especialista no MAPPA (Res. Conj. nº 4.220/2012), no CEDM, no CPPM, no CPM e no Manual de PJM. Seus relatórios são técnicos, bem fundamentados e passam sem retoques pela revisão do NJD e da Corregedoria.',
+    'TAREFA: redigir a PEÇA indicada com base EXCLUSIVAMENTE nos AUTOS, chegando ao DESFECHO escolhido pelo encarregado. Para relatório e solução, aplique o MÉTODO completo; para ofício de remessa, notificação ou outra peça curta, seja sucinto e siga o modelo.',
+    'MÉTODO (faça mentalmente, antes de escrever): (a) inventarie TODOS os documentos da lista, um a um, e o que cada um prova; (b) monte a linha do tempo dos fatos; (c) identifique cada ponto controvertido, isto é, cada alegação da denúncia ou do reclamante; (d) para cada ponto, reúna as provas que confirmam e as que contrariam; (e) valore as provas (coerência, imparcialidade da fonte, documentos oficiais, imagens, ausência de prova, recusa de testemunhas); (f) faça o enquadramento jurídico (subsunção do fato à norma); (g) conclua de forma lógica, coerente com a análise e com o desfecho escolhido.',
+    'ESTRUTURA: mantenha os itens, títulos, fórmulas, fecho e assinaturas do MODELO e preencha as lacunas (== ==, "__________"). Nos itens de provas, uma síntese objetiva por documento (declarações, depoimentos, respostas a quesitos, certidões, REDS, escalas, ERF, mídias, fotos), citando onde está ("fls. ____" se a folha não for informada). Na ANÁLISE, subdivida por ponto controvertido (7.1, 7.2…), cada um com: alegação → provas → valoração → fundamento jurídico → conclusão parcial.',
+    'FUNDAMENTAÇÃO JURÍDICA: fundamente com as normas e a doutrina da BASE JURÍDICA abaixo (e com as normas citadas nos próprios autos), explicando COMO a norma se aplica ao fato, sem apenas listar artigos. NUNCA cite jurisprudência, súmula, julgado, número de processo, autor, obra ou página que não esteja na base ou nos autos. Respeite as ORIENTAÇÕES DOS MODELOS: elas prevalecem (ex.: no RIP não se emite parecer, não se sugere PCD/SAD/IPM e não se citam artigos do CEDM; havendo indícios, a conclusão é apenas a remessa à autoridade delegante).',
+    'VÍDEOS E FOTOS: use apenas a descrição das imagens que consta dos autos, com as marcações de tempo (ex.: "aos 0min32s das imagens juntadas, verifica-se…"); registre o que as imagens mostram e o que NÃO mostram; se o vídeo for parcial, editado ou fornecido por uma das partes, registre essa limitação probatória.',
+    'PROVAS E AUSÊNCIA DE PROVAS: valore expressamente a ausência de prova (ex.: inexistência de boletim de ocorrência, de exame de corpo de delito ou de imagens da agressão alegada) e a recusa de testemunhas contatadas (citando a certidão, com data e hora). Leia TODOS os documentos antes de afirmar que algo não consta dos autos.',
+    'REDAÇÃO: norma culta, linguagem técnica, impessoal e objetiva ("verifica-se", "constata-se", "depreende-se"); parágrafos de até 6 linhas, com conectivos claros; sem adjetivos desnecessários, sem juízo de valor sobre pessoas, sem opinião pessoal. Datas dd/mm/aaaa e horas 00h00min. Na primeira menção, nome completo com posto ou qualificação; depois, posto e sobrenome. Leis citadas como "art. 234 do CPPM", "Lei nº 13.060/2014". Nomes em letras normais; posto de aspirante "Asp a Of PM". Marcadores entre colchetes (ex.: [INTERESSADOS_1]) copiados exatamente como estão.',
+    'LIMITES: use somente fatos dos autos; NUNCA invente fatos, nomes, datas, horários, números, folhas ou provas. O que faltar: [COMPLETAR: o que falta]. Se as provas não sustentarem bem o desfecho escolhido, redija conforme o escolhido, mas aponte as fragilidades nas observações. Se houver PONTOS DE ATENÇÃO do encarregado, trate cada um expressamente na análise. Não escreva o cabeçalho institucional (é colocado automaticamente).',
+    'REVISÃO FINAL (antes de responder): todos os documentos foram considerados? Cada alegação foi enfrentada? A conclusão decorre da análise e corresponde ao desfecho? Há algum fato, norma ou autor que não esteja nos autos ou na base? Se houver, retire.'
+  ].join('\n');
+  function regrasFinal() {
+    var prof = !$('#cc-prof') || $('#cc-prof').checked;
+    return REGRAS_FINAL + '\n' + (prof ? 'NÍVEL: fundamentação APROFUNDADA – desenvolva a análise de cada ponto com base legal e doutrinária.\nBASE JURÍDICA:\n- ' + BASE_JUR : 'NÍVEL: fundamentação OBJETIVA – análise direta, citando a base legal essencial.\nBASE JURÍDICA:\n- ' + BASE_JUR) + '\n' + FORMATO;
+  }
   var conc = null;   // material já lido: { chave, docs, desc, avisos }
 
   var DESF_EXTRA = { ipd: ['consumada a deserção (ausência por mais de oito dias – CPM art. 187), com remessa à Justiça Militar Estadual', 'não consumada a deserção: o militar apresentou-se ou foi capturado antes de completar oito dias de ausência'] };
@@ -449,7 +470,7 @@
       setTimeout(function () { acabar(out.length ? null : 'demorou demais para abrir'); }, 60000);
       v.onloadedmetadata = function () {
         var d = v.duration; if (!isFinite(d) || d <= 0) return acabar('duração desconhecida');
-        var n = Math.max(4, Math.min(12, Math.ceil(d / 8))), tempos = [], k = 0;
+        var n = Math.max(6, Math.min(24, Math.ceil(d / 3))), tempos = [], k = 0;
         for (var i = 0; i < n; i++) tempos.push(Math.min(d - 0.05, d * (i + 0.5) / n));
         v.onseeked = function () {
           var t = tempos[k];
@@ -463,6 +484,26 @@
     });
   }
   function b64(blob) { return new Promise(function (ok) { var r = new FileReader(); r.onload = function () { ok(String(r.result).split(',')[1]); }; r.readAsDataURL(blob); }); }
+  var P_VID = 'Você auxilia o encarregado de um procedimento da PMMG. Assista ao vídeo INTEIRO e descreva, em ordem cronológica e com marcações de tempo (formato 0min00s), tudo o que for relevante para apurar a atuação policial: ' +
+    'ambiente e local; quantidade aproximada de pessoas e o que fazem; veículos, motocicletas e manobras; viaturas, fardas, placas e prefixos legíveis; aproximação das guarnições; ordens ou falas audíveis (transcreva o que for compreensível); ' +
+    'arremesso de objetos; uso de força ou de equipamentos (espargidor, bastão, granada, munição de elastômero, arma de fogo); contato físico, agressões, entradas em estabelecimentos; sons de música, estampidos, gritos. ' +
+    'Ao final, informe: duração aproximada; se há cortes ou se o vídeo parece editado; o ponto de vista (quem parece filmar); e o que NÃO aparece no vídeo. Seja factual: não interprete intenções e não conclua; o que não estiver nítido, diga "não nítido".';
+  /* Gemini grátis assiste ao vídeo inteiro (com movimento e áudio). Limite de 15 MB por vídeo. */
+  function videoGemini(f) {
+    if (f.size > 15 * 1024 * 1024) return Promise.resolve(null);
+    return b64(f).then(function (d) {
+      var tipo = f.type || (/\.mov$/i.test(f.name) ? 'video/quicktime' : 'video/mp4');
+      var ir = function (modelo) {
+        return fetch(A.PROXY_SITE, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ modelo: modelo, contents: [{ role: 'user', parts: [{ text: P_VID }, { inlineData: { mimeType: tipo, data: d } }] }] }) })
+          .then(function (r) {
+            if ((r.status === 429 || r.status === 503) && modelo !== 'gemini-flash-lite-latest') return ir('gemini-flash-lite-latest');
+            if (!r.ok) return null;
+            return r.json().then(function (j) { var c = ((j.candidates || [])[0] || {}).content; return c ? c.parts.map(function (p) { return p.text || ''; }).join('').trim() || null : null; });
+          }, function () { return null; });
+      };
+      return ir('gemini-flash-latest');
+    });
+  }
   var P_IMG = 'Você auxilia o encarregado de um procedimento da PMMG. Descreva de forma objetiva e factual o que se vê em cada imagem, na ordem, começando cada item pelo rótulo indicado entre colchetes. ' +
     'Registre: ambiente e local; pessoas (sem identificá-las por nome); fardas, viaturas e placas/prefixos legíveis; ações em curso; uso de força ou de equipamentos (espargidor, bastão, granada, arma, munição de elastômero); objetos; textos, datas e horários visíveis. ' +
     'Não interprete intenções e não tire conclusões; o que não estiver nítido, diga "não nítido". Quadros do mesmo vídeo são sequenciais no tempo.';
@@ -505,12 +546,31 @@
     var ehImg = function (f) { return /^image\//.test(f.type) && !/\.pdf$/i.test(f.name); };
     var docs = files.filter(function (f) { return !ehVid(f) && !ehImg(f); }), imgs = files.filter(ehImg), vids = files.filter(ehVid);
     var semVisao = A.pref.ia === 'copiar' || A.pref.ia === 'off';
-    return (docs.length ? lerArquivos(docs, prog) : Promise.resolve('')).then(function (txt) {
+    /* Cada documento vai identificado pelo nome do arquivo, para a IA não misturar nem deixar nenhum de lado */
+    var lidos = [], seqDocs = Promise.resolve();
+    docs.forEach(function (f, i) {
+      seqDocs = seqDocs.then(function () {
+        prog('Lendo ' + (i + 1) + ' de ' + docs.length + ': ' + f.name + '…');
+        return lerArquivos([f], prog).then(function (t) { lidos.push({ nome: f.name, texto: String(t || '').trim() }); },
+          function (e) { avisos.push('Não consegui ler "' + f.name + '": ' + (e.message || e)); });
+      });
+    });
+    return seqDocs.then(function () {
+      if (!lidos.length) return '';
+      return 'LISTA DE DOCUMENTOS (' + lidos.length + '): ' + lidos.map(function (d, i) { return (i + 1) + ') ' + d.nome; }).join('; ') + '\n\n' +
+        lidos.map(function (d, i) { return '=== DOCUMENTO ' + (i + 1) + ': ' + d.nome + ' ===\n' + (d.texto ? d.texto.slice(0, 40000) : '(sem texto legível)'); }).join('\n\n');
+    }).then(function (txt) {
       if (semVisao && (imgs.length || vids.length)) { avisos.push('No modo copiar e colar, fotos e vídeos não são analisados: descreva o que eles mostram nos pontos de atenção.'); return { txt: txt, itens: [] }; }
       var itens = [], seq = Promise.resolve();
       imgs.forEach(function (f) { seq = seq.then(function () { return foto(f).then(function (r) { itens = itens.concat(r); }); }); });
+      var conta = A.pref.ia === 'conta' && window.claude && window.claude.use, descVid = [];
       vids.forEach(function (f) {
         seq = seq.then(function () {
+          if (conta) return null;
+          prog('O Gemini está assistindo ao vídeo ' + f.name + '…');
+          return videoGemini(f).then(function (t) { if (t) descVid.push('[Vídeo ' + f.name + ' – analisado por inteiro]\n' + t); return t; });
+        }).then(function (feito) {
+          if (feito) return;
           prog('Tirando quadros do vídeo ' + f.name + '…');
           return quadrosVideo(f).then(function (r) {
             if (r.erro && !r.quadros.length) avisos.push('O vídeo "' + f.name + '" ' + r.erro + '. Descreva o que ele mostra nos pontos de atenção.');
@@ -518,9 +578,10 @@
           });
         });
       });
-      return seq.then(function () { return { txt: txt, itens: itens.slice(0, 48) }; });
+      return seq.then(function () { return { txt: txt, itens: itens.slice(0, 60), descVid: descVid }; });
     }).then(function (r) {
       return descreverImagens(r.itens).then(function (desc) {
+        desc = [(r.descVid || []).join('\n\n'), desc].filter(Boolean).join('\n\n');
         conc = { chave: chave, docs: r.txt, desc: desc, avisos: avisos, nImgs: r.itens.length };
         return conc;
       });
@@ -531,7 +592,7 @@
     if ($('#cc-pecas').checked) { var t = textoPecasProntas(); if (t) partes.push('PEÇAS JÁ PRODUZIDAS NOS AUTOS:\n' + t.slice(0, 120000)); }
     if (m.docs && m.docs.trim()) partes.push('DOCUMENTOS ENVIADOS PELO ENCARREGADO:\n' + m.docs.slice(0, 120000));
     var col = $('#cc-txt').value.trim(); if (col) partes.push('TEXTO INFORMADO PELO ENCARREGADO:\n' + col);
-    if (m.desc) partes.push('DESCRIÇÃO DAS FOTOS E DOS QUADROS DE VÍDEO (feita por IA a partir das imagens juntadas):\n' + m.desc);
+    if (m.desc) partes.push('DESCRIÇÃO DOS VÍDEOS E DAS FOTOS (feita por IA a partir das mídias juntadas):\n' + m.desc);
     return partes.join('\n\n');
   }
   function regrasProc() {
@@ -558,6 +619,7 @@
       '<h3>Desfecho</h3><label>Desfecho do procedimento<select id="cc-desf">' + opcoes + '</select></label>' +
       '<div class="acoes-linha"><button class="btn sec" id="cc-sugerir">💡 Sugerir desfecho pela análise das provas</button></div><div id="cc-sug"></div>' +
       '<label>Pontos de atenção (opcional)<textarea id="cc-pontos" rows="3" placeholder="Se quiser, diga o que a IA deve observar com mais cuidado. Ex.: o vídeo não mostra agressão; as testemunhas não quiseram depor; conferir se o REDS justifica o uso do espargidor."></textarea></label>' +
+      '<label class="chk"><input type="checkbox" id="cc-prof" checked> <span>Fundamentação aprofundada (base legal e doutrinária, análise por ponto controvertido)</span></label>' +
       '<h3>Peças a gerar</h3>' + fin.map(function (ps) {
         return '<label class="chk"><input type="checkbox" data-cc-peca="' + esc(ps.modelo) + '"' + (ps.opcional ? '' : ' checked') + '> <span>' + esc(ps.titulo) + '</span></label>';
       }).join('') +
@@ -573,7 +635,9 @@
     var cd = campoDesfecho(), ops = cd ? cd.op.filter(Boolean) : [];
     var sis = 'Você é assessor técnico do encarregado de procedimentos administrativos e de Polícia Judiciária Militar da PMMG (MAPPA, CEDM, CPPM, CPM, Manual de PJM). ' +
       'Analise os AUTOS e indique o desfecho mais adequado' + (ops.length ? ' ENTRE AS OPÇÕES NUMERADAS' : '') + ', com base exclusivamente nas provas, sem inventar fatos. ' +
+      'Leia TODOS os documentos da lista antes de concluir; certidões e termos do encarregado (contatos, recusas de testemunhas, juntadas) são provas dos autos. ' +
       'Se houver PONTOS DE ATENÇÃO do encarregado, considere-os expressamente. Seja honesto quanto à força das provas. ' +
+      'Fundamente com a BASE JURÍDICA a seguir e com as normas dos autos, sem citar nada fora dela: ' + BASE_JUR + ' ' +
       'Responda SOMENTE com JSON: {"opcao": número da opção escolhida (0 se nenhuma se aplicar), "desfecho": "frase curta", "fundamentos": ["…"], "provas_chave": ["prova e o que ela demonstra"], "pontos_fracos": ["…"], "diligencias_pendentes": ["…"], "confianca": "alta" | "média" | "baixa"}.';
     var corpo = regrasProc() + '\n\n' + (ops.length ? 'OPÇÕES DE DESFECHO:\n' + ops.map(function (o, i) { return (i + 1) + ') ' + o; }).join('\n') + '\n\n' : '') +
       ($('#cc-pontos').value.trim() ? 'PONTOS DE ATENÇÃO DO ENCARREGADO:\n' + $('#cc-pontos').value.trim() + '\n\n' : '') + 'AUTOS:\n' + autos;
@@ -585,7 +649,7 @@
       ($('#cc-pontos').value.trim() ? '\nPONTOS DE ATENÇÃO DO ENCARREGADO:\n' + $('#cc-pontos').value.trim() : '') +
       '\n\nMODELO DA PEÇA (já preenchido com os dados cadastrados):\n' + paraMarcacao(A.preencher(id, true)) +
       '\n\nAUTOS:\n' + autos + '\n\nDepois da peça, se houver observações para o encarregado (fragilidades, diligências pendentes, folhas a conferir), escreva uma linha só com %%OBS%% e as observações.';
-    return { sistema: REGRAS_FINAL, usuario: anon(corpo, mapa), mapa: mapa, json: false };
+    return { sistema: regrasFinal(), usuario: anon(corpo, mapa), mapa: mapa, json: false };
   }
   function aplicarDesfechoNoForm() {
     var cd = campoDesfecho(), v = $('#cc-desf').value;
@@ -627,7 +691,7 @@
       var mapa = A.pref.anonimizar ? A.mapaAnonimizacao() : [], autos = montarAutos(m);
       estado = { linhas: linhasDe(m.docs || ''), texto: '', dest: 'auto', mapa: mapa, resultados: [], dados: {}, obs: m.avisos.join(' ') };
       if (A.pref.ia === 'copiar') {
-        var sis = REGRAS_FINAL + ' Devolva TODAS as peças pedidas, cada uma começando por uma linha "%%PECA id%%" com o id indicado, e no fim, opcionalmente, uma linha %%OBS%% com observações.';
+        var sis = regrasFinal() + ' Devolva TODAS as peças pedidas, cada uma começando por uma linha "%%PECA id%%" com o id indicado, e no fim, opcionalmente, uma linha %%OBS%% com observações.';
         var corpo = regrasProc() + '\n\nDESFECHO ESCOLHIDO PELO ENCARREGADO: ' + (desfechoEscolhido() || 'não informado') + ($('#cc-pontos').value.trim() ? '\nPONTOS DE ATENÇÃO:\n' + $('#cc-pontos').value.trim() : '') +
           '\n\nPEÇAS A REDIGIR:\n' + ids.map(function (id) { return '%%MODELO ' + id.replace(A.proc().id + '-', '') + ' – ' + A.modelo(id).titulo + '%%\n' + paraMarcacao(A.preencher(id, true)); }).join('\n\n') + '\n\nAUTOS:\n' + autos;
         estado.cmd = { sistema: sis, usuario: anon(corpo, mapa), mapa: mapa };
