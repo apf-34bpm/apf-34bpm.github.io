@@ -158,7 +158,7 @@
       var req = a.blob.size > 14 * 1024 * 1024
         ? fetch(A.PROXY_SITE + '?acao=video&p=' + encodeURIComponent(PROMPT_TRANSCRICAO), { method: 'POST', headers: { 'Content-Type': tipo, 'X-Modelo': modelo }, body: a.blob })
         : b64(a.blob).then(function (d) { return fetch(A.PROXY_SITE, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ modelo: modelo, contents: [{ role: 'user', parts: [{ text: PROMPT_TRANSCRICAO }, { inlineData: { mimeType: tipo, data: d } }] }] }) }); });
-      return req.then(function (r) { if ((r.status === 429 || r.status === 503) && modelo !== 'gemini-flash-lite-latest') return ir('gemini-flash-lite-latest'); return ler(r); });
+      return req.then(function (r) { if ((r.status === 429 || r.status >= 500) && modelo !== 'gemini-flash-lite-latest') return ir('gemini-flash-lite-latest'); return ler(r); });
     };
     return ir('gemini-flash-latest');
   }

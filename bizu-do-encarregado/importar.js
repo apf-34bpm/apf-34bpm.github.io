@@ -502,14 +502,14 @@
     if (f.size > 14 * 1024 * 1024) {
       var irArq = function (modelo) {
         return fetch(A.PROXY_SITE + '?acao=video&p=' + encodeURIComponent(P_VID), { method: 'POST', headers: { 'Content-Type': tipo, 'X-Modelo': modelo }, body: f })
-          .then(function (r) { if ((r.status === 429 || r.status === 503) && modelo !== 'gemini-flash-lite-latest') return irArq('gemini-flash-lite-latest'); return textoGemini(r); }, function () { return null; });
+          .then(function (r) { if ((r.status === 429 || r.status >= 500) && modelo !== 'gemini-flash-lite-latest') return irArq('gemini-flash-lite-latest'); return textoGemini(r); }, function () { return null; });
       };
       return irArq('gemini-flash-latest');
     }
     return b64(f).then(function (d) {
       var ir = function (modelo) {
         return fetch(A.PROXY_SITE, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ modelo: modelo, contents: [{ role: 'user', parts: [{ text: P_VID }, { inlineData: { mimeType: tipo, data: d } }] }] }) })
-          .then(function (r) { if ((r.status === 429 || r.status === 503) && modelo !== 'gemini-flash-lite-latest') return ir('gemini-flash-lite-latest'); return textoGemini(r); }, function () { return null; });
+          .then(function (r) { if ((r.status === 429 || r.status >= 500) && modelo !== 'gemini-flash-lite-latest') return ir('gemini-flash-lite-latest'); return textoGemini(r); }, function () { return null; });
       };
       return ir('gemini-flash-latest');
     });
@@ -533,7 +533,7 @@
           var ir = function (modelo) {
             return fetch(A.PROXY_SITE, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ modelo: modelo, contents: [{ role: 'user', parts: parts }] }) })
               .then(function (r) {
-                if ((r.status === 429 || r.status === 503) && modelo !== 'gemini-flash-lite-latest') return ir('gemini-flash-lite-latest');
+                if ((r.status === 429 || r.status >= 500) && modelo !== 'gemini-flash-lite-latest') return ir('gemini-flash-lite-latest');
                 if (!r.ok) throw new Error('O Gemini grátis não conseguiu analisar as imagens agora (erro ' + r.status + ').');
                 return r.json().then(function (j) { return ((j.candidates || [])[0] || {}).content ? j.candidates[0].content.parts.map(function (p) { return p.text || ''; }).join('') : ''; });
               });

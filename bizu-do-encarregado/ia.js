@@ -150,7 +150,7 @@
     var texto = 'INSTRUÇÕES (siga à risca):\n' + cmd.sistema + (cmd.json === false ? '' : '\n\nResponda SOMENTE com um objeto JSON válido, sem texto antes ou depois.') + '\n\n' + cmd.usuario;
     return fetch(PROXY_SITE, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ modelo: modelo, contents: [{ role: 'user', parts: [{ text: texto }] }] }) })
       .then(function (r) {
-        if ((r.status === 429 || r.status === 503) && modelo !== 'gemini-flash-lite-latest') return chamarBatalhao(cmd, 'gemini-flash-lite-latest');
+        if ((r.status === 429 || r.status >= 500) && modelo !== 'gemini-flash-lite-latest') return chamarBatalhao(cmd, 'gemini-flash-lite-latest');
         if (r.status === 429) throw new Error('A cota do Gemini grátis acabou por hoje. Use "Copiar e colar".');
         if (!r.ok) throw new Error('O Gemini grátis está indisponível agora (erro ' + r.status + '). Use "Copiar e colar".');
         return r.json().then(function (j) {

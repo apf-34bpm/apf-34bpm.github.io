@@ -219,10 +219,17 @@
     return Promise.all(imgs.slice(0, 12).map(b64)).then(function (ds) {
       var parts = [{ text: pedido }].concat(ds.map(function (d) { return { inlineData: { mimeType: 'image/jpeg', data: d } }; }));
       var ir = function (modelo) {
-        return fetch(A.PROXY_SITE, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ modelo: modelo, contents: [{ role: 'user', parts: parts }] }) }).then(function (r) {
-          if ((r.status === 429 || r.status === 503) && modelo !== 'gemini-flash-lite-latest') return ir('gemini-flash-lite-latest');
+        var lite = modelo === 'gemini-flash-lite-latest', ctl = window.AbortController ? new AbortController() : null;
+        var relogio = ctl && setTimeout(function () { ctl.abort(); }, lite ? 110000 : 50000);   // modelo principal travado → tenta o reserva
+        return fetch(A.PROXY_SITE, { method: 'POST', signal: ctl ? ctl.signal : undefined, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ modelo: modelo, contents: [{ role: 'user', parts: parts }] }) }).then(function (r) {
+          clearTimeout(relogio);
+          if ((r.status === 429 || r.status >= 500) && modelo !== 'gemini-flash-lite-latest') return ir('gemini-flash-lite-latest');
           if (!r.ok) throw new Error('O Gemini grátis não conseguiu ler agora (erro ' + r.status + ').');
           return r.json().then(function (j) { var c = ((j.candidates || [])[0] || {}).content; return [lerJSON(c ? c.parts.map(function (p) { return p.text || ''; }).join('') : '')].filter(Boolean); });
+        }, function (e) {
+          clearTimeout(relogio);
+          if (!lite) return ir('gemini-flash-lite-latest');
+          throw new Error(e && e.name === 'AbortError' ? 'O Gemini grátis demorou demais para responder. Tente de novo em alguns minutos.' : 'Sem conexão com a IA agora.');
         });
       };
       return ir('gemini-flash-latest');
