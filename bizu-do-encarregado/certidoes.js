@@ -177,7 +177,7 @@
 
   // ---------------------------------------------------------- ler fotos e arquivos e preencher os campos
   var ESQUEMA = {
-    contato: '{"indicadas_por":"","pessoas":[{"nome":"","qualificacao":"nascido(a) em dd/mm/aaaa, natural de Cidade/UF, filho(a) de PAI e de MÃE, CPF nº 000.000.000-00, RG nº …","telefone":""}]}',
+    contato: '{"indicadas_por":"pelo reclamante, Sr. Nome Completo","pessoas":[{"nome":"","qualificacao":"nascido(a) em dd/mm/aaaa, natural de Cidade/UF, filho(a) de PAI e de MÃE, CPF nº 000.000.000-00, RG nº …","telefone":""}]}',
     naocomp: '{"quem":"","notif":"AAAA-MM-DD","meio":"","data":"AAAA-MM-DD","hora":"HH:MM","ate":"HH:MM","local":"","finalidade":"","justificativa":""}',
     diligencia: '{"data":"AAAA-MM-DD","hora":"HH:MM","local":"","objetivo":"","resultado":""}',
     recusa: '{"quem":"","doc":"","data":"AAAA-MM-DD","hora":"HH:MM","motivo":"","t1":"","t2":""}',
@@ -253,15 +253,16 @@
     }
     return out;
   }
+  function particulas(t) { return t ? String(t).replace(/([A-ZÀ-Ý][a-zà-ÿ]+) (De|Da|Do|Dos|Das|Di|Du|E) (?=[A-ZÀ-Ý])/g, function (m, a, b) { return a + ' ' + b.toLowerCase() + ' '; }) : t; }
   function preencherCampos(tipo, j) {
     if (tipo === 'contato') {
-      if (j.indicadas_por && !v('ct-ind')) $('#ct-ind').value = j.indicadas_por;
+      if (j.indicadas_por && !v('ct-ind')) $('#ct-ind').value = /^(pel[oa]s?|por)\b/i.test(j.indicadas_por.trim()) ? j.indicadas_por.trim() : 'pelo(a) Sr(a). ' + j.indicadas_por.trim();
       (j.pessoas || []).forEach(function (p) {
         var blocos = $$('.ct-p'), alvo = blocos.filter(function (b) {
           var n = b.querySelector('[data-c="nome"]').value.trim().toLowerCase(); return n && p.nome && n.split(' ')[0] === String(p.nome).toLowerCase().split(' ')[0];
         })[0] || blocos.filter(function (b) { return !b.querySelector('[data-c="nome"]').value.trim(); })[0];
         if (!alvo) { addPessoa(); blocos = $$('.ct-p'); alvo = blocos[blocos.length - 1]; }
-        [['nome', p.nome], ['qual', p.qualificacao], ['tel', p.telefone]].forEach(function (x) { var el = alvo.querySelector('[data-c="' + x[0] + '"]'); if (x[1] && !el.value.trim()) el.value = x[1]; });
+        [['nome', particulas(p.nome)], ['qual', particulas(p.qualificacao)], ['tel', p.telefone]].forEach(function (x) { var el = alvo.querySelector('[data-c="' + x[0] + '"]'); if (x[1] && !el.value.trim()) el.value = x[1]; });
       });
     } else {
       var mapa = CAMPOS[tipo] || {};
