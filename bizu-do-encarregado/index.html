@@ -57,6 +57,7 @@
     <section class="card">
       <h2><span>1</span> Qual procedimento você vai conduzir?</h2>
       <input id="busca-proc" type="search" placeholder="Pesquisar (ex.: SAD, viatura, ouvidoria, IPM)" aria-label="Pesquisar procedimento">
+      <div class="acoes-linha"><button class="btn sec mini" id="abrir-painel-prazos-home">📅 Painel de prazos</button></div>
       <div id="cards-proc"></div>
       <p class="muted">Todos os procedimentos têm roteiro e peças. O <b>Assistente IA</b> ajuda em qualquer um deles.</p>
     </section>
@@ -96,6 +97,8 @@
       <div class="acoes-linha">
         <button type="button" class="btn" id="abrir-importar">📥 Importar documento e formatar</button>
         <button type="button" class="btn" id="abrir-concluir">🏁 Concluir com a IA</button>
+        <button type="button" class="btn sec" id="abrir-quesitos">❓ Quesitos aos militares</button>
+        <button type="button" class="btn sec" id="abrir-midias">🔐 Mídias (hash e QR)</button>
         <button type="button" class="btn sec" id="abrir-reds" data-so="reds">📄 Importar do REDS</button>
         <button type="button" class="btn sec" id="abrir-audios" data-so="oitivas">🎙 Oitivas em áudio</button>
         <button type="button" class="btn sec" id="copiar-gdocs">📋 Copiar dados para o Google Docs</button>
@@ -121,6 +124,7 @@
     <section id="aba-prazos" class="card aba" hidden>
       <h2><span>3</span> Prazos</h2>
       <div id="prazos-out"></div>
+      <div class="acoes-linha"><button class="btn sec" id="abrir-painel-prazos">📅 Painel de todos os prazos</button></div>
       <label class="chk"><input type="checkbox" id="alertas-on"> Avisar no celular quando faltar 3 dias, 1 dia e no vencimento (com o site aberto ou instalado)</label>
       <h3>Linha do tempo</h3>
       <div id="linha-tempo" class="linha-tempo"></div>
@@ -128,6 +132,7 @@
 
     <section id="aba-conf" class="card aba" hidden>
       <h2><span>4</span> Conferência final</h2>
+      <div class="acoes-linha"><button class="btn" id="abrir-revisao">🔍 Revisão "olho do NJD"</button><button class="btn" id="abrir-autos">📚 Montar os autos em PDF</button></div>
       <h3>Validador automático</h3>
       <div id="validador"></div>
       <h3>Barema (marque antes da remessa)</h3>
@@ -260,6 +265,7 @@
 <script src="../leitor.js"></script>
 <script src="recursos.js"></script>
 <script src="importar.js"></script>
+<script src="extras.js"></script>
 <script src="qr.js"></script>
 <script src="audio.js"></script>
 <script src="config.js"></script>

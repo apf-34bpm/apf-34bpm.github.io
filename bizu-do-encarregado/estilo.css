@@ -179,3 +179,10 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--dourado); o
 .imp-item summary { cursor: pointer; }
 .folha.imp-folha { width: auto; min-height: 0; padding: 8mm 10mm; margin: 8px 0 4px; box-shadow: none; border: 1px solid #ccc; font-size: 10pt; max-height: 55vh; overflow: auto; }
 .val-inl { color: #9a5b00; }
+/* Extras: autos, mídias, prazos */
+.au-lista { padding-left: 1.2em; }
+.au-lista li { display: flex; gap: 6px; align-items: center; margin: 4px 0; flex-wrap: wrap; }
+.tab-fls { border-collapse: collapse; margin-top: 8px; font-size: .9em; }
+.tab-fls td { border: 1px solid var(--linha, #d8d2c2); padding: 3px 8px; }
+.painel-prz .prz { display: block; width: 100%; text-align: left; cursor: pointer; margin: 6px 0; }
+.painel-prz .prz b, .painel-prz .prz span, .painel-prz .prz em { display: block; }

@@ -22,6 +22,7 @@
     A.abrirJanela('<h2>🎙 Oitivas em áudio</h2>' +
       '<p class="val atencao">⚠️ Antes de gravar, <b>cientifique o depoente</b> de que a inquirição será gravada. O áudio fica só nesta aba: <b>baixe-o</b> se for juntá-lo aos autos. Confirme com o NJD a orientação da Unidade sobre gravação.</p>' +
       '<label>Transcrição<select id="au-modo"><option value="local">No aparelho (privado, grátis; mais lento; 1º uso baixa ~80 MB)</option>' +
+      (A.temConta ? '' : '<option value="gratis">Gemini grátis do batalhão (rápido, sem chave; o áudio vai ao Google)</option>') +
       '<option value="gemini">Gemini com minha chave gratuita (rápido; o áudio vai ao Google)</option><option value="copiar">Copiar e colar (eu envio o áudio na IA gratuita)</option></select></label>' +
       '<label id="au-mod-l">Modelo de voz no aparelho<select id="au-modelo"><option value="base">Básico (~80 MB, mais rápido)</option><option value="small">Preciso (~250 MB, mais lento; melhor no computador)</option></select></label>' +
       '<div id="au-lista"></div><p class="muted">Cada linha é um termo do roteiro (na ordem das oitivas). Ao inserir, o texto entra no termo da pessoa, no lugar do trecho amarelo "descrever o que for relatado".</p>');
@@ -44,7 +45,7 @@
         (a.url ? '<audio controls src="' + a.url + '" style="height:32px;max-width:100%"></audio><button class="btn sec mini" data-au="baixar">⬇ Baixar</button><button class="btn mini" data-au="transcrever">📝 Transcrever</button>' : '') +
         '</div><div class="au-status muted"></div>' +
         (a.texto != null ? '<textarea rows="6" data-au-txt>' + esc(a.texto) + '</textarea><div class="acoes-linha"><button class="btn mini" data-au="inserir">Inserir no termo</button>' +
-          (A.pref.ia !== 'off' ? '<button class="btn sec mini" data-au="organizar">Organizar com IA ("respondeu que…")</button>' : '') + '</div>' : '') +
+          (A.pref.ia !== 'off' ? '<button class="btn mini" data-au="termo">📄 Montar o termo com IA</button><button class="btn sec mini" data-au="organizar">Organizar com IA ("respondeu que…")</button>' : '') + '</div>' : '') +
         '</div>';
     }).join('');
   }
@@ -142,6 +143,25 @@
       return r.json();
     }).then(function (j) { return j.candidates[0].content.parts.map(function (p) { return p.text || ''; }).join('').trim(); });
   }
+  /* Gemini grátis (servidor do batalhão): até 14 MB vai junto com o pedido; até 30 MB vai como arquivo, que é apagado após a transcrição */
+  function transcreverGratis(k) {
+    var a = audios[k], tipo = (a.blob.type || 'audio/webm').split(';')[0];
+    if (!A.PROXY_SITE) return Promise.reject(new Error('Gemini grátis indisponível aqui.'));
+    if (a.blob.size > 30 * 1024 * 1024) return Promise.reject(new Error('Áudio acima de 30 MB. Use a transcrição no aparelho ou divida o áudio.'));
+    status(k, 'O Gemini grátis está transcrevendo…');
+    var ler = function (r) {
+      if (r.status === 429) throw new Error('A cota do Gemini grátis acabou por hoje. Use a transcrição no aparelho.');
+      if (!r.ok) throw new Error('O Gemini grátis respondeu ' + r.status + '. Tente de novo ou use a transcrição no aparelho.');
+      return r.json().then(function (j) { return ((j.candidates || [])[0] || { content: { parts: [] } }).content.parts.map(function (p) { return p.text || ''; }).join('').trim(); });
+    };
+    var ir = function (modelo) {
+      var req = a.blob.size > 14 * 1024 * 1024
+        ? fetch(A.PROXY_SITE + '?acao=video&p=' + encodeURIComponent(PROMPT_TRANSCRICAO), { method: 'POST', headers: { 'Content-Type': tipo, 'X-Modelo': modelo }, body: a.blob })
+        : b64(a.blob).then(function (d) { return fetch(A.PROXY_SITE, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ modelo: modelo, contents: [{ role: 'user', parts: [{ text: PROMPT_TRANSCRICAO }, { inlineData: { mimeType: tipo, data: d } }] }] }) }); });
+      return req.then(function (r) { if ((r.status === 429 || r.status === 503) && modelo !== 'gemini-flash-lite-latest') return ir('gemini-flash-lite-latest'); return ler(r); });
+    };
+    return ir('gemini-flash-latest');
+  }
   function transcreverCopiar(k) {
     var a = audios[k];
     navigator.clipboard && navigator.clipboard.writeText(PROMPT_TRANSCRICAO);
@@ -151,7 +171,7 @@
     return Promise.resolve(null);
   }
   function transcrever(k) {
-    var m = A.pref.transcricao, f = m === 'gemini' ? transcreverGemini : m === 'copiar' ? transcreverCopiar : transcreverLocal;
+    var m = A.pref.transcricao, f = m === 'gratis' ? transcreverGratis : m === 'gemini' ? transcreverGemini : m === 'copiar' ? transcreverCopiar : transcreverLocal;
     var btn = $('[data-pessoa="' + k + '"] [data-au="transcrever"]'); if (btn) btn.disabled = true;
     f(k).then(function (t) {
       if (t === null) return;
@@ -201,6 +221,12 @@
         var t = $('[data-pessoa="' + k + '"] [data-au-txt]').value.trim(); if (!t) return;
         a.texto = t; if (A.inserirNoTermo(k, t)) { A.toast('Transcrição inserida no termo. Revise na pré-visualização da peça 04.', 5000); }
         break;
+      }
+      case 'termo': {
+        var t3 = $('[data-pessoa="' + k + '"] [data-au-txt]').value.trim(); if (!t3) break;
+        A.fecharJanela(); A.abrirImportar(k);
+        $('#imp-txt').value = 'TRANSCRIÇÃO DO ÁUDIO DA OITIVA (montar o termo completo no padrão PERGUNTADO… RESPONDEU QUE…, em terceira pessoa, sem acrescentar fatos):\n' + t3;
+        A.toast('Transcrição pronta na caixa. Clique em "✨ Ler e formatar".', 6000); break;
       }
       case 'organizar': { var t2 = $('[data-pessoa="' + k + '"] [data-au-txt]').value.trim(); if (t2) organizar(k, t2); break; }
     }
