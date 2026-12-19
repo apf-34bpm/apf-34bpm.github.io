@@ -145,6 +145,7 @@
   };
   A.renderValidador = function () {
     var r = A.validar(), el = $('#validador');
+    setTimeout(function () { A.statusRemessa && A.statusRemessa(); }, 0);
     if (!r.length) { el.innerHTML = '<div class="val tudo-ok">✅ Nenhum problema encontrado pelo validador.</div>'; return r; }
     var ne = r.filter(function (x) { return x.n === 'erro'; }).length;
     el.innerHTML = '<p class="muted">' + ne + ' erro(s) e ' + (r.length - ne) + ' ponto(s) de atenção.</p>' + r.map(function (x) {
@@ -285,10 +286,36 @@
     if (sicor) document.title = 'APF ' + (A.estado.tipo === 'R' ? 'RATIFICADOR' : 'NAO RATIFICADOR') + ' - Portaria ' + String(A.estado.dados.portaria || '').replace(/[^0-9A-Za-z.-]+/g, '-');
     setTimeout(function () { window.print(); document.title = tituloAnt; setTimeout(function () { box.innerHTML = ''; }, 1000); }, 50);
   };
-  A.pdfSicor = function () {
-    var r = A.validar().filter(function (x) { return x.n === 'erro'; });
-    if (r.length && !window.confirm('O validador encontrou ' + r.length + ' erro(s). Gerar o PDF mesmo assim?')) return;
+  /* Remessa ao SICOR: com erro do validador, o PDF não sai; com barema por marcar, só sai com ciência expressa. */
+  A.pendenciasRemessa = function () {
+    var erros = A.validar().filter(function (x) { return x.n === 'erro'; });
+    var bar = (window.BAREMA || []).map(function (b, i) { return { b: b, k: 'b' + i }; }).filter(function (x) { return x.b.f.indexOf(A.estado.tipo) >= 0 && !A.estado.barema[x.k]; });
+    return { erros: erros, barema: bar };
+  };
+  A.statusRemessa = function () {
+    var el = $('#remessa-st'); if (!el || !A.estado) return;
+    var p = A.pendenciasRemessa();
+    el.innerHTML = p.erros.length ? '<div class="val erro">⛔ <span><b>PDF do SICOR bloqueado:</b> ' + p.erros.length + ' erro(s) no validador acima. Corrija para liberar.</span></div>'
+      : p.barema.length ? '<div class="val atencao">⚠️ <span>' + p.barema.length + ' item(ns) do barema sem marcar. O PDF só sai com a sua ciência expressa.</span></div>'
+      : '<div class="val tudo-ok">✅ <span>Validador sem erros e barema completo: pronto para a remessa.</span></div>';
+  };
+  function gerarSicor() {
+    A.fecharJanela && A.fecharJanela();
     A.toast('Na janela de impressão, escolha "Salvar como PDF" e "Preto e branco".', 7000);
     A.imprimirPecas(A.idsDoPacote(), true);
+  }
+  A.pdfSicor = function () {
+    var p = A.pendenciasRemessa();
+    if (!p.erros.length && !p.barema.length) return gerarSicor();
+    var h = '<h2>🖨 PDF único para o SICOR</h2>';
+    if (p.erros.length) h += '<div class="val erro">⛔ <span><b>Remessa bloqueada.</b> O validador encontrou ' + p.erros.length + ' erro(s). Um APF com esses erros não deve ir para a AJME.</span></div>' +
+      p.erros.map(function (x) { return '<div class="val erro"><span>' + esc(x.msg) + '</span>' + (x.alvo ? '<button class="btn sec mini" data-sicor-ir="' + esc(x.alvo) + '">Ir ao campo</button>' : '') + '</div>'; }).join('');
+    if (p.barema.length) h += '<h3>Barema: ' + p.barema.length + ' item(ns) sem marcar</h3><ul>' + p.barema.map(function (x) { return '<li>' + esc(x.b.t) + '</li>'; }).join('') + '</ul>';
+    if (p.erros.length) h += '<div class="acoes-linha"><button class="btn" data-sicor-ir="#sec-barema">Ver a conferência</button></div>';
+    else h += '<label class="chk"><input type="checkbox" id="sicor-ciente"> Conferi pessoalmente os itens acima e assumo a remessa assim.</label><div class="acoes-linha"><button class="btn sec" data-sicor-ir="#sec-barema">Voltar e marcar o barema</button><button class="btn" id="sicor-gerar" disabled>Gerar o PDF mesmo assim</button></div>';
+    A.abrirJanela(h);
+    var ck = $('#sicor-ciente'); if (ck) ck.addEventListener('change', function () { $('#sicor-gerar').disabled = !ck.checked; });
+    var bt = $('#sicor-gerar'); if (bt) bt.addEventListener('click', gerarSicor);
+    A.$$('[data-sicor-ir]').forEach(function (b) { b.addEventListener('click', function () { var alvo = $(b.dataset.sicorIr); A.fecharJanela(); if (alvo) { alvo.scrollIntoView({ behavior: 'smooth', block: 'center' }); setTimeout(function () { try { alvo.focus(); } catch (e) { /* ignora */ } }, 400); } }); });
   };
 })();

@@ -87,6 +87,19 @@
     $('#ia-pedido').disabled = !on; $('#ia-aplicar').disabled = !on;
     $('#ia-aplicar').textContent = modo === 'copiar' ? 'Preparar comando' : 'Aplicar com IA';
     $('#ia-colar').hidden = true;
+    var d = A.destinoIA(modo), box = $('#ia-destino');
+    if (box) {
+      box.className = 'ia-destino' + (d.alerta ? ' alerta' : '');
+      box.innerHTML = '<span>' + d.ic + ' <b>Para onde vai o texto:</b> ' + esc(d.txt) + '</span>' + (d.anon ? '<span>' + esc(d.anon) + '</span>' : '') +
+        (on ? '<details id="ia-ver"><summary>👁 Ver exatamente o que será enviado</summary><pre id="ia-ver-txt"></pre></details>' : '');
+      var det = $('#ia-ver');
+      if (det) det.addEventListener('toggle', function () {
+        if (!det.open) return;
+        var ids = escopo(); if (ids === false) { det.open = false; return; }
+        var c = A.montarComando(atual, ($('#ia-pedido').value || '(o seu pedido)').trim(), ids);
+        $('#ia-ver-txt').textContent = A.comandoParaColar(c);
+      });
+    }
   }
   function escopo() {
     var e = ($$('input[name="ia-escopo"]').filter(function (r) { return r.checked; })[0] || {}).value;

@@ -152,6 +152,9 @@
     <div id="validador"></div>
     <h3>Barema (marque antes da remessa)</h3>
     <ol id="barema" class="barema"></ol>
+    <h3>Remessa</h3>
+    <div id="remessa-st"></div>
+    <div class="acoes-linha"><button class="btn" id="pdf-sicor-2">🖨 Gerar PDF único para o SICOR</button><button class="btn sec" data-gerar-release>📣 Gerar release desta ocorrência</button></div>
   </section>
 
   <section class="card fim">
@@ -192,6 +195,7 @@
           <button class="btn sec" data-abrir-audios title="Gravar ou enviar áudio da oitiva">🎙 Áudio da oitiva</button>
           <button class="btn sec" id="abrir-fund">§ Fundamentos</button>
         </div>
+        <div class="ia-destino" id="ia-destino" aria-live="polite"></div>
         <div class="atalhos" id="ia-atalhos"></div>
         <div class="ia-linha">
           <textarea id="ia-pedido" rows="2" placeholder="Ex.: redija o depoimento do condutor a partir da síntese do fato, em linguagem formal"></textarea>

@@ -181,6 +181,30 @@
     }, { rootMargin: '-35% 0px -60% 0px' });
     SECOES.forEach(function (s) { var el = $('#' + s[0]); if (el) io.observe(el); });
   }
+  // ---------------------------------------------------------- integração: qualificação vinda do Assessor Jurídico
+  function receberAssessor() {
+    var q = null; try { q = JSON.parse(localStorage.getItem('assessor34-qualificacao') || 'null'); } catch (e) { q = null; }
+    if (!q || q.destino !== 'apf' || Date.now() - q.t > 30 * 60e3) return;
+    var d = A.estado.dados || {};
+    A.abrirJanela('<h2>⚖️ Qualificação recebida do Assessor Jurídico</h2>' +
+      (q.militar ? '' : '<div class="val erro">⛔ <span>O Assessor <b>não</b> identificou crime militar. O APF da PMMG é para crime militar: confira antes de aplicar.</span></div>') +
+      '<p><b>Tipificação:</b> ' + esc(q.tipificacao || '—') + (q.titulos ? ' (' + esc(q.titulos) + ')' : '') + '</p>' +
+      (q.fundamento ? '<p class="muted"><b>Crime militar:</b> ' + esc(q.fundamento) + '</p>' : '') +
+      '<label class="chk"><input type="checkbox" id="as-tip" checked> Preencher “Tipificação (CPM)”' + (d.artigos ? ' (substitui: ' + esc(d.artigos) + ')' : '') + '</label>' +
+      '<label class="chk"><input type="checkbox" id="as-fato"' + (d.fato ? '' : ' checked') + '> Preencher “Síntese do fato” com o fato narrado' + (d.fato ? ' (substitui o texto atual)' : '') + '</label>' +
+      '<p class="muted">Apoio à decisão: a tipificação final é do presidente do APF.</p>' +
+      '<div class="acoes-linha"><button class="btn sec" id="as-nao">Agora não</button><button class="btn" id="as-sim">Aplicar ao APF</button></div>');
+    var fim = function () { try { localStorage.removeItem('assessor34-qualificacao'); } catch (e) { /* ignora */ } A.fecharJanela(); };
+    $('#as-nao').addEventListener('click', fim);
+    $('#as-sim').addEventListener('click', function () {
+      if ($('#as-tip').checked && q.tipificacao) d.artigos = q.tipificacao;
+      if ($('#as-fato').checked && q.fato) d.fato = q.fato;
+      A.estado.dados = d; A.salvar(); fim(); A.recarregarTela();
+      var s = $('#sec-dados'); if (s) s.scrollIntoView({ behavior: 'smooth' });
+      A.toast('Qualificação aplicada. Confira a tipificação e a síntese do fato.', 6000);
+    });
+  }
+
   // ---------------------------------------------------------- integração: rascunho para o Gerador de Releases
   var RELEASES_URL = 'https://apf-34bpm.github.io/releases/';
   function textoRelease() {
@@ -231,7 +255,7 @@
       '<div id="cf-gemini"><label>Sua chave do Gemini (opcional: sem ela, usa o Gemini grátis)<input id="cf-chave" type="password" autocomplete="off" placeholder="' + (temChave ? '•••••• (salva)' : 'cole sua chave aqui') + '"></label>' +
       '<div class="acoes-linha"><a class="btn sec mini" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Obter chave gratuita</a><button class="btn sec mini" id="cf-apagar-chave">Apagar minha chave</button></div>' +
       '<label>Modelo<input id="cf-modelo" value="' + esc(p.gemini_modelo) + '"></label><p class="muted">O plano gratuito tem limite baixo de pedidos por minuto e por dia. A chave fica só neste aparelho.</p></div>' +
-      '<p id="cf-nav" class="muted"></p>' +
+      '<p id="cf-dest" class="val atencao"></p><p id="cf-nav" class="muted"></p>' +
       '<label class="chk"><input type="checkbox" id="cf-anon"' + (p.anonimizar ? ' checked' : '') + '> Anonimizar antes de enviar (recomendado)</label>' +
       '<h3>Google Docs</h3><label>Client ID OAuth do Google (opcional, ver README)<input id="cf-gid" value="' + esc(p.google_client_id) + '" placeholder="xxxx.apps.googleusercontent.com"></label>' +
       '<div class="acoes-linha"><button class="btn sec mini" id="cf-sair-google">Desconectar conta Google</button></div>' +
@@ -240,6 +264,7 @@
     $('#cf-abrir').value = p.abrir_em; $('#cf-ia').value = p.ia;
     function vis() {
       $('#cf-gemini').hidden = $('#cf-ia').value !== 'gemini';
+      var dst = A.destinoIA($('#cf-ia').value); $('#cf-dest').innerHTML = dst.ic + ' <b>Para onde vai o texto:</b> ' + esc(dst.txt);
       $('#cf-nav').textContent = '';
       if ($('#cf-ia').value === 'navegador') A.navegadorTemIA().then(function (s) { $('#cf-nav').textContent = s === 'indisponivel' || s === 'unavailable' ? '⚠️ Este navegador não tem IA embutida disponível. Use "Copiar e colar".' : 'IA do navegador: ' + s + ' (o modelo pode ser baixado no 1º uso).'; });
     }
@@ -284,7 +309,7 @@
       if (t.closest('#form-dados') || t.closest('#form-unidade')) { if (t.closest('#form-dados')) lerForm(); A.atualizarTudo(); }
       if (t.dataset.feito) { A.estado.feitos[t.dataset.feito] = t.checked; t.closest('.passo').classList.toggle('ok', t.checked); A.salvar(); atualizarProgresso(); }
       if (t.dataset.incluir) { var pc = A.estado.pecas[t.dataset.incluir] = A.estado.pecas[t.dataset.incluir] || {}; pc.incluir = t.checked; A.salvar(); }
-      if (t.dataset.bar) { A.estado.barema[t.dataset.bar] = t.checked; A.salvar(); }
+      if (t.dataset.bar) { A.estado.barema[t.dataset.bar] = t.checked; A.salvar(); if (A.statusRemessa) A.statusRemessa(); }
       if (t.id === 'incluir-orient') { A.pref.incluir_orientacoes = t.checked; A.salvarPref(); A.renderValidador(); }
       if (t.id === 'alertas-on') A.ativarAlertas(t.checked).then(function (on) { t.checked = on; });
     });
@@ -298,7 +323,7 @@
       if (b.id === 'add-cond') { lerForm(); A.estado.conduzidos.push({}); A.salvar(); renderPessoas(); }
       if (b.id === 'add-test') { lerForm(); A.estado.testemunhas.push({}); A.salvar(); renderPessoas(); }
       if (b.id === 'baixar-todos') { var r = A.validar().filter(function (x) { return x.n === 'erro'; }); if (r.length) A.toast('Atenção: o validador encontrou ' + r.length + ' erro(s). Confira a seção 5.', 6000); A.baixarZip(); }
-      if (b.id === 'pdf-sicor') A.pdfSicor();
+      if (b.id === 'pdf-sicor' || b.id === 'pdf-sicor-2') A.pdfSicor();
       if (b.id === 'abrir-previa-topo') A.abrirPrevia();
       if (b.id === 'abrir-reds') A.abrirREDS();
       if (b.id === 'abrir-qr') A.abrirQR();
@@ -332,6 +357,7 @@
     $('#incluir-orient').checked = !!A.pref.incluir_orientacoes;
     $('#alertas-on').checked = !!A.pref.alertas && 'Notification' in window && Notification.permission === 'granted';
     A.recarregarTela(); status(); vigiarSecoes();
+    setTimeout(receberAssessor, 900);
     if (window.F34) {
       var tour = F34.tour('apf34-tour-v1', [
         { titulo: 'Bem-vindo ao Sistema APF', texto: 'Roteiro, peças e prazos do Auto de Prisão em Flagrante para o escrivão. É uma <b>ferramenta de apoio</b>: não substitui o CPPM, a ICC 02/2014 nem o Manual de PJM. Valide com o NJD.' },
@@ -341,12 +367,12 @@
         { sel: '[data-f34-acess]', titulo: 'Acessibilidade', texto: 'Letra maior, alto contraste e leitura em voz alta (🔊) das orientações de cada peça.' },
         { sel: '#btn-info', titulo: 'Seus dados', texto: 'Por padrão, os dados somem ao fechar a aba. No aparelho pessoal, você pode mantê-los salvos.' },
         { sel: '[data-f34-ferramentas]', titulo: 'Outras ferramentas', texto: 'Doutrina Operacional, Bizu do Encarregado e Gerador de Releases a um toque.' }]);
-      var nov = F34.novidades('apf34-novidades', '10/12/2026', [
+      var nov = F34.novidades('apf34-novidades', '19/12/2026', ['<b>Para onde vai o texto</b>: o painel da IA mostra qual serviço recebe o texto, se a anonimização está ligada, e o botão “Ver exatamente o que será enviado”.', '<b>Remessa ao SICOR mais segura</b>: com erro no validador, o PDF não sai; com item do barema por marcar, só sai com a sua ciência expressa.', '<b>Gerar release</b> também na Conferência final.', '<b>Qualificação do Assessor Jurídico</b>: a tipificação e o fato chegam prontos para aplicar.', 
         '<b>Identidade visual da PMMG</b> (MIV 2025): cores cáqui e preto e fontes Rawline e Teko.',
         '<b>Gerar release desta ocorrência</b>: copia um rascunho (sem identificar o militar) e abre o Gerador de Releases.',
         '<b>Acessibilidade</b> (botão Aa): letra maior, alto contraste e leitura em voz alta (🔊).',
         '<b>Tour</b> de apresentação para quem chega pela primeira vez.']);
-      setTimeout(function () { if (tour()) F34.LS.set('apf34-novidades', '10/12/2026'); else nov(); }, 500);
+      setTimeout(function () { if (tour()) F34.LS.set('apf34-novidades', '19/12/2026'); else nov(); }, 500);
     }
     if (A._expirou) A.toast('Os dados do APF anterior foram apagados (mais de 72h sem uso).', 6000);
     if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(function () {});

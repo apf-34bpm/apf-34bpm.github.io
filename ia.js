@@ -76,6 +76,22 @@
     return 'INSTRUÇÕES (siga à risca):\n' + cmd.sistema + '\n\n' + cmd.usuario;
   };
 
+  // ---------------------------------------------------------- para onde vai o texto (transparência)
+  A.destinoIA = function (modo) {
+    modo = modo || A.pref.ia;
+    var chave = !!A.chaveIA(), anon = !!A.pref.anonimizar;
+    var d = {
+      off: { ic: '⛔', txt: 'IA desligada: nada sai deste aparelho.' },
+      copiar: { ic: '📋', txt: 'Nada sai sozinho: você copia o pedido e cola na IA que escolher (Gemini, ChatGPT ou Claude), conforme os termos dela.' },
+      gemini: chave ? { ic: '🔑', txt: 'O texto vai direto deste aparelho para o Gemini (Google), com a sua chave, conforme os termos do Google.' }
+        : { ic: '☁️', txt: 'O texto vai para o Gemini (Google) passando pelo intermediário do 34º BPM no Cloudflare (que guarda a chave gratuita do batalhão), conforme os termos do Google.' },
+      navegador: { ic: '📱', txt: 'O texto fica neste aparelho: a IA embutida do Chrome roda localmente.' }
+    }[modo] || { ic: '❔', txt: 'Modo de IA desconhecido.' };
+    d.anon = modo === 'off' || modo === 'navegador' ? '' : anon ? '🛡️ Anonimização ligada: nomes, números de polícia, REDS, CPF e RG viram marcadores antes de sair.' : '⚠️ Anonimização DESLIGADA: nomes e números reais saem deste aparelho.';
+    d.alerta = modo !== 'off' && modo !== 'navegador' && !anon;
+    return d;
+  };
+
   // ---------------------------------------------------------- provedores
   A.chamarIA = function (cmd) {
     if (A.pref.ia === 'gemini') return chamarGemini(cmd);

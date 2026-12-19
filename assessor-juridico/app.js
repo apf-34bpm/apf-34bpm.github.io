@@ -33,7 +33,8 @@
       n('Código Penal', BASE.cp.length + ' artigos', 1) + n('Código Penal Militar', BASE.cpm.length + ' artigos', 1) + n('Leis especiais', BASE.esp.length + ' tipos', 1) +
       n('DIAO', IDX.diao ? IDX.diao.N + ' naturezas ✓' : 'carregando…', IDX.diao) +
       n('CP/CPM anotados', PAC && PAC.notas && PAC.notas.length ? PAC.notas.length + ' artigos ✓' : 'não carregados', PAC && PAC.notas && PAC.notas.length) +
-      (PAC && PAC.extra && PAC.extra.length ? n('PDFs extras', PAC.extra.length + ' trechos ✓', 1) : '');
+      (PAC && PAC.extra && PAC.extra.length ? n('PDFs extras', PAC.extra.length + ' trechos ✓', 1) : '') +
+      '<p class="note" style="margin:8px 0 0">✅ CP, CPM, leis especiais e DIAO já vêm no site: não é preciso carregar nada. Os códigos anotados são opcionais e pessoais.</p>';
     
   }
   async function carregarBase() {
@@ -46,7 +47,7 @@
   }
   function pintaNov() {
     if (!NOV || !NOV.itens) { $('novLista').innerHTML = '<p class="note">Sem novidades carregadas.</p>'; return; }
-    $('novLista').innerHTML = NOV.itens.slice(0, 6).map(x => `<p class="nov"><b>${esc(x.lei)}</b> — ${esc(x.resumo)}</p>`).join('') + `<p class="note" style="margin:0">Revisado em ${esc(dataBr(NOV.atualizado))}.</p>`;
+    $('novLista').innerHTML = NOV.itens.slice(0, 6).map(x => `<p class="nov"><b>${esc(x.lei)}</b> — ${esc(x.resumo)}</p>`).join('') + `<p class="note" style="margin:0">Revisado em ${esc(dataBr(NOV.atualizado))}${NOV.proxima ? ' · próxima revisão em ' + esc(dataBr(NOV.proxima)) : ''}.</p>` + (NOV.proxima && new Date(NOV.proxima + 'T23:59:59') < new Date() ? '<p class="msg err" style="margin:6px 0 0">⚠ A revisão das novidades está atrasada: confira as leis recentes no Planalto.</p>' : '');
   }
   const dataBr = d => { const m = String(d || '').match(/(\d{4})-(\d{2})-(\d{2})/); return m ? `${m[3]}/${m[2]}/${m[1]}` : d; };
 
@@ -171,7 +172,7 @@
     if (Array.isArray(j.duvidas) && j.duvidas.length) h.push(`<div class="duv"><b>Isto pode mudar a tipificação</b> <small class="note">(toque para responder)</small>${j.duvidas.map(d => `<button type="button" data-duv="${esc(d)}">${esc(d)}</button>`).join('')}</div>`);
     if (Array.isArray(j.fontes) && j.fontes.length) h.push(`<p class="note" style="margin-top:10px"><b>Fontes:</b> ${esc(j.fontes.join('; '))}${j.confianca ? ' · Confiança da IA: ' + esc(j.confianca) : ''}</p>`);
     h.push(`<p class="note">Apoio à decisão: a tipificação final é do policial e da autoridade de polícia judiciária.</p>`);
-    h.push(`<div class="actions no-print"><button class="btn pri" type="button" id="copiarRes">📋 Copiar</button><button class="btn ghost" type="button" id="zapRes">WhatsApp</button><button class="btn ghost" type="button" id="novaRes">🆕 Novo fato</button></div><div class="msg" id="stRes"></div></div>`);
+    h.push(`<div class="actions no-print"><button class="btn pri" type="button" id="copiarRes">📋 Copiar</button><button class="btn ghost" type="button" id="zapRes">WhatsApp</button><button class="btn ghost" type="button" id="novaRes">🆕 Novo fato</button></div><div class="actions no-print" style="margin-top:6px">${cr.length ? '<a class="btn ghost" href="../" target="_blank" rel="noopener" data-levar="apf">➡️ Levar ao Sistema APF</a><a class="btn ghost" href="../bizu-do-encarregado/" target="_blank" rel="noopener" data-levar="bizu">➡️ Levar ao Bizu do Encarregado</a>' : ''}</div><div class="msg" id="stRes"></div></div>`);
     $('resultado').innerHTML = h.join('');
     $('segue').classList.remove('hidden'); pintaConversa();
     $('resultado').scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -181,6 +182,13 @@
     if (e.target.id === 'copiarRes') { try { await navigator.clipboard.writeText(textoPlano(ultimo)); msg('stRes', 'Copiado.', 'ok'); } catch (er) { msg('stRes', 'Não foi possível copiar.', 'err'); } }
     if (e.target.id === 'zapRes') { window.open('https://wa.me/?text=' + encodeURIComponent(textoPlano(ultimo)), '_blank', 'noopener'); }
     if (e.target.id === 'novaRes') limpar();
+    const lv = e.target.closest('[data-levar]');
+    if (lv && ultimo) {
+      const j = ultimo.res || {}, cr = j.crimes || [], cm = j.crime_militar || {};
+      const ent = { t: Date.now(), destino: lv.dataset.levar, fato: ultimo.fato, tipificacao: cr.map(c => c.dispositivo).filter(Boolean).join(' c/c '), titulos: cr.map(c => c.titulo).filter(Boolean).join('; '), militar: !!cm.e, fundamento: cm.fundamento || '' };
+      try { localStorage.setItem('assessor34-qualificacao', JSON.stringify(ent)); } catch (er) { /* sem armazenamento: segue o link */ }
+      msg('stRes', lv.dataset.levar === 'apf' ? (cm.e ? 'Enviado ao Sistema APF: confira a tipificação e a síntese do fato antes de aplicar.' : 'Atenção: o Assessor não identificou crime militar. O APF da PMMG é para crime militar; confira antes de aplicar.') : 'Enviado ao Bizu: abra o procedimento (ex.: IPM) e confirme a aplicação.', cm.e || lv.dataset.levar === 'bizu' ? 'ok' : 'err');
+    }
   });
   function textoPlano(u) {
     const j = u.res || {}, L = ['*ASSESSOR JURÍDICO – 34º BPM*', '', '📌 *Fato:* ' + u.fato, ''];
@@ -297,7 +305,7 @@
       { sel: '#autorSeg', titulo: 'Quem é o autor', texto: 'Se o autor é adolescente ou policial militar, a análise muda (ato infracional, crime militar).' },
       { sel: '#matCard', titulo: 'O que a IA consulta', texto: 'Código Penal, Código Penal Militar, leis especiais e a DIAO, com a natureza certa para o REDS. Se quiser, carregue também os códigos anotados.' },
       { sel: '[data-f34-acess]', titulo: 'Acessibilidade', texto: 'Letra maior, alto contraste e leitura em voz alta.' }]);
-    const nov = F34.novidades('assessor34-novidades', '12/12/2026', ['<b>Nova ferramenta:</b> qualificação do fato com a tipificação, o artigo, a justificativa e as providências.', '<b>Fale o fato</b> pelo microfone.', '<b>DIAO</b>: a IA indica a natureza para o REDS.', '<b>Crime militar</b>: análise do art. 9º do CPM quando o autor é PM.', '<b>Novidades jurídicas</b> revisadas a cada 15 dias.']);
-    setTimeout(() => { if (tour()) F34.LS.set('assessor34-novidades', '12/12/2026'); else nov(); }, 700);
+    const nov = F34.novidades('assessor34-novidades', '19/12/2026', ['<b>Levar ao Sistema APF e ao Bizu</b>: a tipificação e o fato seguem prontos para aplicar.', '<b>Próxima revisão</b> das novidades jurídicas à vista, com aviso se atrasar.', '<b>Nova ferramenta:</b> qualificação do fato com a tipificação, o artigo, a justificativa e as providências.', '<b>Fale o fato</b> pelo microfone.', '<b>DIAO</b>: a IA indica a natureza para o REDS.', '<b>Crime militar</b>: análise do art. 9º do CPM quando o autor é PM.', '<b>Novidades jurídicas</b> revisadas a cada 15 dias.']);
+    setTimeout(() => { if (tour()) F34.LS.set('assessor34-novidades', '19/12/2026'); else nov(); }, 700);
   }
 })();

@@ -98,6 +98,7 @@
     if (p.fase === 2) { abrirFase2(p); return; }
     A.abrirProc(id);
     if (location.hash !== '#p/' + id) history.replaceState(null, '', '#p/' + id);
+    setTimeout(function () { receberAssessor(p); }, 300);
     $('#tela-inicio').hidden = true; $('#tela-proc').hidden = false; $('#nav-proc').hidden = false;
     $('#proc-label').hidden = false; $('#proc-label').textContent = p.sigla;
     $('#uni-titulo').textContent = p.nome + (A.unidade.sigla ? ' · ' + A.unidade.sigla : '');
@@ -244,12 +245,37 @@
   A.atualizarTudo = function () { if (!A.estado) return; resumo(); A.atualizarPrazos(); A.desenharLinhaTempo(); if (abaAtual === 'conf') A.renderValidador(); renderLateral(); };
   A.recarregarTela = function () { if (A.estado) A.entrarProc(A.estado.proc); else irInicio(); };
 
+  // ---------------------------------------------------------- integração: qualificação vinda do Assessor Jurídico
+  function pendAssessor() { var q = null; try { q = JSON.parse(localStorage.getItem('assessor34-qualificacao') || 'null'); } catch (e) { q = null; } return q && q.destino === 'bizu' && Date.now() - q.t < 60 * 60e3 ? q : null; }
+  function receberAssessor(p) {
+    var q = pendAssessor(); if (!q || !A.estado || !p) return;
+    var ks = (p.campos || []).map(function (f) { return f.k; }), temCrime = ks.indexOf('crime') >= 0, temFato = ks.indexOf('fato') >= 0;
+    if (!temCrime && !temFato) return;
+    var d = A.estado.dados || (A.estado.dados = {});
+    A.abrirJanela('<h2>⚖️ Qualificação recebida do Assessor Jurídico</h2>' +
+      '<p><b>Tipificação:</b> ' + esc(q.tipificacao || '—') + (q.titulos ? ' (' + esc(q.titulos) + ')' : '') + '</p>' +
+      (q.militar ? '' : '<div class="val atencao">⚠️ <span>O Assessor não identificou crime militar: confira se o procedimento é o adequado.</span></div>') +
+      (temCrime ? '<label class="chk"><input type="checkbox" id="as-crime" checked> Preencher “Crime militar em tese”' + (d.crime ? ' (substitui: ' + esc(d.crime) + ')' : '') + '</label>' : '') +
+      (temFato ? '<label class="chk"><input type="checkbox" id="as-fato"' + (d.fato ? '' : ' checked') + '> Preencher a síntese do fato com o fato narrado' + (d.fato ? ' (substitui o texto atual)' : '') + '</label>' : '') +
+      '<p class="muted">Apoio à decisão: confira com o NJD.</p><div class="acoes-linha"><button class="btn sec" id="as-nao">Agora não</button><button class="btn" id="as-sim">Aplicar a ' + esc(p.sigla || 'este procedimento') + '</button></div>');
+    var fim = function () { try { localStorage.removeItem('assessor34-qualificacao'); } catch (e) { /* ignora */ } A.fecharJanela(); };
+    $('#as-nao').addEventListener('click', fim);
+    $('#as-sim').addEventListener('click', function () {
+      if ($('#as-crime') && $('#as-crime').checked && q.tipificacao) d.crime = q.tipificacao;
+      if ($('#as-fato') && $('#as-fato').checked && q.fato) d.fato = q.fato;
+      A.salvar(); fim(); A.preencherForm(); A.toast('Qualificação aplicada. Confira os campos do fato.', 6000);
+    });
+  }
+  A.pendenciaAssessor = pendAssessor;
+
   // ---------------------------------------------------------- MAPPA anotado
-  function abrirMappa() {
+  function abrirMappa(qInicial) {
     var cfg = window.APF_CONFIG || {};
     A.abrirJanela('<h2>📘 MAPPA anotado</h2><p>Manual de Processos e Procedimentos Administrativos (Res. Conjunta nº 4.220/2012), com anotações do professor.</p>' +
-      '<div class="acoes-linha" id="mappa-acoes"><span class="muted">Verificando a cópia do site…</span></div>' +
+      (A.htmlBuscaMappa ? A.htmlBuscaMappa() : '') +
+      '<h3>PDF completo</h3><div class="acoes-linha" id="mappa-acoes"><span class="muted">Verificando a cópia do site…</span></div>' +
       '<p class="muted">Dica: o Assistente IA responde dúvidas citando os artigos; confira a redação no MAPPA anotado.</p>');
+    if (A.ligarBuscaMappa) A.ligarBuscaMappa(typeof qInicial === 'string' ? qInicial : '');
     var local = cfg.MAPPA_LOCAL || 'mappa-anotado.pdf', drive = cfg.MAPPA_DRIVE || '';
     fetch(local, { method: 'HEAD', cache: 'no-store' }).then(function (r) { return r.ok; }).catch(function () { return false; }).then(function (ok) {
       var h = '';
@@ -259,6 +285,8 @@
       var el = $('#mappa-acoes'); if (el) el.innerHTML = h;
     });
   }
+
+  A.abrirMappa = abrirMappa;
 
   // ---------------------------------------------------------- privacidade / configurações
   var ABAS = [['dados', '📝', 'Dados'], ['roteiro', '📄', 'Peças'], ['prazos', '⏰', 'Prazos'], ['conf', '✅', 'Conferir']];
@@ -466,6 +494,7 @@
   }
 
   document.addEventListener('DOMContentLoaded', function () {
+    setTimeout(function () { var q = pendAssessor(); if (q && !(A.estado && A.proc())) A.toast('⚖️ Qualificação recebida do Assessor Jurídico (' + (q.tipificacao || '') + '). Abra o procedimento (ex.: IPM) para aplicar.', 9000); }, 1500);
     A.carregarUnidade(); ligar();
     $('#incluir-orient').checked = !!A.pref.incluir_orientacoes;
     $('#alertas-on').checked = !!A.pref.alertas && 'Notification' in window && Notification.permission === 'granted';
@@ -481,13 +510,13 @@
         { sel: '[data-f34-acess]', titulo: 'Acessibilidade', texto: 'Aumente a letra, ative o alto contraste para o sol forte e ouça as respostas em voz alta (🔊).' },
         { sel: '#f34-barra', titulo: 'Navegação', texto: 'No celular, use a barra de baixo. Dentro de um procedimento ela mostra Dados, Peças, Prazos e Conferir.' },
         { sel: '[data-f34-ferramentas]', titulo: 'Outras ferramentas', texto: 'Doutrina Operacional, Sistema APF e Gerador de Releases: tudo a um toque.' }]);
-      var nov = F34.novidades('bizu34-novidades', '10/12/2026', [
+      var nov = F34.novidades('bizu34-novidades', '19/12/2026', ['<b>Pesquisa no MAPPA anotado</b>: por artigo (ex.: art. 72) ou por palavra, com a página e o trecho em destaque, e “ver também” na Doutrina Operacional.', '<b>Qualificação do Assessor Jurídico</b>: o crime em tese e o fato chegam prontos para aplicar no IPM.', 
         '<b>Identidade visual da PMMG</b> (MIV 2025): cores cáqui e preto e fontes Rawline e Teko.',
         '<b>Dúvidas integradas à Doutrina Operacional</b>: as respostas trazem trechos do MAPPA Anotado e de outras normas, com documento e página.',
         '<b>Acessibilidade</b> (botão Aa): letra maior, alto contraste e leitura das respostas em voz alta (🔊).',
         '<b>Tour</b> de apresentação para quem chega pela primeira vez.',
         'O <b>Gerador de Releases</b> entrou no botão Ferramentas.']);
-      setTimeout(function () { if (tour()) F34.LS.set('bizu34-novidades', '10/12/2026'); else nov(); }, 500);
+      setTimeout(function () { if (tour()) F34.LS.set('bizu34-novidades', '19/12/2026'); else nov(); }, 500);
     }
     if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(function () {});
   });

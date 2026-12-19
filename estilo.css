@@ -174,3 +174,9 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--dourado); o
   #impressao.pb mark { background: none; }
   @page { size: A4; margin: 20mm; }
 }
+
+/* IA: para onde vai o texto */
+.ia-destino { display: grid; gap: 4px; font-size: 13px; background: var(--card, #fff); border: 1px solid var(--borda, #ddd); border-left: 4px solid #A08F63; border-radius: 8px; padding: 7px 10px; margin: 6px 0; }
+.ia-destino.alerta { border-left-color: #AB2328; }
+.ia-destino details summary { cursor: pointer; font-weight: 600; }
+.ia-destino pre { white-space: pre-wrap; max-height: 240px; overflow: auto; font-size: 12px; background: rgba(0,0,0,.04); padding: 8px; border-radius: 6px; }

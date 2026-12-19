@@ -14,6 +14,10 @@
 @font-face{font-family:Rawline;font-weight:900;font-display:swap;src:url(../fonts/rawline-latin-900-normal.woff2) format("woff2")}
 @font-face{font-family:Teko;font-weight:600;font-display:swap;src:url(../fonts/teko-latin-600-normal.woff2) format("woff2")}
 @font-face{font-family:Teko;font-weight:700;font-display:swap;src:url(../fonts/teko-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:Anton;font-weight:400;font-display:swap;src:url(../fonts/anton-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:Montserrat;font-weight:700;font-display:swap;src:url(../fonts/montserrat-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:Montserrat;font-weight:800;font-display:swap;src:url(../fonts/montserrat-latin-800-normal.woff2) format("woff2")}
+@font-face{font-family:Montserrat;font-weight:900;font-display:swap;src:url(../fonts/montserrat-latin-900-normal.woff2) format("woff2")}
 </style>
 <style>
 /* VOICE: sóbrio, operacional, de sala de comunicação do batalhão
@@ -207,32 +211,46 @@ progress{width:100%;height:10px;accent-color:#A08F63}
 <main id="vid" class="wrap hidden">
   <div>
     <section class="card">
-      <h2>1 · Tipo e identidade do vídeo</h2>
-      <p class="note">O tipo ajusta o tom, a trilha, os cuidados de imagem e as hashtags. Formato Reels 9:16, com o brasão na abertura e a vinheta oficial “PMMG 251 anos” no final.</p>
+      <h2>1 · Roteiro do vídeo</h2>
+      <p class="note">Mesma fórmula dos vídeos de operação do 34º BPM: brasão com flash, título na batida, cenas com legenda numerada, sequência rápida de palavras, “Segurança e Paz” e a vinheta de 251 anos. Tudo cortado no ritmo de uma trilha original gerada aqui, livre de direitos.</p>
       <div class="fgrid">
         <label>Tipo de ocorrência<select id="vTipo"></select></label>
-        <label>Título da abertura<input id="vTitulo"></label>
-        <label>Apresentador (lower third, opcional)<input id="vNome" placeholder="Ex.: ASPIRANTE ARÊDES"></label>
-        <label>Rodapé da moldura REC<input id="vTag"></label>
+        <label>Estilo<select id="vEstilo"><option value="oper">Operacional noturno (azul e vermelho, giroflex, 140 BPM)</option><option value="inst">Institucional (preto e cáqui da PMMG, 105 BPM)</option></select></label>
+        <label class="w">Etiqueta fixa no topo<input id="vTag" placeholder="OPERAÇÃO // PRAÇA SÃO DIMAS"></label>
+        <label>Título · linha de cima<input id="vT1" placeholder="OPERAÇÃO"></label>
+        <label>Título · linha principal<input id="vT2" placeholder="PRAÇA SÃO DIMAS"></label>
+        <label class="w">Título · subtítulo<input id="vT3" placeholder="BAIRRO SERRANO"></label>
+        <label>Área (opcional)<input id="vL1" placeholder="ÁREA DA 8ª COMPANHIA"></label>
+        <label>Linha abaixo da área<input id="vL2" placeholder="34º BPM • PMMG"></label>
+        <label class="w">Sequência rápida (palavras separadas por ponto)<input id="vRap" placeholder="PRESENÇA. FISCALIZAÇÃO. ORDEM. SEGURANÇA."></label>
+        <label>Encerramento · linha de cima<input id="vF1" placeholder="8ª CIA • 34º BPM"></label>
+        <label>Encerramento · chamada<input id="vF4" placeholder="EMERGÊNCIA: LIGUE 190"></label>
+        <label>Encerramento · palavra 1<input id="vF2" placeholder="SEGURANÇA"></label>
+        <label>Encerramento · palavra 2<input id="vF3" placeholder="E PAZ."></label>
+        <label>Apresentador (opcional)<input id="vNome" placeholder="ASPIRANTE ARÊDES"></label>
         <label class="w">Legenda do post<textarea id="vPost"></textarea></label>
       </div>
-      <div class="actions"><button class="btn ghost" id="vIA" type="button">Gerar textos com IA a partir do release da aba</button></div>
+      <div class="actions"><button class="btn pri" id="vIA" type="button">Montar roteiro com IA a partir do release</button></div>
       <div class="msg" id="vIASt" role="status"></div>
     </section>
     <section class="card">
       <h2>2 · Fotos e takes, na ordem do vídeo</h2>
-      <p class="note">Use ↑ ↓ para definir a sequência. Na fala, digite o que foi dito no take (o navegador não transcreve o áudio): o texto vira legenda karaokê, 2 a 3 palavras por vez. Escreva *palavra* para destacá-la em cáqui claro.</p>
+      <p class="note">Cada foto vira uma cena com legenda numerada (ex.: <b>01 // ACIONAMENTO</b>, título e até 3 linhas de texto). Fotos deitadas entram numa faixa central com fundo desfocado da própria foto. Nos takes, digite a fala para virar legenda karaokê (o navegador não transcreve o áudio).</p>
       <label class="drop" id="dropVid"><input type="file" id="vMidia" multiple accept="image/*,video/*"><b>Adicionar fotos e vídeos</b><span>JPG, PNG, MP4, MOV</span></label>
       <div id="vLista"></div>
     </section>
     <section class="card">
       <h2>3 · Trilha e acabamento</h2>
-      <label>Trilha sonora livre de direitos autorais (opcional: YouTube Audio Library, Pixabay Music)<input type="file" id="vMus" accept="audio/*"></label>
-      <div class="g3">
-        <label class="chk"><input type="checkbox" id="vDin" checked> Cortes dinâmicos (punch-in)</label>
-        <label class="chk"><input type="checkbox" id="vMarca" checked> Marca d'água do brasão</label>
-        <label class="chk"><input type="checkbox" id="vSfx" checked> Impacto sonoro na abertura</label>
+      <p class="note">Sem arquivo de música, o site compõe uma trilha original no estilo escolhido, com impactos na entrada do brasão, do título, das cenas, da sequência rápida e do encerramento.</p>
+      <div class="fgrid">
+        <label class="w">Usar outra música (opcional, livre de direitos)<input type="file" id="vMus" accept="audio/*"></label>
+        <label>BPM da música enviada<input type="number" id="vBpm" min="60" max="190" step="1" placeholder="140"></label>
         <label>Resolução<select id="vRes"><option value="1080">1080×1920 (padrão)</option><option value="720">720×1280 (mais leve)</option></select></label>
+      </div>
+      <div class="g3">
+        <label class="chk"><input type="checkbox" id="vGiro" checked> Efeito giroflex</label>
+        <label class="chk"><input type="checkbox" id="vDin" checked> Zoom na batida</label>
+        <label class="chk"><input type="checkbox" id="vGlitch" checked> Flash e glitch nos cortes</label>
       </div>
     </section>
   </div>
@@ -869,348 +887,10 @@ $('baixar').addEventListener('click',async()=>{const b=await blobArte();baixar(`
 $('copImg').addEventListener('click',async()=>{try{const b=await blobArte();await navigator.clipboard.write([new ClipboardItem({'image/png':b})]);msg('arteSt','Imagem copiada: cole na conversa do WhatsApp.','ok')}catch(e){msg('arteSt','Este navegador não permite copiar imagens. Use Baixar imagem.','err')}});
 
 /* =========================================================
-   PRODUÇÃO DE VÍDEO
+   PRODUÇÃO DE VÍDEO: o motor fica em video.js (fórmula dos vídeos de operação do 34º BPM)
    ========================================================= */
-const PRE={
- destaque:{tit:'OCORRÊNCIA DE DESTAQUE',tag:'34º BPM // OCORRÊNCIA',obj:'Vídeo curto, factual e confiável que informe a população sobre uma ocorrência relevante atendida pelo 34º BPM, destacando a resposta rápida da tropa e o resultado alcançado (prisões, recuperação de bens, apoio às vítimas).',tom:'sóbrio, firme e informativo, sem sensacionalismo',trilha:'instrumental cinematográfica, com leve tensão no início (percussão grave, cordas em staccato, 100–120 BPM) que se resolve em tom de conquista no desfecho',cuid:'Desfoque rostos de vítimas, testemunhas, crianças, adolescentes e autores (salvo autorização formal), placas de veículos particulares e dados pessoais em documentos. Exiba armas e materiais apreendidos em plano fixo e informativo, nunca de forma espetacularizada.',hash:'#PMMG #34BPM #OcorrênciaDeDestaque #PresençaQueProtege #Ligue190',post:'O 34º BPM atuou com rapidez e deu uma resposta firme à ocorrência. Atitude suspeita? Ligue 190.'},
- folga:{tit:'POLICIAL MILITAR DE FOLGA',tag:'34º BPM // 24 HORAS POLICIAL',obj:'Vídeo curto que registre, com respeito e sobriedade, uma ocorrência envolvendo policial militar de folga, reforçando o compromisso permanente do policial com a sociedade e o apoio institucional à tropa.',tom:'respeitoso, sóbrio e humano',trilha:'instrumental reflexiva (piano + cordas suaves, 80–95 BPM), sem batidas agressivas',cuid:'Preserve a identidade do policial militar de folga (rosto desfocado, sem nome completo, número de polícia, lotação, residência ou família), salvo autorização expressa do militar e do Comando. Não exponha vítimas, autores nem menores.',hash:'#PMMG #34BPM #PolicialMilitar #CompromissoPermanente #PresençaQueProtege',post:'Mesmo de folga, o compromisso com a sociedade continua. A PMMG está ao lado de quem protege Minas.'},
- boas:{tit:'BOAS PRÁTICAS',tag:'34º BPM // CAPACITAÇÃO',obj:'Vídeo curto que valorize a capacitação e as boas práticas dos militares do 34º BPM, mostrando a busca contínua por excelência no serviço prestado à comunidade.',tom:'inspirador, profissional e motivador',trilha:'corporativa/inspiracional moderna (piano + sintetizador/cordas + batida eletrônica leve, 95–115 BPM), confiante e positiva',cuid:'Não exiba conteúdo de instrução reservado, telas de sistemas policiais, técnicas operacionais sigilosas nem dados pessoais de instrutores e instruendos sem autorização.',hash:'#PMMG #34BPM #BoasPráticas #Capacitação #PresençaQueProtege',post:'Capacitação contínua para servir cada vez melhor. O 34º BPM investe em quem protege a comunidade.'},
- comunitaria:{tit:'POLÍCIA E COMUNIDADE',tag:'34º BPM // POLÍCIA COMUNITÁRIA',obj:'Vídeo curto, alegre e acolhedor que mostre a aproximação entre o 34º BPM e a comunidade, reforçando a parceria e a sensação de segurança. Mensagem central: "Segurança se faz em parceria: Polícia Militar e comunidade."',tom:'próximo, caloroso e positivo',trilha:'instrumental leve e alegre (violão + palmas + batida suave, 100–120 BPM)',cuid:'Só exiba rostos de crianças e adolescentes com autorização dos responsáveis; caso contrário, desfoque. Evite placas de veículos e fachadas que identifiquem residências.',hash:'#PMMG #34BPM #PolíciaComunitária #RedeDeVizinhosProtegidos #SegurançaÉParceria',post:'Presença, diálogo e parceria: o 34º BPM perto de você. Atitude suspeita? Ligue 190.'},
- tco:{tit:'TERMO CIRCUNSTANCIADO',tag:'34º BPM // TCO',obj:'Vídeo curto e informativo que mostre a atuação preventiva do 34º BPM em infrações de menor potencial ofensivo resolvidas com a lavratura do Termo Circunstanciado de Ocorrência (TCO), reforçando a presença policial e a orientação ao cidadão.',tom:'objetivo, educativo e institucional',trilha:'instrumental de noticiário, discreta e firme (pulsação eletrônica, 100–115 BPM)',cuid:'Não identifique autores, vítimas nem testemunhas (rostos desfocados, sem nomes, placas ou endereços). Objetos apreendidos em plano fixo e informativo. Não trate o autor do fato como condenado: o TCO é encaminhado ao Juizado Especial Criminal.',hash:'#PMMG #34BPM #TCO #PresençaQueProtege #Ligue190',post:'Presença que previne: o 34º BPM atua também nas ocorrências de menor potencial ofensivo, com a lavratura do TCO no local. Atitude suspeita? Ligue 190.'},
- turno:{tit:'RESUMO DO TURNO',tag:'34º BPM // PASSAGEM DE TURNO',obj:'Vídeo curto que resuma, de forma clara e objetiva, as principais ocorrências do turno no 34º BPM, prestando contas à população.',tom:'objetivo, claro e institucional',trilha:'instrumental de noticiário (pulsação eletrônica e sintetizador, 105–120 BPM)',cuid:'Desfoque rostos de vítimas, testemunhas, menores e autores, placas de veículos particulares e dados pessoais.',hash:'#PMMG #34BPM #ResumoDoTurno #PresençaQueProtege #Ligue190',post:'Confira o resumo das principais ocorrências do turno no 34º BPM. Atitude suspeita? Ligue 190.'}
-};
-const VK='video-34bpm-v1';
-let V={tipo:'destaque',titulo:'',nome:'',tag:'',post:'',din:true,marca:true,sfx:true,res:'1080'};
-try{Object.assign(V,JSON.parse(localStorage.getItem(VK)||'{}'))}catch(e){}
-const VI=[];let vMus=null,vBlob=null,vSRT='',idSeq=0;
-$('vTipo').innerHTML=TIPO_IDS.map(t=>`<option value="${t}">${TIPOS[t].nome}</option>`).join('');
-function vPadrao(t){const P=PRE[t];return{titulo:P.tit,tag:P.tag,post:P.post+'\n\n'+P.hash}}
-if(!V.titulo){Object.assign(V,vPadrao(V.tipo))}
-const VMAP={vTipo:'tipo',vTitulo:'titulo',vNome:'nome',vTag:'tag',vPost:'post',vRes:'res'};
-function vCampos(){Object.entries(VMAP).forEach(([id,k])=>$(id).value=V[k]??'');$('vDin').checked=V.din;$('vMarca').checked=V.marca;$('vSfx').checked=V.sfx}
-const vSalvar=()=>{try{localStorage.setItem(VK,JSON.stringify(V))}catch(e){}};
-Object.entries(VMAP).forEach(([id,k])=>$(id).addEventListener('input',()=>{
-  const antes=V.tipo;V[k]=$(id).value;
-  if(k==='tipo'&&antes!==V.tipo){const a=vPadrao(antes),n=vPadrao(V.tipo);['titulo','tag','post'].forEach(c=>{if(!tr(V[c])||V[c]===a[c])V[c]=n[c]});vCampos()}
-  vSalvar();vComando();if(!RUN)vQuadro();
-}));
-[['vDin','din'],['vMarca','marca'],['vSfx','sfx']].forEach(([id,k])=>$(id).addEventListener('change',()=>{V[k]=$(id).checked;vSalvar();if(!RUN)vQuadro()}));
-$('vMus').addEventListener('change',()=>{vMus=$('vMus').files[0]||null;vComando()});
-
-const durDe=it=>it.kind==='img'?Math.max(.5,+it.dur||3):Math.max(.3,(+it.fim||it.total)-(+it.ini||0));
-$('vMidia').addEventListener('change',async e=>{
-  for(const f of arquivos(e)){
-    const url=URL.createObjectURL(f),base={id:++idSeq,url,nome:f.name,fala:'',cTit:'',cItens:'',rec:false,lt:false};
-    if(f.type.startsWith('image/')){try{VI.push({...base,kind:'img',img:await carregaImg(url),dur:3})}catch(err){URL.revokeObjectURL(url)}}
-    else if(f.type.startsWith('video/')||/\.(mp4|mov|m4v|webm)$/i.test(f.name)){
-      const v=document.createElement('video');v.preload='metadata';v.muted=true;v.src=url;
-      const d=await new Promise(ok=>{v.onloadedmetadata=()=>ok(v.duration);v.onerror=()=>ok(0)});
-      if(!d||!isFinite(d)){URL.revokeObjectURL(url);msg('vSt',`Não consegui abrir ${f.name} neste navegador.`,'err');continue}
-      VI.push({...base,kind:'vid',total:+d.toFixed(2),ini:0,fim:+d.toFixed(2),lt:!VI.some(x=>x.kind==='vid')&&!!tr(V.nome)});
-    }else URL.revokeObjectURL(url);
-  }
-  $('vMidia').value='';vLista();vComando();vQuadro();
-});
-function vLista(){
-  $('vLista').innerHTML=VI.map((it,i)=>`<div class="vitem">${it.kind==='img'?`<img class="mini" src="${it.url}" alt="">`:`<video class="mini" src="${it.url}#t=0.5" muted playsinline preload="metadata"></video>`}
-  <div><div class="vtop"><span class="tag">${i+1} · ${it.kind==='img'?'FOTO':'TAKE'}</span><b>${esc(it.nome)}</b><button type="button" data-vm="${i}.-1" aria-label="Subir">↑</button><button type="button" data-vm="${i}.1" aria-label="Descer">↓</button><button type="button" data-vx="${i}" aria-label="Remover">×</button></div>
-  <div class="g3">${it.kind==='img'?`<label>Duração (s)<input type="number" min="0.5" step="0.5" data-vi="${i}.dur" value="${it.dur}"></label>`:`<label>Início (s)<input type="number" min="0" step="0.1" max="${it.total}" data-vi="${i}.ini" value="${it.ini}"></label><label>Fim (s)<input type="number" min="0" step="0.1" max="${it.total}" data-vi="${i}.fim" value="${it.fim}"></label>`}</div>
-  <label>${it.kind==='img'?'Legenda na tela':'Fala do take (transcrição)'}<textarea data-vi="${i}.fala" placeholder="${it.kind==='img'?'Ex.: Equipe recupera *veículo* roubado':'Digite o que foi dito. *Palavra* = destaque cáqui'}">${esc(it.fala)}</textarea></label>
-  <div class="fgrid"><label>Cartela: título<input data-vi="${i}.cTit" value="${esc(it.cTit)}" placeholder="Ex.: DICA 1 | TRANQUE TUDO ou EMERGÊNCIA: 190"></label><label>Cartela: itens (separe por ;)<input data-vi="${i}.cItens" value="${esc(it.cItens)}" placeholder="Portas; Janelas; Portões"></label></div>
-  <div class="g3"><label class="chk"><input type="checkbox" data-vi="${i}.rec"${it.rec?' checked':''}> Moldura REC (B-roll)</label>${it.kind==='vid'?`<label class="chk"><input type="checkbox" data-vi="${i}.lt"${it.lt?' checked':''}> Nome do apresentador</label>`:''}</div></div></div>`).join('')||'<p class="note">Nenhuma mídia ainda. A abertura com o brasão e a vinheta final entram automaticamente.</p>';
-}
-$('vLista').addEventListener('input',e=>{const p=e.target.dataset.vi;if(!p)return;const[i,k]=p.split('.');const it=VI[+i];
-  if(e.target.type==='checkbox')it[k]=e.target.checked;else if(e.target.type==='number'){let v=parseFloat(e.target.value);if(isNaN(v))return;if(it.kind==='vid')v=Math.min(Math.max(0,v),it.total);it[k]=v}else it[k]=e.target.value;
-  vComando();if(!RUN)vQuadro(+i);
-});
-$('vLista').addEventListener('click',e=>{const m=e.target.dataset.vm,x=e.target.dataset.vx;
-  if(x!==undefined){URL.revokeObjectURL(VI[x].url);VI.splice(+x,1)}
-  if(m){const[i,d]=m.split('.').map(Number),j=i+d;if(j<0||j>=VI.length)return;[VI[i],VI[j]]=[VI[j],VI[i]]}
-  if(x!==undefined||m){vLista();vComando();vQuadro()}
-});
-
-/* --- desenho dos quadros (coordenadas em 1080×1920) --- */
-const AMAR='#E3CB86',NAVY='#373435',OURO='#A08F63';
-const ABERT=2.8;
-function quebra(x,t,max){const out=[];let r='';t.split(/\s+/).filter(Boolean).forEach(w=>{const n=r?r+' '+w:w;if(x.measureText(n).width>max&&r){out.push(r);r=w}else r=n});if(r)out.push(r);return out}
-function espac(x,v){if('letterSpacing' in x)x.letterSpacing=v}
-function vAbertura(x,t){
-  const g=x.createRadialGradient(540,820,40,540,820,1250);g.addColorStop(0,'#5a5350');g.addColorStop(.45,NAVY);g.addColorStop(1,'#141313');
-  x.fillStyle=g;x.fillRect(0,0,1080,1920);
-  x.globalAlpha=.06;x.fillStyle='#fff';for(let i=0;i<1920;i+=6)x.fillRect(0,i,1080,1);x.globalAlpha=1;
-  const p=Math.min(1,t/.6),e=1-Math.pow(1-p,3),s=.8+.2*e+t*.015;
-  if(LOGO){const lw=520*s,lh=lw*LOGO.height/LOGO.width;x.save();x.globalAlpha=p;x.shadowColor='rgba(160,143,99,.8)';x.shadowBlur=70;x.drawImage(LOGO,540-lw/2,800-lh/2,lw,lh);x.restore()}
-  const fl=Math.max(0,1-Math.abs(t-.55)/.22);if(fl>0){x.fillStyle=`rgba(255,255,255,${fl*.6})`;x.fillRect(0,0,1080,1920)}
-  if(t>.8){const a=Math.min(1,(t-.8)/.45);x.save();x.globalAlpha=a;x.textAlign='center';x.font=FT(800,96,'Teko');espac(x,'6px');
-    const ls=quebra(x,up(V.titulo)||'34º BPM',940);let y=1260+(1-a)*30;ls.forEach((l,i)=>{x.fillStyle=i===0?'#fff':'#D9D2C1';x.fillText(l,540,y);y+=100});
-    espac(x,'0px');x.fillStyle=OURO;x.fillRect(540-170*a,y-62,340*a,5);
-    x.font=FT(700,34);x.fillStyle='#D9D2C1';espac(x,'8px');x.fillText('34º BPM · PMMG',540,y);espac(x,'0px');x.restore()}
-}
-function chunks(fala){
-  const ws=String(fala||'').split(/\s+/).filter(Boolean).map(w=>({t:w.replace(/\*/g,''),k:/\*/.test(w)||(/\p{Lu}{2,}/u.test(w)&&w===w.toUpperCase())}));
-  const out=[];let c=[];ws.forEach(w=>{c.push(w);const len=c.reduce((s,z)=>s+z.t.length,0);if(c.length>=3||(c.length>=2&&len>14)){out.push(c);c=[]}});if(c.length)out.push(c);return out;
-}
-function tempos(ch,dur){const a=.15,b=Math.max(a+.2,dur-.15),tot=ch.reduce((s,c)=>s+c.reduce((q,w)=>q+w.t.length+2,0),0)||1;let t=a;return ch.map(c=>{const d=(b-a)*c.reduce((q,w)=>q+w.t.length+2,0)/tot;const r=[t,t+d];t+=d;return r})}
-function vLegenda(x,it,t,dur){
-  const ch=chunks(it.fala);if(!ch.length)return;const tm=tempos(ch,dur);const i=tm.findIndex(([a,b])=>t>=a&&t<b);if(i<0)return;
-  const c=ch[i],pop=Math.min(1,(t-tm[i][0])/.12),sc=.88+.12*pop;
-  x.save();x.font=FT(900,80,'Rawline');const ws=c.map(w=>({...w,u:w.t.toUpperCase()}));const sp=x.measureText(' ').width;
-  let lines=[[]],lw=[0];ws.forEach(w=>{const m=x.measureText(w.u).width;const L=lines.length-1;if(lw[L]+m>960&&lines[L].length){lines.push([]);lw.push(0)}const K=lines.length-1;lines[K].push({...w,m});lw[K]+=m+sp});
-  x.translate(540,1480);x.scale(sc,sc);x.shadowColor='rgba(0,0,0,.7)';x.shadowBlur=18;x.shadowOffsetY=4;x.textBaseline='middle';
-  lines.forEach((ln,li)=>{let xx=-(lw[li]-sp)/2;const y=(li-(lines.length-1)/2)*92;ln.forEach(w=>{x.fillStyle=w.k?AMAR:'#fff';x.fillText(w.u,xx,y);xx+=w.m+sp})});
-  x.restore();
-}
-function vCartela(x,it,t,dur){
-  const tit=tr(it.cTit);if(!tit||t<.5||t>dur-.15)return;
-  const p=Math.min(1,(t-.5)/.3),e=1-Math.pow(1-p,3),itens=tr(it.cItens).split(';').map(s=>s.trim()).filter(Boolean);
-  x.save();x.globalAlpha=e;x.translate(0,(1-e)*50);
-  if(!itens.length&&/190/.test(tit)){
-    x.fillStyle='rgba(55,52,53,.93)';x.fillRect(110,520,860,700);x.fillStyle=AMAR;x.fillRect(110,520,860,110);
-    x.fillStyle='#000';x.textAlign='center';x.font=FT(900,58,'Rawline');x.fillText(up(tit.replace(/:?\s*190/,''))||'EMERGÊNCIA',540,598);
-    x.fillStyle=AMAR;x.font=FT(900,300,'Rawline');x.fillText('190',540,960);
-    x.font=FT(700,40);x.fillStyle='#fff';x.fillText('☎  LIGUE E DENUNCIE',540,1060);
-    if(LOGO){const lw=90,lh=lw*LOGO.height/LOGO.width;x.drawImage(LOGO,540-lw/2,1095,lw,lh)}
-    x.restore();return}
-  x.font=FT(800,42,'Rawline');const rows=[];itens.forEach(s=>quebra(x,s.toUpperCase(),680).forEach((l,j)=>rows.push({l,ini:j===0})));
-  const h=110+30+rows.length*62+(rows.length?20:0),y0=560;
-  x.fillStyle='rgba(55,52,53,.92)';x.fillRect(90,y0,900,h);x.fillStyle=AMAR;x.fillRect(90,y0,900,110);
-  x.fillStyle='#000';x.font=FT(900,50,'Rawline');const tl=quebra(x,up(tit),840);x.font=FT(900,tl.length>1?38:50,'Rawline');
-  tl.slice(0,2).forEach((l,i)=>x.fillText(l,124,y0+(tl.length>1?48+i*44:72)));
-  let y=y0+110+30+42;rows.forEach(r=>{if(r.ini){x.fillStyle=AMAR;x.font=FT(900,46,'Rawline');x.fillText('✓',130,y)}x.fillStyle='#fff';x.font=FT(800,42,'Rawline');x.fillText(r.l,200,y);y+=62});
-  x.restore();
-}
-function vRec(x,tAbs){
-  x.save();const g=x.createRadialGradient(540,960,500,540,960,1200);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.55)');x.fillStyle=g;x.fillRect(0,0,1080,1920);
-  x.strokeStyle='rgba(255,255,255,.9)';x.lineWidth=4;const m=56,L=70;
-  [[m,m,1,1],[1080-m,m,-1,1],[m,1920-m,1,-1],[1080-m,1920-m,-1,-1]].forEach(([a,b,sx,sy])=>{x.beginPath();x.moveTo(a,b+sy*L);x.lineTo(a,b);x.lineTo(a+sx*L,b);x.stroke()});
-  if(Math.floor(tAbs*2)%2===0){x.fillStyle='#e0262f';x.beginPath();x.arc(112,128,13,0,7);x.fill()}
-  x.fillStyle='#fff';x.font=FT(700,38);x.textBaseline='middle';x.fillText('REC',136,130);
-  const f=Math.floor(tAbs*30)%30,s=Math.floor(tAbs),tc=[Math.floor(s/3600),Math.floor(s/60)%60,s%60,f].map(v=>String(v).padStart(2,'0')).join(':');
-  x.textAlign='right';x.font=FT(600,32,'Rawline');x.fillText(tc,1080-100,130);
-  x.textAlign='center';x.font=FT(600,26);espac(x,'7px');x.globalAlpha=.9;x.fillText(up(V.tag),540,1920-100);espac(x,'0px');x.restore();
-}
-function vMarca(x,rec){if(!V.marca||!LOGO)return;const lw=96,lh=lw*LOGO.height/LOGO.width;x.save();x.globalAlpha=.35;x.drawImage(LOGO,rec?540-lw/2:1080-lw-50,rec?70:60,lw,lh);x.restore()}
-function vLT(x,t){
-  const nome=up(V.nome);if(!nome||t>4.6)return;const p=Math.min(1,t/.4),q=t>4.2?1-(t-4.2)/.4:1,e=(1-Math.pow(1-p,3))*q;
-  x.save();x.globalAlpha=Math.max(0,q);const X=-780+840*e;x.fillStyle='rgba(55,52,53,.94)';x.fillRect(X,1150,780,150);x.fillStyle=OURO;x.fillRect(X+780-10,1150,10,150);x.fillRect(X,1150,780,4);x.fillRect(X,1296,780,4);
-  x.fillStyle='#fff';x.font=FT(800,56,'Teko');x.fillText(nome,X+90,1222);x.fillStyle='#D9D2C1';x.font=FT(700,30);x.fillText('34º BPM – PMMG',X+90,1268);x.restore();
-}
-function vQuadroItem(x,it,el,t,dur,tAbs){
-  x.fillStyle='#000';x.fillRect(0,0,1080,1920);
-  let z=1,px=.5,py=.5;
-  if(it.kind==='img'){const k=t/dur;z=1.04+.1*k;px=.5+.08*(k-.5)*(it.id%2?1:-1)}
-  else if(V.din){const n=Math.floor(t/2.4);z=n%2?1.09:1;py=n%3===2?.42:.5}
-  cover(x,el,0,0,1080,1920,z,px,py);
-  if(it.rec)vRec(x,tAbs);
-  vMarca(x,it.rec);
-  if(it.lt)vLT(x,t);
-  vCartela(x,it,t,dur);vLegenda(x,it,t,dur);
-}
-function vQuadro(idx){
-  const c=$('vc'),x=c.getContext('2d');x.setTransform(c.width/1080,0,0,c.width/1080,0,0);
-  if(idx===undefined||!VI[idx]){vAbertura(x,2.2);return}
-  const it=VI[idx];if(it.kind==='img'){const d=durDe(it);vQuadroItem(x,it,it.img,d*.5,d,0)}
-  else{const v=document.createElement('video');v.muted=true;v.src=it.url;v.currentTime=(+it.ini||0)+.3;v.onseeked=()=>vQuadroItem(x,it,v,.3+1.2,durDe(it),0)}
-}
-
-/* --- motor de gravação --- */
-let RUN=null;
-const mimeVid=()=>{for(const m of['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4;codecs=avc1,mp4a','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'])if(window.MediaRecorder&&MediaRecorder.isTypeSupported(m))return m;return ''};
-function sfx(ac,bus){
-  const t=ac.currentTime,n=ac.createBuffer(1,Math.floor(ac.sampleRate*.7),ac.sampleRate),d=n.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length);
-  const s=ac.createBufferSource();s.buffer=n;const f=ac.createBiquadFilter();f.type='bandpass';f.Q.value=.8;f.frequency.setValueAtTime(300,t);f.frequency.exponentialRampToValueAtTime(3500,t+.5);
-  const g=ac.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.45,t+.35);g.gain.exponentialRampToValueAtTime(.0001,t+.65);s.connect(f).connect(g).connect(bus);s.start(t);
-  const o=ac.createOscillator();o.frequency.setValueAtTime(120,t+.52);o.frequency.exponentialRampToValueAtTime(38,t+1.4);const g2=ac.createGain();g2.gain.setValueAtTime(.0001,t+.5);g2.gain.exponentialRampToValueAtTime(.9,t+.55);g2.gain.exponentialRampToValueAtTime(.0001,t+1.5);o.connect(g2).connect(bus);o.start(t+.5);o.stop(t+1.6);
-}
-const laco=fn=>new Promise(ok=>{const p=()=>{if(RUN.stop||fn()===false)return ok();requestAnimationFrame(p)};p()});
-const esperaEv=(el,ev)=>new Promise(ok=>{const f=()=>{el.removeEventListener(ev,f);ok()};el.addEventListener(ev,f)});
-function vSegs(){return[{k:'ab',dur:ABERT},...VI.map(it=>({k:it.kind,it,dur:durDe(it)})),{k:'fech',dur:4.93}]}
-function srt(){
-  const f=s=>{const ms=Math.round(s*1000),h=Math.floor(ms/36e5),m=Math.floor(ms/6e4)%60,se=Math.floor(ms/1000)%60;return `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(se).padStart(2,'0')},${String(ms%1000).padStart(3,'0')}`};
-  let t=ABERT,n=0,out=[];VI.forEach(it=>{const d=durDe(it),ch=chunks(it.fala);tempos(ch,d).forEach(([a,b],i)=>out.push(`${++n}\n${f(t+a)} --> ${f(t+b)}\n${ch[i].map(w=>w.t.toUpperCase()).join(' ')}\n`));t+=d});return out.join('\n');
-}
-async function vRodar(gravar){
-  if(RUN)return;
-  const c=$('vc'),W=V.res==='720'?720:1080;c.width=W;c.height=W*16/9;const x=c.getContext('2d');x.setTransform(W/1080,0,0,W/1080,0,0);
-  const segs=vSegs(),total=segs.reduce((s,g)=>s+g.dur,0);
-  RUN={stop:false};$('vParar').classList.remove('hidden');$('vGerar').disabled=$('vPrev').disabled=true;$('vProg').classList.remove('hidden');$('vProg').value=0;
-  let ac,rec,chunksRec=[],mus=null,musG=null,ok=false;
-  try{
-    await fontes;
-    ac=new (window.AudioContext||window.webkitAudioContext)();await ac.resume();
-    const dest=ac.createMediaStreamDestination(),bus=ac.createGain();bus.connect(dest);bus.connect(ac.destination);
-    if(vMus){mus=new Audio(URL.createObjectURL(vMus));mus.loop=true;const ms=ac.createMediaElementSource(mus);musG=ac.createGain();musG.gain.value=.3;ms.connect(musG).connect(bus)}
-    const duck=v=>musG&&musG.gain.setTargetAtTime(v,ac.currentTime,.15);
-    if(gravar){
-      if(!window.MediaRecorder||!c.captureStream)throw new Error('Este navegador não grava vídeo. Use o Chrome ou o Edge no computador.');
-      const mt=mimeVid(),st=new MediaStream([...c.captureStream(30).getVideoTracks(),...dest.stream.getAudioTracks()]);
-      rec=new MediaRecorder(st,mt?{mimeType:mt,videoBitsPerSecond:W>720?9e6:5e6,audioBitsPerSecond:160000}:{});rec.ondataavailable=e=>{if(e.data.size)chunksRec.push(e.data)};rec.start(1000);
-    }
-    if(mus)mus.play().catch(()=>{});
-    let base=0;const prog=t=>{$('vProg').value=Math.min(1,(base+t)/total);};
-    for(const s of segs){
-      if(RUN.stop)break;
-      if(s.k==='ab'){if(V.sfx)sfx(ac,bus);duck(.32);const t0=performance.now();await laco(()=>{const t=(performance.now()-t0)/1000;if(t>=s.dur)return false;vAbertura(x,t);prog(t)})}
-      else if(s.k==='img'){duck(.3);const t0=performance.now();await laco(()=>{const t=(performance.now()-t0)/1000;if(t>=s.dur)return false;vQuadroItem(x,s.it,s.it.img,t,s.dur,base+t);prog(t)})}
-      else{
-        const v=document.createElement('video');v.playsInline=true;v.preload='auto';v.src=s.k==='fech'?'fechamento.mp4':s.it.url;
-        await esperaEv(v,'loadedmetadata');const ini=s.k==='fech'?0:(+s.it.ini||0),fim=s.k==='fech'?v.duration:Math.min(v.duration,+s.it.fim||v.duration);
-        if(ini>0){v.currentTime=ini;await esperaEv(v,'seeked')}
-        const src=ac.createMediaElementSource(v),g=ac.createGain();src.connect(g).connect(bus);
-        if(s.k==='fech'){duck(0)}else duck(.07);
-        await v.play();
-        await laco(()=>{const t=v.currentTime-ini;if(v.ended||v.currentTime>=fim-.02)return false;
-          if(s.k==='fech'){x.fillStyle='#000';x.fillRect(0,0,1080,1920);cover(x,v,0,0,1080,1920)}else vQuadroItem(x,s.it,v,t,fim-ini,base+t);prog(t)});
-        v.pause();src.disconnect();
-      }
-      base+=s.dur;
-    }
-    ok=!RUN.stop;
-    if(mus)mus.pause();
-    if(rec){await new Promise(r=>{rec.onstop=r;rec.stop()});
-      if(ok&&chunksRec.length){vBlob=new Blob(chunksRec,{type:rec.mimeType||'video/webm'});vSRT=srt();const o=$('vOut');if(o.src)URL.revokeObjectURL(o.src);o.src=URL.createObjectURL(vBlob);o.classList.remove('hidden');$('vOutAc').classList.remove('hidden');
-        msg('vSt',`Vídeo pronto (${/mp4/.test(vBlob.type)?'MP4':'WebM'}, ${(vBlob.size/1048576).toFixed(1)} MB). Confira e baixe.`,'ok')}}
-    if(!gravar)msg('vSt',ok?'Pré-visualização concluída.':'Pré-visualização interrompida.');
-    if(gravar&&!ok)msg('vSt','Gravação interrompida.');
-  }catch(e){msg('vSt',e.message||'Não foi possível gerar o vídeo.','err');try{rec&&rec.state!=='inactive'&&rec.stop()}catch(_){}}
-  finally{if(mus)mus.pause();try{ac&&ac.close()}catch(_){}RUN=null;$('vParar').classList.add('hidden');$('vGerar').disabled=$('vPrev').disabled=false;$('vProg').classList.add('hidden')}
-}
-$('vPrev').addEventListener('click',()=>{msg('vSt','Pré-visualizando com áudio…');vRodar(false)});
-$('vGerar').addEventListener('click',()=>{if(!VI.length){msg('vSt','Adicione ao menos uma foto ou take.','err');return}msg('vSt','Gravando em tempo real… mantenha esta aba visível.');vRodar(true)});
-$('vParar').addEventListener('click',()=>{if(RUN)RUN.stop=true});
-$('vBaixar').addEventListener('click',()=>{if(vBlob)baixar(`video-34bpm-${V.tipo}-${slug(V.titulo)||'reels'}.${/mp4/.test(vBlob.type)?'mp4':'webm'}`,vBlob,'vSt')});
-const copia=async(t,ok)=>{try{await navigator.clipboard.writeText(t);msg('vSt',ok,'ok')}catch(e){msg('vSt','Não foi possível copiar automaticamente.','err')}};
-$('vSrt').addEventListener('click',()=>copia(vSRT||srt(),'Legendas .srt copiadas: cole em um arquivo de texto com extensão .srt.'));
-$('vCopPost').addEventListener('click',()=>copia(V.post,'Legenda do post copiada.'));
-$('vCopCmd').addEventListener('click',()=>copia($('vCmd').value,'Comando copiado.'));
-
-/* --- comando adaptado --- */
-function vComando(){
-  const P=PRE[V.tipo],ap=tr(V.nome),tot=ABERT+VI.reduce((s,i)=>s+durDe(i),0)+4.93;
-  const mat=VI.map((it,i)=>`${i+2}. ${it.kind==='vid'?'Take':'Foto'} ${i+1} – "${it.nome}" (~${durDe(it).toFixed(1).replace('.0','')} s${it.kind==='vid'&&(it.ini>0||it.fim<it.total)?`, usar de ${it.ini}s a ${it.fim}s`:''})${it.rec?': B-roll com moldura REC':''}${it.lt?': primeira aparição do apresentador (lower third)':''}.`);
-  const rot=VI.filter(it=>tr(it.fala)||tr(it.cTit)).map(it=>`${it.kind==='vid'?'Take':'Foto'} ${VI.indexOf(it)+1}: ${tr(it.fala)?`"${tr(it.fala).replace(/\*([^*]+)\*/g,(m,a)=>a.toUpperCase())}"`:'(sem fala)'}${tr(it.cTit)?` | TELA: ${tr(it.cTit)}${tr(it.cItens)?' → '+tr(it.cItens).split(';').map(s=>'✓ '+s.trim()).join(' '):''}`:''}`);
-  const txt=`# PAPEL
-Você é um editor de vídeo sênior, especialista em comunicação institucional de forças de segurança pública, com domínio de edição para Reels/Instagram (9:16), legendagem dinâmica, motion graphics, trilha sonora e identidade visual militar. Edite o vídeo institucional "${up(V.titulo)}" (${TIPOS[V.tipo].nome}) da Polícia Militar de Minas Gerais (PMMG), 34º Batalhão de Polícia Militar${ap?`, apresentado por ${ap}`:''}.
-
-# OBJETIVO
-${P.obj} Tom: ${P.tom}. Lema: "Segurança e Paz".
-
-# MATERIAL (usar nesta ordem)
-1. ESCUDO_34_BPM.png: brasão da unidade (abertura).
-${mat.length?mat.join('\n'):'2. [Adicione fotos e takes na aba Produção de vídeo]'}
-${VI.length+2}. fechamento.mp4 (~5 s): vinheta oficial "PMMG 251 anos – A força do povo mineiro". OBRIGATÓRIA no final, íntegra, sem alterações.
-
-# REFERÊNCIA DE ESTILO
-- Base: talking head/fotos com legendas karaokê, cartelas informativas e ritmo de conversa.
-- Dinamismo: cortes frequentes (novo plano, zoom ou reenquadramento a cada 1,5–3 s), intercalando fala e B-roll.
-- Acabamento cinematográfico: moldura de câmera "REC" nos trechos de B-roll.
-a) LEGENDAS KARAOKÊ: 2 a 3 palavras por vez, CAIXA ALTA, em Rawline Black (fonte institucional da PMMG; na falta, Arial Black), brancas com sombra suave, centralizadas no terço inferior (acima da interface do Instagram). Palavra-chave de cada frase em cáqui claro (#E3CB86), derivado do cáqui institucional.
-b) CARTELAS: caixa preta institucional (#373435, ~92% de opacidade) com faixa de título cáqui claro (#E3CB86) e texto preto em caixa alta; corpo em branco com ícones de check cáqui. Entrada com slide/pop curto (~0,3 s), no terço médio, sem cobrir rostos.
-c) MOLDURA "REC" nos B-rolls: ponto vermelho "● REC" no canto superior esquerdo, timecode no superior direito, cantoneiras brancas finas e, no rodapé, "${up(V.tag)}" em fonte pequena e espaçada.
-d) TÍTULOS: Teko Bold (fonte institucional da PMMG), caixa alta, branco + cáqui (#A08F63), com uma linha fina cáqui abaixo.
-e) Movimento: punch-ins de 5–15% nas palavras de ênfase, ken burns leve nas fotos e no B-roll. Nada de transições chamativas.
-
-# REGRA PRINCIPAL SOBRE AS FALAS
-TRANSCREVA o áudio de cada take antes de editar: o áudio gravado é a fonte oficial para legendas e cartelas. O roteiro abaixo serve só como referência de intenção, ênfases e textos de tela. Nunca crie falas, narração artificial ou informações que não foram gravadas ou que não constam do REDS/release.
-
-# ROTEIRO DE REFERÊNCIA
-${rot.length?rot.join('\n'):'(Sem falas cadastradas: use apenas as legendas e cartelas indicadas e as informações do release.)'}
-(MAIÚSCULAS = ênfase → destacar em cáqui claro na legenda karaokê.)
-
-# CUIDADOS ESPECÍFICOS DESTE TIPO DE OCORRÊNCIA
-${P.cuid}
-Se uma informação do roteiro não estiver no material gravado ou no release, a cartela correspondente NÃO entra.
-
-# ESPECIFICAÇÕES TÉCNICAS
-- Vertical 9:16, 1080×1920, 30 fps, MP4 (H.264 + AAC).
-- Respeite o metadado de rotação dos takes: exiba-os na vertical correta, sem distorção.
-- Duração final estimada: ${Math.round(tot)} s (ideal entre 30 e 60 s), incluindo abertura e vinheta.
-
-# ESTRUTURA
-1. ABERTURA (2–3 s): fundo preto institucional (#373435) com textura sutil e brilho cáqui (#A08F63), conforme o Manual de Identidade Visual da PMMG. Brasão do 34º BPM com flash de luz e leve zoom-in, com impacto sonoro (whoosh + hit grave). Título "${up(V.titulo)}" no estilo (d). Corte seco para o primeiro item no primeiro tempo forte da música.
-2. CORPO: itens 2 a ${VI.length+1} na ordem acima. Corte respirações, hesitações, erros e finais mortos; cortes no ritmo da música. Liberdade para encurtar trechos dentro de cada take e usar fotos/B-roll sobre falas, se reforçar a mensagem.
-3. ENCERRAMENTO: ${/190/.test(VI.map(i=>i.cTit).join(' '))?'cartela "EMERGÊNCIA: 190" e, em seguida, ':''}corte ou fade rápido para a vinheta fechamento.mp4, completa. A trilha termina ou se funde com o áudio da vinheta.
-
-# TRILHA SONORA
-- ${P.trilha}. Sem letra e sem pausas: a música corre do brasão até a vinheta.${vMus?`\n- Trilha fornecida: "${vMus.name}" (confirme que é livre de direitos).`:''}
-- SOMENTE música livre de direitos autorais (YouTube Audio Library, Pixabay Music ou biblioteca licenciada).
-- Mixagem: voz em primeiro lugar. Música a -20/-24 dB sob a fala (ducking), subindo para cerca de -12 dB na abertura e nos trechos sem fala. SFX sutis (whoosh/pop) na entrada das cartelas.
-- Voz: normalizar (-14 LUFS), reduzir vento e ruído e equalizar para clareza; igualar o volume entre os takes.
-
-# COR E ACABAMENTO
-Uniformize exposição e balanço de branco entre os itens; look levemente contrastado, com pele natural. No B-roll com moldura REC, leve grão e vinheta. Estabilização leve onde houver tremor. Marca d'água do brasão no canto superior (30–40% de opacidade).
-
-# RESTRIÇÕES
-Não alterar o brasão nem a vinheta final; não usar música com direitos autorais, memes, efeitos cômicos ou emojis; não inventar falas nem informações; manter a linguagem institucional da PMMG. ${P.cuid}
-
-# ENTREGA
-1. Vídeo final MP4, 1080×1920.
-2. Arquivo .srt das legendas.
-3. Legenda do post: "${tr(V.post).replace(/\n+/g,' ')}"
-4. Decupagem com os tempos de início e fim usados de cada item e a transcrição final das falas.`;
-  CMD.auto=txt;
-  if(!CMD.custom)$('vCmd').value=txt;
-  $('vCmdInfo').textContent=CMD.custom?'Comando personalizado: mudanças nos campos e nas mídias não alteram mais este texto. Use “Voltar ao automático” para recomeçar a partir dos campos.':'Comando automático: acompanha o tipo, os campos e as mídias. Edite à mão ou peça um ajuste à IA.';
-}
-const CMD={auto:'',custom:false,hist:[]};
-function cmdMuda(novo,origem){CMD.hist.push({v:$('vCmd').value,custom:CMD.custom});if(CMD.hist.length>20)CMD.hist.shift();$('vCmd').value=novo;CMD.custom=true;$('vDesf').disabled=false;vComando();if(origem)msg('vAjSt',origem,'ok')}
-$('vCmd').addEventListener('focus',()=>{CMD.antesEd=$('vCmd').value});
-$('vCmd').addEventListener('input',()=>{if(!CMD.custom){CMD.hist.push({v:CMD.antesEd??CMD.auto,custom:false});$('vDesf').disabled=false}CMD.custom=true;vComando()});
-$('vDesf').addEventListener('click',()=>{const h=CMD.hist.pop();if(!h)return;CMD.custom=h.custom;$('vCmd').value=h.v;$('vDesf').disabled=!CMD.hist.length;vComando();if(!CMD.custom)$('vCmd').value=CMD.auto;msg('vAjSt','Alteração desfeita.')});
-$('vRest').addEventListener('click',()=>{if(!CMD.custom)return msg('vAjSt','O comando já está no automático.');CMD.hist.push({v:$('vCmd').value,custom:true});$('vDesf').disabled=false;CMD.custom=false;vComando();msg('vAjSt','Comando refeito a partir dos campos. Use Desfazer para recuperar a versão personalizada.')});
-$('vSug').addEventListener('click',e=>{if(!e.target.classList.contains('sug'))return;const p=$('vPed'),t=e.target.textContent;p.value=tr(p.value)?tr(p.value).replace(/[.;]?$/,'; ')+t.toLowerCase():t;p.focus()});
-$('vAjIA').addEventListener('click',async()=>{
-  const ped=tr($('vPed').value);if(!ped){msg('vAjSt','Escreva o que você quer mudar no comando, ou toque em uma sugestão.','err');return}
-  const b=$('vAjIA');b.disabled=true;msg('vAjSt','A IA está ajustando o comando…');
-  try{
-    const rel=texto(V.tipo),temRel=!/NATUREZA DA OCORRÊNCIA|TÍTULO DA/.test(rel.split('\n')[0]);
-    const p=`Você é um diretor de vídeo e engenheiro de prompt da comunicação do 34º BPM da Polícia Militar de Minas Gerais. Abaixo está um comando de edição de vídeo (prompt para um editor ou IA de edição). Reescreva-o aplicando o pedido do usuário.
-
-PEDIDO DO USUÁRIO:
-"""
-${ped}
-"""
-
-REGRAS
-- Aplique o pedido de forma completa e coerente em todas as seções afetadas (objetivo, material, estrutura, duração, trilha, cartelas, entrega etc.). Mantenha intactas as partes que o pedido não muda.
-- Preserve a estrutura de seções com títulos "# SEÇÃO" e a linguagem institucional da PMMG.
-- Regras que nunca podem sair, mesmo se o pedido sugerir o contrário: vinheta fechamento.mp4 obrigatória, íntegra e no final; brasão do 34º BPM sem alterações; música apenas livre de direitos autorais; não inventar falas, narração artificial nem informações que não estejam no material ou no release; preservar a identidade de vítimas, menores, autores e do policial de folga conforme os cuidados do tipo de ocorrência. Se o pedido conflitar com essas regras, mantenha a regra e explique no campo "nota".
-- Use apenas fatos do release, quando houver.
-- Responda APENAS com JSON: {"comando":"o comando completo reescrito, em texto puro com quebras de linha","nota":"uma frase curta em português resumindo o que mudou (e qualquer pedido não atendido, com o motivo)"}
-
-TIPO DE OCORRÊNCIA: ${TIPOS[V.tipo].nome}
-${temRel?`RELEASE DA OCORRÊNCIA (referência de fatos):\n"""\n${rel}\n"""\n`:''}
-COMANDO ATUAL:
-"""
-${$('vCmd').value}
-"""`;
-    const o=json(await pedirIA(p,[],'vAjSt'));
-    if(typeof o.comando!=='string'||o.comando.trim().length<200)throw new Error('A IA não devolveu um comando completo. Tente reformular o pedido.');
-    cmdMuda(o.comando.trim(),'Comando ajustado. '+(typeof o.nota==='string'?o.nota:'')+' Use Desfazer se não gostar.');
-    $('vPed').value='';
-  }catch(e){msg('vAjSt',(e&&e.code==='rate_limited')?'Muitos pedidos seguidos. Aguarde um minuto.':(e.message||'Não foi possível ajustar o comando.'),'err')}
-  b.disabled=false;
-});
-function vAtualiza(){vCampos();vLista();vComando();vQuadro()}
-$('vIA').addEventListener('click',async()=>{
-  const b=$('vIA'),rel=texto(V.tipo);if(!tr(rel)||/NATUREZA DA OCORRÊNCIA|TÍTULO DA/.test(rel.split('\n')[0])&&rel.length<200){msg('vIASt',`Preencha primeiro o release na aba ${TIPOS[V.tipo].nome}.`,'err');return}
-  b.disabled=true;msg('vIASt','Gerando textos…');
-  try{
-    const fotos=VI.map((it,i)=>({n:i+1,tipo:it.kind==='img'?'foto':'take',tem:!!tr(it.fala)}));
-    const p=`Você produz vídeos Reels institucionais do 34º BPM da PMMG. A partir do release abaixo (tipo: ${TIPOS[V.tipo].nome}), gere textos para o vídeo. Tom: ${PRE[V.tipo].tom}. ${PRE[V.tipo].cuid}
-Use apenas fatos do release; não cite nomes de vítimas, autores, menores nem do policial de folga. Sem emojis.
-Responda APENAS com JSON: {"titulo":"título de abertura em CAIXA ALTA, até 5 palavras","post":"legenda do post com 2 a 3 frases, terminando com as hashtags ${PRE[V.tipo].hash}","legendas":[uma legenda curta (até 9 palavras, marque 1 palavra-chave entre *asteriscos*) para cada item da lista ${JSON.stringify(fotos)}, na mesma ordem; para itens com tem=true devolva ""]}
-RELEASE:
-"""
-${rel}
-"""`;
-    const o=json(await pedirIA(p,[],'vIASt'));
-    if(o.titulo)V.titulo=up(o.titulo);if(o.post)V.post=tr(o.post);
-    if(Array.isArray(o.legendas))VI.forEach((it,i)=>{if(!tr(it.fala)&&typeof o.legendas[i]==='string')it.fala=o.legendas[i].trim()});
-    vSalvar();vAtualiza();msg('vIASt','Textos gerados. Revise antes de gravar.','ok');
-  }catch(e){msg('vIASt',e.message||'Não foi possível gerar os textos.','err')}
-  b.disabled=false;
-});
+window.__R34={$,esc,up,tr,msg,cover,carregaImg,arquivos,slug,baixar,texto,TIPOS,TIPO_IDS,json,pedirIA,fontes};
+function vAtualiza(){if(window.__V34)window.__V34.atualiza()}
 
 /* =========================================================
    VÁRIOS REDS DE UMA VEZ (TCO e passagem do turno)
@@ -1421,7 +1101,7 @@ if(window.F34){
     {sel:'#conf',titulo:'Conferência automática',texto:'Antes de enviar, o Gerador aponta CPF, RG, placa, nome de menor, REDS fora do formato, campos vazios e REDS já enviado.'},
     {sel:'#histCard',titulo:'Histórico e estatística',texto:'Todo release copiado ou enviado fica registrado. Dá para reabrir, corrigir ou apagar, e copiar o resumo do mês para o Comando.'},
     {sel:'[data-f34-acess]',titulo:'Acessibilidade',texto:'Letra maior, alto contraste e o 🔊 para ouvir o release antes de enviar.'}]);
-  const nov=F34.novidades('releases34-novidades','10/12/2026',[
+  const nov=F34.novidades('releases34-novidades','19/12/2026',['<b>Vídeo no padrão das operações do 34º BPM</b>: brasão com flash, título na batida, cenas com legenda numerada, giroflex, sequência rápida, “Segurança e Paz” e trilha original gerada no próprio site.', '<b>Vídeo do iPhone</b> (HEVC) agora aparece no vídeo gerado no iPhone.', '<b>🎖️ Propor recompensa</b>: leva a ocorrência para a Proposta de Recompensa.', 
     '<b>Aba TCO</b> nos dois modelos (detalhado e resumo do turno).',
     '<b>Conferência antes de enviar</b>: CPF, RG, placa, nome de menor, endereço residencial, REDS fora do formato, campos vazios e REDS duplicado.',
     '<b>Histórico</b> dos releases copiados ou enviados, com busca, reabrir para corrigir e <b>apagar</b> (o último, os de hoje ou um a um).',
@@ -1430,7 +1110,7 @@ if(window.F34){
     '<b>Desfoque de rostos</b> automático no próprio aparelho e desfoque à mão (✎) para placas e documentos.',
     '<b>Estatística do mês</b> por fração, com resumo pronto para o Comando.',
     '<b>Identidade visual da PMMG</b>, acessibilidade (Aa) e leitura em voz (🔊).']);
-  setTimeout(()=>{if(tour())F34.LS.set('releases34-novidades','10/12/2026');else nov()},700);
+  setTimeout(()=>{if(tour())F34.LS.set('releases34-novidades','19/12/2026');else nov()},700);
 }
 hLista();
 /* rascunho enviado pelo Sistema APF (mesmo endereço) */
@@ -1447,5 +1127,7 @@ document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',ba
 aba(tipo);barra();
 }
 </script>
+<script src="video.js"></script>
+<script src="integracoes.js"></script>
 </body>
 </html>
