@@ -8,12 +8,34 @@
   A.fecharJanela = function () { $('#janela').hidden = true; $('#janela-corpo').innerHTML = ''; if (A._aoFecharJanela) { A._aoFecharJanela(); A._aoFecharJanela = null; } };
 
   // ---------------------------------------------------------- prazos (dias corridos ou úteis, prorrogação e sobrestamento)
-  function addDias(iso, n, uteis) {
+  /* Feriados: nacionais por lei, Sexta-feira da Paixão e os locais informados em "Sua Unidade" (dd/mm, dd/mm/aaaa, "corpus christi", "carnaval", "cinzas"). */
+  var FIXOS = ['01-01', '04-21', '05-01', '09-07', '10-12', '11-02', '11-15', '12-25'];
+  function iso2(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+  function pascoa(a) {
+    var x = a % 19, b = Math.floor(a / 100), c = a % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3), h = (19 * x + b - d - g + 15) % 30,
+      i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((x + 11 * h + 22 * l) / 451), n = h + l - 7 * m + 114;
+    return new Date(a, Math.floor(n / 31) - 1, n % 31 + 1, 12);
+  }
+  A.feriadosDoAno = function (ano) {
+    var f = {}, p = pascoa(ano), loc = String((A.unidade || {}).feriados || '').toLowerCase();
+    function mov(n, nome) { var d = new Date(p); d.setDate(d.getDate() + n); f[iso2(d)] = nome; }
+    FIXOS.forEach(function (x) { f[ano + '-' + x] = 'feriado nacional'; });
+    if (ano >= 2024) f[ano + '-11-20'] = 'feriado nacional';
+    mov(-2, 'Sexta-feira da Paixão');
+    if (/corpus/.test(loc)) mov(60, 'Corpus Christi');
+    if (/carnaval/.test(loc)) { mov(-48, 'Carnaval'); mov(-47, 'Carnaval'); }
+    if (/cinzas/.test(loc)) mov(-46, 'Quarta-feira de Cinzas');
+    (loc.match(/\d{1,2}\/\d{1,2}(\/\d{4})?/g) || []).forEach(function (x) { var q = x.split('/'); if (!q[2] || +q[2] === ano) f[ano + '-' + q[1].padStart(2, '0') + '-' + q[0].padStart(2, '0')] = 'feriado local'; });
+    return f;
+  };
+  A.semExpediente = function (d) { var w = d.getDay(); return w === 0 ? 'domingo' : w === 6 ? 'sábado' : (A.feriadosDoAno(d.getFullYear())[iso2(d)] || ''); };
+  function addDias(iso, n, uteis, expediente) {
     var d = new Date(iso.slice(0, 10) + 'T23:59:00');
-    if (!uteis) { d.setDate(d.getDate() + n); return d; }
-    var c = 0; while (c < n) { d.setDate(d.getDate() + 1); var w = d.getDay(); if (w !== 0 && w !== 6) c++; }
+    if (!uteis) { d.setDate(d.getDate() + n); if (expediente) while (A.semExpediente(d)) d.setDate(d.getDate() + 1); return d; }
+    var c = 0; while (c < n) { d.setDate(d.getDate() + 1); if (!A.semExpediente(d)) c++; }
     return d;
   }
+  A.addDias = addDias;
   A.listaPrazos = function () {
     var p = A.proc(), d = A.estado.dados, out = [];
     (p.prazos || []).forEach(function (z, i) {
@@ -25,8 +47,9 @@
       var extra = 0, obs = [];
       if (z.prorrog && d.prorrogado === 'sim') { extra += z.prorrog; obs.push('+' + z.prorrog + ' de prorrogação'); }
       if (!z.uteis && +d.dias_sobrestado > 0) { extra += +d.dias_sobrestado; obs.push('+' + d.dias_sobrestado + ' sobrestados'); }
-      var lim = addDias(base, n + extra, z.uteis);
-      out.push({ id: 'z' + i, rot: z.rot, lim: lim.getTime(), base: A.fmt.dataBR(base), dias: n + extra, uteis: !!z.uteis, obs: obs.join(', ') + (z.info ? (obs.length ? '; ' : '') + z.info : '') });
+      var lim = addDias(base, n + extra, z.uteis, z.expediente), sem = !z.marco && !z.uteis && A.semExpediente(lim);
+      if (sem) obs.push('cai em ' + sem + ': confira se prorroga');
+      out.push({ id: 'z' + i, rot: z.rot, lim: lim.getTime(), base: A.fmt.dataBR(base), dias: n + extra, uteis: !!z.uteis, marco: !!z.marco, verbo: z.verbo || '', obs: obs.join(', ') + (z.info ? (obs.length ? '; ' : '') + z.info : '') });
     });
     return out;
   };
@@ -36,10 +59,12 @@
     if (!(p.prazos || []).length) { el.innerHTML = '<p class="muted">Este procedimento não tem prazo legal fixo cadastrado. Observe o prazo fixado pela autoridade.</p>'; return; }
     if (!ps.length) { el.innerHTML = '<p class="muted">Preencha as datas de início (recebimento, TAV etc.) na aba Dados para ver os prazos: ' + esc(p.prazos.map(function (z) { return z.rot; }).join(' · ')) + '</p>'; return; }
     el.innerHTML = ps.map(function (z) {
-      var resta = z.lim - agora, dias = Math.ceil(resta / 864e5), cls = resta < 0 ? 'venc' : dias <= 3 ? 'alerta' : 'okp';
+      var resta = z.lim - agora, dias = Math.ceil(resta / 864e5);
+      if (z.marco) return '<div class="prz okp"><b>' + esc(z.rot) + '</b><span>marco da contagem, início ' + esc(z.base) + '</span><em>' + esc(z.verbo) + ' ' + new Date(z.lim).toLocaleDateString('pt-BR') + '</em></div>';
+      var cls = resta < 0 ? 'venc' : dias <= 3 ? 'alerta' : 'okp';
       return '<div class="prz ' + cls + '"><b>' + esc(z.rot) + '</b><span>início ' + esc(z.base) + ' · ' + z.dias + ' dias ' + (z.uteis ? 'úteis' : 'corridos') + (z.obs ? ' (' + esc(z.obs) + ')' : '') +
         ' · vence em ' + new Date(z.lim).toLocaleDateString('pt-BR') + '</span><em>' + (resta < 0 ? 'VENCIDO há ' + Math.abs(dias) + ' dia(s)' : dias === 0 ? 'vence HOJE' : 'faltam ' + dias + ' dia(s)') + '</em></div>';
-    }).join('') + '<p class="muted">Dias úteis: contam a partir do dia útil seguinte e excluem sábados e domingos (confira feriados). Prazos de defesa não entram na contagem do prazo do processo.</p>';
+    }).join('') + '<p class="muted">Dias úteis: contam a partir do dia útil seguinte e excluem sábados, domingos, feriados nacionais e os locais informados em “Sua Unidade” (confira pontos facultativos). Prazos de defesa não entram na contagem do prazo do processo.</p>';
     verificarAlertas(ps, agora);
   };
 
@@ -48,6 +73,7 @@
     if (!A.pref.alertas || !('Notification' in window) || Notification.permission !== 'granted') return;
     var al = A.estado.alertas = A.estado.alertas || {}, mudou = false;
     ps.forEach(function (p) {
+      if (p.marco) return;
       [[72, '3 dias'], [24, '1 dia'], [0, 'vencimento']].forEach(function (x) {
         var chave = p.id + '-' + x[1] + '-' + p.lim;
         if (!al[chave] && agora >= p.lim - x[0] * 3600e3 && agora < p.lim + 86400e3) {
@@ -121,7 +147,7 @@
     (e.grupos.acusados || e.grupos.investigados || []).forEach(function (x) {
       if (enc && x.posto && ord.indexOf(A.fmt.posto(enc)) > ord.indexOf(A.fmt.posto(x.posto))) aten('O encarregado (' + enc + ') é mais moderno que ' + x.posto + ' ' + (x.nome || '') + ': confira a precedência hierárquica (art. 178 do MAPPA).');
     });
-    A.listaPrazos().forEach(function (z) { if (z.lim < Date.now()) aten('Prazo vencido: ' + z.rot + '.'); });
+    A.listaPrazos().forEach(function (z) { if (!z.marco && z.lim < Date.now()) aten('Prazo vencido: ' + z.rot + '.'); });
     var vazios = 0, amarelos = 0;
     A.passos().filter(function (x) { return x.modelo && !x.opcional; }).forEach(function (x) {
       A.paragrafosDa(x.modelo).forEach(function (par) { par.s.forEach(function (s) { if (s.vazio) vazios++; else if (s.hl || /\[COMPLETAR/.test(s.t)) amarelos++; }); });
@@ -162,6 +188,7 @@
       var s = document.createElement('script'); s.src = 'pdf.min.js'; s.onload = go; s.onerror = function () { falha(new Error('Leitor de PDF indisponível.')); }; document.head.appendChild(s);
     });
   }
+  A.pdfTexto = lerPdf;
   A.extrairREDS = function (t) {
     var r = {}, m;
     t = String(t || '').replace(/\r/g, '');

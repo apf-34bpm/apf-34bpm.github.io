@@ -105,3 +105,20 @@ button.link { background: none; border: 0; padding: 0; color: inherit; text-deco
 .mp-item { border-left: 3px solid var(--dourado); background: var(--dourado-cl); border-radius: 8px; padding: 8px 10px; margin: 8px 0; font-size: 14.5px; }
 .mp-item p { margin: 0 0 4px; }
 .mp-item mark, .mp-busca mark { background: #f3d77a; color: #111; border-radius: 3px; padding: 0 2px; }
+
+/* folheie os autos */
+.fo-nav { display: flex; gap: 8px; align-items: center; margin: 10px 0; position: sticky; top: 0; background: var(--card); padding: 6px 0; z-index: 2; }
+.fo-nav .fo-ir { flex: 1; min-width: 0; margin: 0; }
+.fo-nav select { width: 100%; min-height: 44px; }
+.fo-exp { background: var(--dourado-cl); border-left: 3px solid var(--dourado); border-radius: 8px; padding: 8px 12px; margin: 8px 0; font-size: 14px; }
+.fo-exp p { margin: 4px 0 0; }
+.fo-pag { position: relative; margin: 8px auto; max-width: 760px; }
+.fo-num { position: absolute; top: 8px; right: 14px; color: #555; font-weight: 700; font-size: 13px; }
+.fo-folha { background: #fff; color: #111; border: 1px solid #bbb; box-shadow: 0 2px 8px rgba(0,0,0,.18); padding: 40px 7% 30px; font: 14px/1.45 Rawline, Arial, sans-serif; overflow-wrap: anywhere; }
+.fo-folha p { margin: 0 0 6px; }
+.fo-doc { min-height: 160px; display: flex; flex-direction: column; justify-content: center; }
+.fo-j { text-align: justify; } .fo-c { text-align: center; } .fo-r { text-align: right; } .fo-l { text-align: left; } .fo-i { text-indent: 2.2em; } .fo-t { font-weight: 700; }
+.fo-folha mark { background: #ffe88a; color: #111; }
+.fo-hash { word-break: break-all; font-size: 11px; }
+.so-leitor { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+@media (max-width: 600px) { .fo-nav { flex-wrap: wrap; } .fo-nav .fo-ir { order: -1; flex-basis: 100%; } .fo-nav .btn { flex: 1; } }

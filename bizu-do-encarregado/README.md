@@ -58,3 +58,12 @@ Peças com `por: 'testemunhas'` saem uma por pessoa (campos `{p_…}`). Depois d
 ## Publicar no GitHub Pages
 
 *Settings › Pages › Deploy from a branch › main / (root)*. Google Docs automático: veja a seção correspondente do README do Sistema APF (mesmo passo a passo; o complemento aqui se chama **Assistente Bizu**).
+
+
+## Dezembro/2026 – revisão dos procedimentos
+- `procedimentos/fase3.js`: IPD, IT, PAB, PAC, PRU, PPA, PAP e PACE com rito, prazos e peças próprios.
+- `procedimentos/complementos.js`: `A.acrescentar(id, {...})` soma peças, passos, campos e prazos a um procedimento já registrado (TAD, hora certa, edital, precatória, videoconferência, PAE, PADS, SINSO etc.).
+- `folhear.js`: Folheie os autos (caso fictício montado com as peças do site), relatórios por tipo de fato e conferência de hash.
+- `recursos.js`: dias úteis descontam feriados nacionais e os locais de "Sua Unidade"; `marco: true` marca datas da contagem que não "vencem" (IPD).
+- A redação das peças é própria. A ordem dos atos foi conferida com o site Bizu do Encarregado (bizudoencarregado.com.br). A TAD (Lei nº 25.984/2026) deve ser conferida com o texto oficial.
+- Ao alterar arquivos, suba a versão do cache em `sw.js`.

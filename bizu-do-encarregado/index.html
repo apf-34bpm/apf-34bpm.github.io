@@ -57,7 +57,7 @@
     <section class="card">
       <h2><span>1</span> Qual procedimento você vai conduzir?</h2>
       <input id="busca-proc" type="search" placeholder="Pesquisar (ex.: SAD, viatura, ouvidoria, IPM)" aria-label="Pesquisar procedimento">
-      <div class="acoes-linha"><button class="btn sec mini" id="abrir-painel-prazos-home">📅 Painel de prazos</button></div>
+      <div class="acoes-linha"><button class="btn sec mini" id="abrir-painel-prazos-home">📅 Painel de prazos</button><button class="btn sec mini" id="abrir-folheie-home">📖 Folheie os autos</button><button class="btn sec mini" id="abrir-relfatos-home">🗃 Relatórios por tipo de fato</button><button class="btn sec mini" id="abrir-hash-home">🔎 Conferir hash</button></div>
       <div id="cards-proc"></div>
       <p class="muted">Todos os procedimentos têm roteiro e peças. O <b>Assistente IA</b> ajuda em qualquer um deles.</p>
     </section>
@@ -75,6 +75,7 @@
           <label>Cidade<input data-uni="cidade"></label>
           <label>Telefone (opcional)<input data-uni="telefone" inputmode="tel"></label>
           <label>Comandante da Unidade<input data-uni="cmt" placeholder="ex.: Ten Cel PM NOME COMPLETO, Comandante do 34º BPM"></label>
+          <label class="span3">Feriados locais e pontos facultativos (os nacionais já são descontados)<input data-uni="feriados" placeholder="ex.: 15/08; 08/12; Corpus Christi; Carnaval; 24/12/2026"></label>
         </div>
         <p class="muted">Prévia do cabeçalho: <b id="previa-cab"></b></p>
       </form>
@@ -100,6 +101,8 @@
         <button type="button" class="btn sec" id="abrir-certidoes">📜 Certidões rápidas</button>
         <button type="button" class="btn sec" id="abrir-quesitos">❓ Quesitos aos militares</button>
         <button type="button" class="btn sec" id="abrir-midias">🔐 Mídias (hash e QR)</button>
+        <button type="button" class="btn sec" id="abrir-hash">🔎 Conferir hash da certidão</button>
+        <button type="button" class="btn sec" id="abrir-relfatos">🗃 Relatórios por tipo de fato</button>
         <button type="button" class="btn sec" id="abrir-reds" data-so="reds">📄 Importar do REDS</button>
         <button type="button" class="btn sec" id="abrir-audios" data-so="oitivas">🎙 Oitivas em áudio</button>
         <button type="button" class="btn sec" id="copiar-gdocs">📋 Copiar dados para o Google Docs</button>
@@ -116,6 +119,7 @@
         <button class="btn" id="baixar-todos">⬇ Baixar peças (.zip)</button>
         <button class="btn sec" id="pdf-sicor">🖨 PDF único (SICOR)</button>
         <button class="btn sec" id="imprimir-roteiro">🗒 Imprimir roteiro</button>
+        <button class="btn sec" id="abrir-folheie">📖 Folheie os autos (exemplo)</button>
         <label class="chk"><input type="checkbox" id="incluir-orient"> incluir as orientações do sistema nos .docx</label>
       </div>
       <p class="muted">Trechos em <mark>amarelo</mark> são para você redigir. Campos sem dado saem como <span class="vz">__________</span>. Peças "se for o caso" só entram no .zip se marcadas. Peças por pessoa (uma por testemunha, sindicado etc.) aparecem automaticamente.</p>
@@ -260,6 +264,8 @@
 <script src="procedimentos/li_ipm.js"></script>
 <script src="procedimentos/anexos.js"></script>
 <script src="procedimentos/fase2.js"></script>
+<script src="procedimentos/fase3.js"></script>
+<script src="procedimentos/complementos.js"></script>
 <script src="docx.js"></script>
 <script src="ia.js"></script>
 <script src="previa.js"></script>
@@ -268,6 +274,7 @@
 <script src="importar.js"></script>
 <script src="extras.js"></script>
 <script src="certidoes.js"></script>
+<script src="folhear.js"></script>
 <script src="qr.js"></script>
 <script src="audio.js"></script>
 <script src="config.js"></script>

@@ -359,7 +359,7 @@
       var am = 0; c.pars.forEach(function (x) { x.s.forEach(function (s) { if (s.hl) am++; }); });
       if (am) out.push({ g: 'alta', peca: c.titulo, problema: am + ' campo(s) em amarelo não preenchido(s).', como: 'Abra 📜 Certidões rápidas, apague e refaça a certidão com os dados completos.' });
     });
-    (A.listaPrazos ? A.listaPrazos() : []).forEach(function (z) {
+    (A.listaPrazos ? A.listaPrazos() : []).forEach(function (z) { if (z.marco) return;
       var dias = Math.ceil((z.lim - agora) / 864e5);
       if (dias < 0) out.push({ g: 'alta', peca: 'Prazos', problema: z.rot + ': vencido há ' + Math.abs(dias) + ' dia(s).', como: 'Verifique prorrogação ou sobrestamento formalizados e justifique o excesso no relatório.' });
       else if (dias <= 3) out.push({ g: 'média', peca: 'Prazos', problema: z.rot + ': faltam ' + dias + ' dia(s).', como: 'Priorize a conclusão ou formalize a prorrogação a tempo.' });
@@ -500,7 +500,7 @@
         A.estado = Object.assign(A.novoEstado(id), A.lerProc(id) || {});
         var d = A.estado.dados, ref = d.portaria || d.numero || d.reds || '';
         var prox = A.passos().filter(function (x) { return !x.opcional && !A.estado.feitos[x.id]; })[0];
-        (A.listaPrazos ? A.listaPrazos() : []).forEach(function (z) { out.push({ proc: id, sigla: p.sigla, ref: ref, rot: z.rot, lim: z.lim, prox: prox ? prox.titulo : 'tudo concluído' }); });
+        (A.listaPrazos ? A.listaPrazos() : []).forEach(function (z) { if (z.marco && z.lim < Date.now()) return; out.push({ proc: id, sigla: p.sigla, ref: ref, rot: z.rot, lim: z.lim, prox: prox ? prox.titulo : 'tudo concluído' }); });
       } catch (e) { /* ignora */ } finally { A.estado = salvo; }
     });
     return out.sort(function (a, b) { return a.lim - b.lim; });

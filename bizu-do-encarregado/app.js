@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   var A = window.APF, $ = A.$, $$ = A.$$, esc = A.esc;
-  var CAMPOS_UNI = ['nome', 'sigla', 'cab_comando', 'endereco', 'cep', 'cidade', 'telefone', 'cmt'];
+  var CAMPOS_UNI = ['nome', 'sigla', 'cab_comando', 'endereco', 'cep', 'cidade', 'telefone', 'cmt', 'feriados'];
   var ORDEM_GRUPOS = ['Disciplinar', 'Apuração preliminar', 'Viaturas', 'Ouvidoria', 'Polícia Judiciária Militar', 'Saúde e pessoal', 'Administrativo'];
   var abaAtual = 'dados';
 
@@ -40,7 +40,7 @@
       r.total = ps.length; r.ok = ps.filter(function (p) { return A.estado.feitos[p.id]; }).length;
       r.pct = r.total ? Math.round(r.ok / r.total * 100) : 0;
       r.prox = ps.filter(function (p) { return !A.estado.feitos[p.id]; })[0] || null;
-      var agora = Date.now(), zs = A.listaPrazos ? A.listaPrazos() : [];
+      var agora = Date.now(), zs = A.listaPrazos ? A.listaPrazos().filter(function (x) { return !x.marco || x.lim >= Date.now(); }) : [];
       zs.sort(function (a, b) { return a.lim - b.lim; });
       var z = zs.filter(function (x) { return x.lim >= agora - 864e5 * 400; })[0];
       if (z) { var dias = Math.ceil((z.lim - agora) / 864e5); r.prazo = { rot: z.rot, lim: z.lim, dias: dias, cls: dias < 0 ? 'venc' : dias <= 3 ? 'alerta' : 'okp' }; }
@@ -510,13 +510,13 @@
         { sel: '[data-f34-acess]', titulo: 'Acessibilidade', texto: 'Aumente a letra, ative o alto contraste para o sol forte e ouça as respostas em voz alta (🔊).' },
         { sel: '#f34-barra', titulo: 'Navegação', texto: 'No celular, use a barra de baixo. Dentro de um procedimento ela mostra Dados, Peças, Prazos e Conferir.' },
         { sel: '[data-f34-ferramentas]', titulo: 'Outras ferramentas', texto: 'Doutrina Operacional, Sistema APF e Gerador de Releases: tudo a um toque.' }]);
-      var nov = F34.novidades('bizu34-novidades', '19/12/2026', ['<b>Pesquisa no MAPPA anotado</b>: por artigo (ex.: art. 72) ou por palavra, com a página e o trecho em destaque, e “ver também” na Doutrina Operacional.', '<b>Qualificação do Assessor Jurídico</b>: o crime em tese e o fato chegam prontos para aplicar no IPM.', 
+      var nov = F34.novidades('bizu34-novidades', '21/12/2026', ['<b>Procedimentos revistos um a um</b>: IPD, IT, Ato de Bravura, Acúmulo de Cargos, Ressarcimento de Uniformes, Pensão Acidentária, PAP, PACE, PAE e PADS com rito próprio, prazos e peças novas.', '<b>TAD</b> na SAD e no PCD, hora certa, edital, precatória e videoconferência.', '<b>Folheie os autos</b>: um processo fictício, folha a folha, que muda conforme o que aconteceu.', '<b>Relatórios por tipo de fato</b> e <b>Conferir hash da certidão</b>.', '<b>Prazos</b> agora descontam feriados nacionais e os locais de “Sua Unidade”.', '<b>Pesquisa no MAPPA anotado</b>: por artigo (ex.: art. 72) ou por palavra, com a página e o trecho em destaque, e “ver também” na Doutrina Operacional.', '<b>Qualificação do Assessor Jurídico</b>: o crime em tese e o fato chegam prontos para aplicar no IPM.', 
         '<b>Identidade visual da PMMG</b> (MIV 2025): cores cáqui e preto e fontes Rawline e Teko.',
         '<b>Dúvidas integradas à Doutrina Operacional</b>: as respostas trazem trechos do MAPPA Anotado e de outras normas, com documento e página.',
         '<b>Acessibilidade</b> (botão Aa): letra maior, alto contraste e leitura das respostas em voz alta (🔊).',
         '<b>Tour</b> de apresentação para quem chega pela primeira vez.',
         'O <b>Gerador de Releases</b> entrou no botão Ferramentas.']);
-      setTimeout(function () { if (tour()) F34.LS.set('bizu34-novidades', '19/12/2026'); else nov(); }, 500);
+      setTimeout(function () { if (tour()) F34.LS.set('bizu34-novidades', '21/12/2026'); else nov(); }, 500);
     }
     if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(function () {});
   });

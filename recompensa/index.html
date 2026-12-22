@@ -90,6 +90,8 @@ details{margin:6px 0 12px}summary{cursor:pointer;font-weight:600;color:var(--kh)
 .bal-cab{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 14px;background:light-dark(#F7F5F0,#2A2826);border-bottom:1px solid var(--line);flex-wrap:wrap}
 .bal-cab b{font:700 21px/1.05 Teko,sans-serif;color:var(--ink)}
 .bal-cab small{display:block;color:var(--muted);font-size:13px}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}.tags button{font:600 14px Rawline,Arial,sans-serif;min-height:40px;border-radius:20px;border:1px solid var(--line);background:var(--in);color:var(--ink);cursor:pointer;padding:0 14px}.tags button[aria-pressed=true]{background:var(--pri);color:var(--onpri);border-color:var(--pri)}.tags button:focus-visible{outline:3px solid #A08F63;outline-offset:1px}
+.jus{font-size:14px;min-height:38px;padding:6px 9px}
 .veredito{font:700 15px Rawline,sans-serif;border-radius:20px;padding:6px 12px;background:var(--pri);color:var(--onpri);white-space:nowrap}
 .veredito.nenhuma{background:transparent;border:1px solid var(--line);color:var(--muted)}
 .grupo{padding:8px 14px 12px;border-top:1px dashed var(--line)}
@@ -178,6 +180,11 @@ footer .cred{margin-top:6px}footer a{color:var(--kh)}
         <label>Unidade / fração<input id="fUnid" placeholder="34º BPM / 1ª Cia"></label>
         <label class="w">O que aconteceu<textarea id="fFato" class="big" placeholder="Ex.: Em patrulhamento, a guarnição foi acionada para roubo a comércio em andamento; houve troca de tiros, o autor foi preso, a arma apreendida e a vítima resgatada sem ferimentos. A ação foi divulgada pela TV local."></textarea></label>
       </div>
+      <div class="actions" style="margin:-4px 0 10px"><button class="btn ghost mini hidden" type="button" data-ditar="fFato">🎙️ Ditar</button></div>
+      <h3>Repercussão <small style="font:600 13px Rawline,Arial,sans-serif;color:var(--muted)">requisito obrigatório do elogio e da nota meritória</small></h3>
+      <p class="note" style="margin-bottom:8px">Marque só o que aconteceu e diga qual é a prova. Sem prova, o quesito fica como “Falta prova”.</p>
+      <div class="tags" id="repTags" role="group" aria-label="Tipos de repercussão"></div>
+      <label>Prova da repercussão<input id="fRep" placeholder="Ex.: link e print da matéria do portal X, de 12/12/2026; ofício nº 10/2026"></label>
       <div class="actions"><button class="btn pri" type="button" data-lerreds>📄 Ler o REDS e descrever a atuação de todos</button><button class="btn ghost" type="button" data-ir="e2">Preencher os militares à mão →</button></div>
       <div class="msg" id="exSt" role="status"></div>
     </div>
@@ -227,10 +234,17 @@ footer .cred{margin-top:6px}footer a{color:var(--kh)}
         <button type="button" data-doc="proposta" aria-pressed="true">Proposta de recompensa</button>
         <button type="button" data-doc="despacho" aria-pressed="false">Folha de despacho</button>
       </div>
+      <div class="seg no-print" role="group" aria-label="Versão" id="verSeg">
+        <button type="button" data-ver="completa" aria-pressed="true">Completa (Sim + justificativa)</button>
+        <button type="button" data-ver="curta" aria-pressed="false">Curta (só as marcações)</button>
+      </div>
+      <div id="pronta" class="no-print"></div>
       <p class="note no-print">O texto pode ser editado aqui mesmo antes de copiar ou baixar. Revise sempre: a decisão é da autoridade competente.</p>
       <div style="position:relative"><div id="minuta" class="minuta" contenteditable="true" spellcheck="true" data-f34-bloco></div></div>
+      <div class="no-print" id="secoes"></div>
       <div class="actions no-print">
         <button class="btn pri" type="button" id="copiar">📋 Copiar texto</button>
+        <button class="btn ghost" type="button" id="planilha">📊 Planilha (Excel)</button>
         <button class="btn ghost" type="button" id="word">⬇️ Baixar Word</button>
         <button class="btn ghost" type="button" id="imprimir">🖨️ Imprimir / PDF</button>
         <button class="btn ghost" type="button" id="refazer">↺ Refazer a partir das etapas</button>
@@ -307,8 +321,9 @@ const RK='recompensa34-rascunho';
 
 /* ---------- estado ---------- */
 let S=novo();
-function novo(){return{tipo:'operacional',data:'',hora:'',local:'',reds:'',unid:'34º BPM',fato:'',doc:'',mil:[milNovo()],sintese:'',alertas:[],anexos:[],faltando:[],bravura:false,analisado:false,pNome:'',pFunc:'',pCidade:'Contagem',pDest:'Sr. Comandante do 34º BPM'}}
+function novo(){return{tipo:'operacional',data:'',hora:'',local:'',reds:'',unid:'34º BPM',fato:'',doc:'',mil:[milNovo()],sintese:'',alertas:[],anexos:[],faltando:[],bravura:false,analisado:false,reperc:[],repProva:'',versao:'completa',pNome:'',pFunc:'',pCidade:'Contagem',pDest:'Sr. Comandante do 34º BPM'}}
 function milNovo(){return{num:'',grad:'',nome:'',unidade:'',servico:'em serviço',negativa:'',atuacao:'',q:{},porque:'',fund:'',seJuntar:'',dias:0,escolha:''}}
+const REPS=['Imprensa (TV, rádio, jornal ou portal)','Rede social','Agradecimento da vítima ou de familiar','Ofício ou moção de agradecimento','Reconhecimento de autoridade','Repercussão interna na Unidade'];
 let DOCS=[];
 function salvar(){try{localStorage.setItem(RK,JSON.stringify(S))}catch(e){}}
 function carregar(){try{const v=JSON.parse(localStorage.getItem(RK)||'null');if(v&&v.mil)S=Object.assign(novo(),v)}catch(e){}}
@@ -320,11 +335,23 @@ document.querySelectorAll('[data-e]').forEach(b=>b.addEventListener('click',()=>
 document.querySelectorAll('[data-ir]').forEach(b=>b.addEventListener('click',()=>{lerForm();etapa(b.dataset.ir)}));
 
 /* ---------- etapa 1 ---------- */
-const F1={fData:'data',fHora:'hora',fLocal:'local',fReds:'reds',fUnid:'unid',fFato:'fato',pNome:'pNome',pFunc:'pFunc',pCidade:'pCidade',pDest:'pDest'};
+const F1={fData:'data',fHora:'hora',fLocal:'local',fReds:'reds',fUnid:'unid',fFato:'fato',pNome:'pNome',pFunc:'pFunc',pCidade:'pCidade',pDest:'pDest',fRep:'repProva'};
 function lerForm(){for(const k in F1)S[F1[k]]=$(k).value;lerMils();salvar();resumo()}
-function pintaForm(){for(const k in F1)$(k).value=S[F1[k]]||'';document.querySelectorAll('#tipoSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tipo===S.tipo?'true':'false'));pintaMils();resumo()}
+function pintaForm(){for(const k in F1)$(k).value=S[F1[k]]||'';document.querySelectorAll('#tipoSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tipo===S.tipo?'true':'false'));pintaMils();pintaRep();resumo()}
 for(const k in F1)$(k).addEventListener('input',()=>{S[F1[k]]=$(k).value;salvar();resumo()});
-$('tipoSeg').addEventListener('click',e=>{const b=e.target.closest('[data-tipo]');if(!b)return;S.tipo=b.dataset.tipo;document.querySelectorAll('#tipoSeg button').forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'));salvar();resumo()});
+$('tipoSeg').addEventListener('click',e=>{const b=e.target.closest('[data-tipo]');if(!b)return;S.tipo=b.dataset.tipo;document.querySelectorAll('#tipoSeg button').forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'));lerMils();salvar();pintaMils();resumo()});
+function pintaRep(){$('repTags').innerHTML=REPS.map((t,i)=>`<button type="button" data-rep="${i}" aria-pressed="${(S.reperc||[]).includes(t)}">${esc(t)}</button>`).join('')}
+$('repTags').addEventListener('click',e=>{const b=e.target.closest('[data-rep]');if(!b)return;const t=REPS[+b.dataset.rep];S.reperc=(S.reperc||[]).includes(t)?S.reperc.filter(x=>x!==t):[...(S.reperc||[]),t];salvar();pintaRep()});
+const repTxt=()=>(S.reperc||[]).length?'Repercussão informada: '+S.reperc.join('; ')+'. Prova: '+(tr(S.repProva)||'não informada')+'.':'';
+/* ditado (reconhecimento de voz do navegador) */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null,recBt=null;
+function mostrarDitado(){if(SR)document.querySelectorAll('[data-ditar]').forEach(b=>b.classList.remove('hidden'))}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-ditar]');if(!b||!SR)return;if(rec){rec.stop();return}
+  const el=b.dataset.ditar.startsWith('m')?document.querySelector(`#mils [data-m="${b.dataset.ditar.slice(1)}"] [data-k="atuacao"]`):$(b.dataset.ditar);if(!el)return;
+  rec=new SR();recBt=b;rec.lang='pt-BR';rec.continuous=true;rec.interimResults=false;b.textContent='⏹️ Parar o ditado';
+  rec.onresult=ev=>{for(let i=ev.resultIndex;i<ev.results.length;i++)if(ev.results[i].isFinal){const t=ev.results[i][0].transcript.trim();el.value=(el.value?el.value.replace(/\s*$/,' '):'')+t;el.dispatchEvent(new Event('input',{bubbles:true}))}};
+  rec.onerror=ev=>msg('exSt',ev.error==='not-allowed'?'Permita o uso do microfone para ditar.':'O ditado parou: '+ev.error,'err');
+  rec.onend=()=>{if(recBt)recBt.textContent='🎙️ Ditar';rec=null;recBt=null};try{rec.start()}catch(x){rec=null}});
 /* arquivos */
 const libs={};function lib(url){return libs[url]||(libs[url]=new Promise((ok,no)=>{const s=document.createElement('script');s.src=url;s.onload=ok;s.onerror=()=>{delete libs[url];no(new Error('Não foi possível carregar o leitor de arquivos.'))};document.head.appendChild(s)}))}
 const PDFJS='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
@@ -356,13 +383,18 @@ function pintaMils(){$('mils').innerHTML=S.mil.map((m,i)=>`<div class="mil" data
   <div class="fgrid"><label>Unidade / subunidade<input data-k="unidade" value="${esc(m.unidade)}" placeholder="1ª Cia / 34º BPM"></label><label>Situação<select data-k="servico">${['em serviço','de folga','em serviço administrativo'].map(g=>`<option${g===m.servico?' selected':''}>${g}</option>`).join('')}</select></label>
   ${/\[detalhar/i.test(m.atuacao)?`<div class="dica w" style="grid-column:1/-1">O REDS não detalha o que este militar fez. <b>Escreva do seu jeito, simples</b>, logo abaixo (ex.: "foi pelos fundos, segurou o cara armado e tirou a vítima de lá") e toque em <b>✨ Melhorar a redação</b>.</div>`:''}
   <label class="w">O que este militar fez <small style="font-weight:400">(pode escrever do seu jeito, simples: a IA melhora a redação)</small><textarea data-k="atuacao" placeholder="Ex.: era o motorista, cercou pelos fundos, pegou o cara com a arma e tirou a vítima de lá sem ferimento.">${esc(m.atuacao)}</textarea></label>
-  <div class="w" style="grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;margin:-4px 0 10px"><button class="btn ghost mini" type="button" data-mel="${i}">✨ Melhorar a redação</button>${m.simples?`<button class="btn ghost mini" type="button" data-desf="${i}">↺ Voltar ao que escrevi</button>`:''}${m.faltou?`<span class="note" style="margin:0;align-self:center">💡 ${esc(m.faltou)}</span>`:''}</div>
+  <details class="w" style="grid-column:1/-1;margin:-4px 0 8px"><summary>Frases de apoio (use só o que ocorreu e troque os colchetes)</summary><div class="tags">${FRASES[S.tipo].map((f,k)=>`<button type="button" data-fr="${i}:${k}">${esc(f[0])}</button>`).join('')}</div></details>
+  <div class="w" style="grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;margin:-4px 0 10px"><button class="btn ghost mini${SR?'':' hidden'}" type="button" data-ditar="m${i}">🎙️ Ditar</button><button class="btn ghost mini" type="button" data-mel="${i}">✨ Melhorar a redação</button>${m.simples?`<button class="btn ghost mini" type="button" data-desf="${i}">↺ Voltar ao que escrevi</button>`:''}${m.faltou?`<span class="note" style="margin:0;align-self:center">💡 ${esc(m.faltou)}</span>`:''}</div>
   <label class="w">Houve alguma conduta negativa ou irregular dele na ocorrência? <small style="font-weight:400">(deixe em branco se não houve)</small><input data-k="negativa" value="${esc(m.negativa)}"></label></div></div>`).join('')}
 function lerMils(){document.querySelectorAll('#mils .mil').forEach(d=>{const m=S.mil[+d.dataset.m];if(!m)return;d.querySelectorAll('[data-k]').forEach(el=>m[el.dataset.k]=el.value)})}
 $('mils').addEventListener('input',()=>{lerMils();salvar();resumo()});
 $('mils').addEventListener('click',e=>{const mb=e.target.closest('[data-mel]');if(mb){melhorar([+mb.dataset.mel]);return}const db=e.target.closest('[data-desf]');if(db){lerMils();const m=S.mil[+db.dataset.desf];m.atuacao=m.simples;m.simples='';m.faltou='';m.atuacaoIA='';salvar();pintaMils();return}
   const b=e.target.closest('[data-rm]');if(!b)return;lerMils();S.mil.splice(+b.dataset.rm,1);pintaMils();salvar();resumo()});
 $('addMil').addEventListener('click',()=>{lerMils();S.mil.push(milNovo());pintaMils();salvar();resumo();const l=document.querySelector('#mils .mil:last-child input');if(l)l.focus()});
+
+const FRASES={operacional:[['Iniciativa','Por iniciativa própria, de forma consciente e voluntária, [o que fez]'],['Risco','Expôs-se a risco à integridade física ao [situação concreta de perigo]'],['Planejamento','Planejou a abordagem, definindo [cerco, posições ou rota], o que permitiu [resultado]'],['Prisão','Deu voz de prisão a [autor, sem nome] e o conteve, sem necessidade de [meio]'],['Apreensão','Localizou e apreendeu [material e quantidade], conforme o REDS'],['Socorro','Prestou os primeiros socorros à vítima, com [técnica], até [encaminhamento]'],['Negociação','Conduziu a verbalização por cerca de [tempo], obtendo a rendição sem uso de força'],['Coordenação','Coordenou as demais guarnições, transmitindo pela rede de rádio [informações]']],
+administrativa:[['Inovação','Criou [ferramenta ou rotina], que passou a [efeito mensurável]'],['Resultado','Reduziu de [antes] para [depois] o [tempo, estoque ou custo]'],['Dedicação','Dedicou-se além da jornada normal em [período], conforme [prova]'],['Alcance','O trabalho passou a ser usado também por [outra Unidade], conforme [prova]']]};
+$('mils').addEventListener('click',e=>{const b=e.target.closest('[data-fr]');if(!b)return;const [i,k]=b.dataset.fr.split(':').map(Number),el=document.querySelector(`#mils [data-m="${i}"] [data-k="atuacao"]`),f=FRASES[S.tipo][k][1];el.value=(tr(el.value)?el.value.replace(/\s*$/,' '):'')+f+'.';lerMils();salvar();el.focus();const p=el.value.lastIndexOf('['+f.split('[')[1].split(']')[0]);if(p>=0)el.setSelectionRange(p,el.value.indexOf(']',p)+1)});
 
 /* ---------- regra da Tabela do MAPPA ---------- */
 function grupos(){return S.tipo==='administrativa'?{elogio:'elogio_adm',nota:'nota_adm',dispensa:'dispensa',mee:'mee',mev:'mev'}:{elogio:'elogio_op',nota:'nota_op',dispensa:'dispensa',mee:'mee',mev:'mev'}}
@@ -388,14 +420,14 @@ function balancas(){
         ${m.pend&&m.pend.length?`<div class="alerta" style="margin:8px 0 0"><b>Para sustentar ${esc(NOMES[m.alvo]||'')}, falta comprovar ou juntar:</b><ul>${m.pend.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${m.alt?`<p style="margin:6px 0 0">Com os fatos atuais, a IA indica: <b>${esc(m.alt)}</b>.</p>`:''}</div>`:''}
         ${m.atuacaoIA?`<label style="margin:8px 0 0">Atuação redigida para a proposta (pode editar)<textarea data-red="${i}" class="big">${esc(m.atuacaoIA)}</textarea></label>`:''}</div>
       ${ORDEM.map(r=>{const gk=G[r],g=Q[gk],c=cumpre(m,gk);return `<div class="grupo"><h4>${esc(g.nome)} <em class="${c.ok?'ok':'no'}">${c.ok?'✓ cumpre':c.sim+' de '+c.tot}</em></h4><p class="r">Exige ${esc(g.regra)}.</p>
-        ${g.itens.map(([k,t,ob])=>{const v=m.q[k]||[];return `<div class="q"><div class="t">${ob?'<span class="ob" title="obrigatório">* </span>':''}${esc(t)}${v[1]?`<i>${esc(v[1])}</i>`:''}</div><span class="tri" role="group" aria-label="${esc(t)}">${[['sim','Sim'],['falta','Falta prova'],['nao','Não']].map(([vv,tt])=>`<button type="button" data-q="${k}" data-v="${vv}" aria-pressed="${v[0]===vv}">${tt}</button>`).join('')}</span></div>`}).join('')}</div>`}).join('')}
+        ${g.itens.map(([k,t,ob])=>{const v=m.q[k]||[];return `<div class="q"><div class="t">${ob?'<span class="ob" title="obrigatório">* </span>':''}${esc(t)}${v[0]==='sim'?`<input class="jus" data-jus="${k}" value="${esc(v[1]||'')}" placeholder="Fato que comprova (e a prova)" aria-label="Fato que comprova: ${esc(t)}">`:v[1]?`<i>${esc(v[1])}</i>`:''}</div><span class="tri" role="group" aria-label="${esc(t)}">${[['sim','Sim'],['falta','Falta prova'],['nao','Não']].map(([vv,tt])=>`<button type="button" data-q="${k}" data-v="${vv}" aria-pressed="${v[0]===vv}">${tt}</button>`).join('')}</span></div>`}).join('')}</div>`}).join('')}
       <div class="porque">${m.porque?`<p>${esc(m.porque)}</p>`:''}${m.seJuntar?`<p><b>Se juntar:</b> ${esc(m.seJuntar)}</p>`:''}${m.fund?`<p><b>Fundamento:</b> ${esc(m.fund)}</p>`:''}
         ${fin==='dispensa'?`<label>Dias de dispensa<input type="number" min="1" max="20" data-dias="${i}" value="${m.dias||''}" placeholder="até 10 (Cmt de Unidade)"></label>`:''}
         <p class="note" style="margin:4px 0 0">${esc(R.CAMINHO[fin==='nota'?'nota':fin]||'Sem recompensa: registre os motivos para eventual reavaliação.')}</p></div></div>`}).join('');
   tabelaRef();resumo();
 }
 $('balancas').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(!b)return;const i=+b.closest('[data-m]').dataset.m,m=S.mil[i],k=b.dataset.q,v=b.dataset.v;const at=m.q[k]||[];m.q[k]=[at[0]===v?'':v,at[1]||''];S.analisado=true;salvar();const y=scrollY;balancas();scrollTo(0,y)});
-$('balancas').addEventListener('input',e=>{const t=e.target.closest('[data-red]');if(t){S.mil[+t.dataset.red].atuacaoIA=t.value;salvar()}});
+$('balancas').addEventListener('input',e=>{const t=e.target.closest('[data-red]');if(t){S.mil[+t.dataset.red].atuacaoIA=t.value;salvar()}const j=e.target.closest('[data-jus]');if(j){const m=S.mil[+j.closest('[data-m]').dataset.m];m.q[j.dataset.jus]=['sim',j.value];salvar()}});
 $('balancas').addEventListener('change',e=>{const s=e.target.closest('[data-esc]');if(s){S.mil[+s.dataset.esc].escolha=s.value;salvar();const y=scrollY;balancas();scrollTo(0,y)}const d=e.target.closest('[data-dias]');if(d){S.mil[+d.dataset.dias].dias=+d.value||0;salvar();resumo()}});
 $('manual').addEventListener('click',()=>{lerForm();S.analisado=true;salvar();balancas();msg('iaSt','Marque os quesitos de cada militar. O veredito se recalcula a cada toque.','ok')});
 
@@ -463,7 +495,7 @@ function lerJSON(t){let s=String(t||'').replace(/```(?:json)?/gi,'');const a=s.i
 $('analisar').addEventListener('click',async()=>{lerForm();const b=$('analisar');
   if(!tr(S.fato)&&!DOCS.length&&!S.mil.some(m=>tr(m.atuacao))){msg('iaSt','Descreva o fato (etapa 1) ou anexe o documento antes de analisar.','err');return}
   b.disabled=true;try{const{imgs}=await obterDoc('iaSt');
-    const prompt=R.montar({tipo:S.tipo,data:dataBr(S.data),hora:S.hora,local:S.local,reds:S.reds,unidade:S.unid,fato:S.fato,documento:S.doc,militares:S.mil.map(m=>({num:m.num,grad:m.grad,nome:m.nome,unidade:m.unidade,servico:m.servico,negativa:m.negativa,atuacao:m.atuacao}))});
+    const prompt=R.montar({tipo:S.tipo,data:dataBr(S.data),hora:S.hora,local:S.local,reds:S.reds,unidade:S.unid,fato:[S.fato,repTxt()].filter(Boolean).join('\n'),documento:S.doc,militares:S.mil.map(m=>({num:m.num,grad:m.grad,nome:m.nome,unidade:m.unidade,servico:m.servico,negativa:m.negativa,atuacao:m.atuacao}))});
     const j=lerJSON(await pedirIA(prompt+(imgs.length?'\n\n(Também há imagens do documento anexadas: leia-as.)':''),imgs));aplicar(j);msg('iaSt','Análise pronta. Confira cada quesito: você pode corrigir qualquer marcação.','ok')}
   catch(e){msg('iaSt',e.message||String(e),'err')}finally{b.disabled=false}});
 const SEM_VISAO=m=>m.startsWith('copiar');
@@ -473,7 +505,7 @@ async function obterDoc(st){if(!DOCS.length)return{txt:S.doc||'',imgs:[]};if(TRA
   if(r.texto)S.doc=F34Leitor.limpar(r.texto);let imgs=r.imagens;if(ocr&&r.texto.replace(/\s/g,'').length>300)imgs=[];
   if(r.escaneado&&!ocr)msg(st,`Documento escaneado: ${r.imagens.length} página(s) enviadas como imagem à IA…`);
   if(r.avisos.length)console.info(r.avisos.join(' '));return{txt:S.doc,imgs:imgs.slice(0,15)}}
-function dadosBase(){return{tipo:S.tipo,data:dataBr(S.data),hora:S.hora,local:S.local,reds:S.reds,unidade:S.unid,fato:S.fato,documento:S.doc}}
+function dadosBase(){return{tipo:S.tipo,data:dataBr(S.data),hora:S.hora,local:S.local,reds:S.reds,unidade:S.unid,fato:[S.fato,repTxt()].filter(Boolean).join('\n'),documento:S.doc}}
 const NIMG='\n\n(Também há imagens do documento anexadas: leia-as.)';
 const isoData=d=>{const m=String(d||'').match(/(\d{2})\/(\d{2})\/(\d{4})/);return m?`${m[3]}-${m[2]}-${m[1]}`:''};
 const normaNome=n=>String(n||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/\s+/g,' ').trim();
@@ -534,13 +566,13 @@ function idMil(m){return[m.num&&('nº '+m.num),m.grad,m.nome||'[nome completo]',
 const MARCA=v=>v==='sim'?'( X ) Sim  (   ) Não':v==='nao'?'(   ) Sim  ( X ) Não':v==='falta'?'(   ) Sim  (   ) Não  [falta prova]':'(   ) Sim  (   ) Não';
 let docAtual='proposta';
 function textoProposta(){const G=grupos(),L=[];
-  L.push(`${S.pCidade||'[cidade]'}, ${hoje()}.`,'',`Ao ${S.pDest||'Sr. Comandante do 34º BPM'}`,'','Assunto: proposta de recompensa.',`Anexo: ${(S.anexos&&S.anexos.length?S.anexos.join('; '):[S.reds&&('cópia do REDS '+S.reds),'relatório'].filter(Boolean).join('; '))}.`,'');
+  L.push(`${S.pCidade||'[cidade]'}, ${hoje()}.`,'',`Ao ${S.pDest||'Sr. Comandante do 34º BPM'}`,'','Assunto: proposta de recompensa.',`Anexo: ${[...(S.anexos&&S.anexos.length?S.anexos:[S.reds&&('cópia do REDS '+S.reds),'relatório'].filter(Boolean)),...(tr(S.repProva)?['prova da repercussão ('+tr(S.repProva)+')']:[])].join('; ')}.`,'');
   L.push('1. Descrição sucinta do ocorrido',S.sintese||tr(S.fato)||`[descrever as circunstâncias do fato, sua origem, o dia ${dataBr(S.data)||'___'}, a hora ${S.hora||'___'} e o local ${S.local||'___'}]`,'');
   L.push('2. Individualização das condutas dos policiais militares participantes');
   S.mil.forEach((m,i)=>{L.push(`2.${i+1}. ${idMil(m)}.`,tr(m.atuacaoIA)||tr(m.atuacao)||'[relatar a participação do militar no evento]','')});
   L.push('3. Critérios observados para indicação do(s) militar(es)');
   S.mil.forEach((m,i)=>{const f=final(m);L.push(`3.${i+1}. ${idMil(m)}:`);
-    const gk=f==='nenhuma'?null:G[f];if(gk){const g=Q[gk];L.push(`${g.nome.toUpperCase()} (exige ${g.regra}):`);g.itens.forEach(([k,t,ob])=>{const v=(m.q[k]||[])[0];L.push(`- ${ob?'(*) ':''}${t}: ${MARCA(v)}`)})}else L.push('- Nenhum grupo de requisitos atendido.');L.push('')});
+    const gk=f==='nenhuma'?null:G[f];if(gk){const g=Q[gk];L.push(`${g.nome.toUpperCase()} (exige ${g.regra}):`);g.itens.forEach(([k,t,ob])=>{const [v,j]=m.q[k]||[];L.push(`- ${ob?'(*) ':''}${t}: ${MARCA(v)}${S.versao!=='curta'&&v==='sim'?'. '+(tr(j)?'Justificativa: '+tr(j).replace(/\.?$/,'.'):'[justificar com o fato e a prova]'):''}`)})}else L.push('- Nenhum grupo de requisitos atendido.');L.push('')});
   const fundos=[...new Set(S.mil.map(m=>m.fund).filter(Boolean))];
   L.push('4. Fundamentação',`Em consonância com o Decreto n. 42.843, de 16 de agosto de 2002, e com a Resolução Conjunta n. 4.220/2012, que aprova o MAPPA, que regulam a concessão de recompensa na PMMG, tendo em vista que a atuação do(s) militar(es) acima descrito(s) enquadra-se ${fundos.length?'no(s) seguinte(s) dispositivo(s): '+fundos.join('; '):'no artigo ___ (citar os artigos do Decreto n. 42.843/02 e do MAPPA)'}.`,'');
   L.push('5. Parecer do chefe direto');
@@ -552,7 +584,38 @@ function textoProposta(){const G=grupos(),L=[];
 function textoDespacho(){const fs=new Set(S.mil.map(final));const x=b=>b?'( X )':'(   )';
   const bloco=t=>[t,'Somos de parecer:',`${x(fs.has('elogio'))} instaurar Procedimento de Recompensa (PR) (caso de elogio).`,`${x(fs.has('nota')||fs.has('dispensa'))} encaminhar ao CEDMU para parecer (caso de nota meritória ou dispensa do serviço).`,`${x(fs.has('mee'))} conceder Menção Elogiosa Escrita.`,`${x(fs.has('mev'))} conceder Menção Elogiosa Verbal.`,'(   ) outras ___.',`${S.pCidade||'[cidade]'}, ___ de ___ de ___.`,'','___________________________________','Assinatura',''];
   return['PROPOSTA DE RECOMPENSA',`ORIGEM: ${S.pFunc||'[fração do proponente]'}`,`MOTIVO: ${S.sintese?S.sintese.split(/(?<=\.)\s/)[0]:'[síntese do fato]'}`,`ANEXO: proposta de recompensa${S.reds?'; cópia do REDS '+S.reds:''}.`,'',...bloco('DESPACHO DO CHEFE DIRETO:'),...bloco('DESPACHO DA AUTORIDADE MILITAR:')].join('\n')}
-function minuta(){lerForm();$('minuta').textContent=docAtual==='despacho'?textoDespacho():textoProposta()}
+function minuta(){lerForm();$('minuta').textContent=docAtual==='despacho'?textoDespacho():textoProposta();document.querySelectorAll('#verSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.ver===(S.versao||'completa')?'true':'false'));$('verSeg').classList.toggle('hidden',docAtual==='despacho');pronta();secoes()}
+$('verSeg').addEventListener('click',e=>{const b=e.target.closest('[data-ver]');if(!b)return;S.versao=b.dataset.ver;salvar();minuta()});
+/* copiar por seção (campos do SICOR) */
+const TSEC=[['1. ','1 · Descrição'],['2. ','2 · Condutas'],['3. ','3 · Critérios'],['4. ','4 · Fundamentação'],['5. ','5 · Parecer']];
+function partes(){const l=$('minuta').innerText.split('\n'),pos=TSEC.map(([p])=>l.findIndex(x=>x.startsWith(p)));return TSEC.map((t,i)=>{if(pos[i]<0)return'';const prox=pos.slice(i+1).find(x=>x>pos[i]);return l.slice(pos[i]+1,prox).join('\n').replace(/\n*_{10,}[\s\S]*$/,'').trim()})}
+function secoes(){const d=docAtual==='despacho';$('secoes').innerHTML=d?'':`<p class="note" style="margin:12px 0 6px">Copiar só uma seção, para colar no campo do SICOR:</p><div class="tags">${TSEC.map((t,i)=>`<button type="button" data-sec="${i}">📋 ${t[1]}</button>`).join('')}</div>`}
+$('secoes').addEventListener('click',async e=>{const b=e.target.closest('[data-sec]');if(!b)return;const t=partes()[+b.dataset.sec];if(!t){msg('pSt','Não encontrei essa seção no texto.','err');return}try{await navigator.clipboard.writeText(t);msg('pSt','Seção copiada: '+TSEC[+b.dataset.sec][1]+'.','ok')}catch(x){msg('pSt','O navegador não permitiu copiar. Selecione o texto e copie.','err')}});
+/* conferência antes de enviar */
+function uteisDesde(iso){if(!iso)return null;const d=new Date(iso+'T12:00:00'),h=new Date();h.setHours(12,0,0,0);let n=0;while(d<h&&n<400){d.setDate(d.getDate()+1);const w=d.getDay();if(w&&w<6)n++}return n}
+function nomesProprios(){const t=S.mil.map(m=>tr(m.atuacaoIA)||tr(m.atuacao)).concat(S.sintese||S.fato).join('\n'),out=new Set(),re=/\b(?:v[íi]tima|autor|autora|suspeito|infrator|solicitante|testemunha|menor)\s*,?\s+(?:identificad[oa] como\s+|de nome\s+|o\s+|a\s+)?([A-ZÀ-Ú][a-zà-ú]+(?:\s+(?:d[aeo]s?\s+)?[A-ZÀ-Ú][a-zà-ú]+)+)/g;let x;while((x=re.exec(t)))out.add(x[1]);return[...out]}
+function conferir(){const e=[],a=[],G=grupos(),txt=$('minuta').innerText;
+  const lac=(txt.match(/\[[^\]]{3,}\]/g)||[]);if(lac.length)e.push(`${lac.length} trecho(s) entre colchetes para completar: ${[...new Set(lac)].slice(0,3).join(' ')}${lac.length>3?' …':''}`);
+  if(!tr(S.pNome))e.push('Falta o nome do proponente.');if(!S.data)e.push('Falta a data do fato.');if(!tr(S.reds))a.push('Sem número do REDS ou do documento de origem.');
+  S.mil.forEach((m,i)=>{const n=nomeCurto(m)||'Militar '+(i+1),f=final(m);if(!tr(m.nome)||!tr(m.num))e.push(`${n}: complete o nome e o número.`);if(tr(m.atuacaoIA||m.atuacao).length<80)e.push(`${n}: a conduta individual está muito curta.`);
+    if(f==='nenhuma'){a.push(`${n}: nenhuma recompensa indicada.`);return}const g=Q[G[f]],c=cumpre(m,G[f]);if(!c.ok)e.push(`${n}: os quesitos marcados não sustentam ${NOMES[f].toLowerCase()}.`);
+    if(S.versao!=='curta'){const sj=g.itens.filter(([k])=>(m.q[k]||[])[0]==='sim'&&!tr((m.q[k]||[])[1])).length;if(sj)e.push(`${n}: ${sj} quesito(s) marcado(s) “Sim” sem o fato que comprova.`)}
+    const js=g.itens.map(([k])=>(m.q[k]||[])[0]==='sim'?tr((m.q[k]||[])[1]).toLowerCase():'').filter(Boolean);if(new Set(js).size<js.length)a.push(`${n}: há justificativas iguais em quesitos diferentes.`);
+    if(g.itens.some(([k])=>/repercussao/.test(k)&&(m.q[k]||[])[0]==='sim')&&!tr(S.repProva))e.push(`${n}: repercussão marcada “Sim” sem prova (etapa 1).`);
+    if(tr(m.negativa))e.push(`${n}: há conduta negativa anotada. Confira antes de propor.`)});
+  const ats=S.mil.map(m=>tr(m.atuacaoIA||m.atuacao).toLowerCase()).filter(Boolean);if(new Set(ats).size<ats.length)e.push('Militares com a mesma conduta: individualize o que cada um fez.');
+  const np=nomesProprios();if(np.length)a.push(`Possível nome de civil no texto (${np.join(', ')}): prefira “vítima” ou “autor”.`);
+  const u=uteisDesde(S.data);if(u!=null&&u>5)a.push(`Já se passaram ${u} dias úteis do fato. Há referência a prazo de 5 dias úteis para a proposta (art. 426 do MAPPA): confirme com o NJD e justifique o atraso, se for o caso.`);
+  return{e,a}}
+function pronta(){if(docAtual==='despacho'){$('pronta').innerHTML='';return}const c=conferir();$('pronta').innerHTML=!c.e.length&&!c.a.length?'<div class="dica">✅ <b>Pronta para enviar.</b> Revise uma última vez: quem assina responde pelos fatos.</div>':(c.e.length?`<div class="alerta"><b>Ainda não envie: ${c.e.length} ponto(s) a corrigir</b><ul>${c.e.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:'')+(c.a.length?`<div class="dica"><b>Confira</b><ul>${c.a.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:'')}
+let tPr=0;$('minuta').addEventListener('input',()=>{clearTimeout(tPr);tPr=setTimeout(pronta,600)});
+/* planilha: CSV com ; e BOM, abre direto no Excel */
+$('planilha').addEventListener('click',async()=>{lerForm();const G=grupos(),c=v=>{v=String(v??'').replace(/\s+/g,' ').trim();if(/^[=+\-@]/.test(v))v="'"+v;return'"'+v.replace(/"/g,'""')+'"'};
+  const L=[['Nº de polícia','Posto/graduação','Nome','Unidade','REDS','Data do fato','Recompensa proposta','Dias','Quesitos marcados Sim','Quesitos sem prova','Conduta']];
+  S.mil.forEach(m=>{const f=final(m),it=f==='nenhuma'?[]:Q[G[f]].itens,q=v=>it.filter(([k])=>(m.q[k]||[])[0]===v).map(x=>x[1]).join(' | ');L.push([m.num,m.grad,m.nome,m.unidade,S.reds,dataBr(S.data),NOMES[f],f==='dispensa'?m.dias||'':'',q('sim'),q('falta'),m.atuacaoIA||m.atuacao])});
+  const blob=new Blob(['\ufeff'+L.map(l=>l.map(c).join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'}),nome='Recompensa'+(S.reds?' - REDS '+S.reds.replace(/[^\w-]/g,''):'')+'.csv';
+  if(CAP){const dl=await CAP('downloads');if(dl){try{await dl.save({filename:nome,data:blob});msg('pSt','Planilha salva.','ok')}catch(x){msg('pSt','Não foi possível salvar.','err')}return}}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=nome;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);msg('pSt','Planilha baixada: abre no Excel.','ok')});
 $('docSeg').addEventListener('click',e=>{const b=e.target.closest('[data-doc]');if(!b)return;docAtual=b.dataset.doc;document.querySelectorAll('#docSeg button').forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'));minuta()});
 ['pNome','pFunc','pCidade','pDest'].forEach(k=>$(k).addEventListener('change',minuta));
 $('refazer').addEventListener('click',()=>{minuta();msg('pSt','Texto refeito a partir das etapas.','ok')});
@@ -637,7 +700,7 @@ function barra(){if(!window.F34)return;const at=(document.querySelector('.tabs [
   const it=(id,ic,txt)=>({id,ic,txt,ativo:at.e===id,clique:()=>etapa(id)});
   F34.barra([it('e1','📝','Fato'),it('e2','👮','Militares'),it('e3','⚖️','Cabível'),it('e4','📄','Proposta'),{id:'mais',ic:'☰',txt:'Mais',clique:()=>F34.folha('Mais',[
     {ic:'🆕',txt:'Nova proposta',desc:'apaga o rascunho atual',clique:nova},{ic:'Aa',txt:'Acessibilidade',clique:()=>F34.abrirAcess()},{ic:'🧭',txt:'Ver o tour',clique:()=>F34._tour&&F34._tour(true)},{ic:'🧰',txt:'Outras ferramentas do 34º BPM',clique:()=>F34.abrirFerramentas()}])}])}
-carregar();pintaForm();if(S.analisado)balancas();barra();hLista();entradaRelease();
+carregar();pintaForm();if(S.analisado)balancas();barra();hLista();entradaRelease();mostrarDitado();
 if(window.F34){const tour=F34.tour('recompensa34-tour-v1',[
   {titulo:'Proposta de Recompensa do 34º BPM',texto:'Descreva o fato e quem atuou. A ferramenta confere os quesitos do MAPPA para cada militar, indica a recompensa cabível e redige a proposta.'},
   {sel:'.tabs',titulo:'Quatro etapas',texto:'Ocorrência, militares, recompensa cabível e proposta. Tudo fica salvo neste aparelho enquanto você preenche.'},
@@ -645,8 +708,8 @@ if(window.F34){const tour=F34.tour('recompensa34-tour-v1',[
   {sel:'#drop',titulo:'Anexe o REDS',texto:'PDF, Word, texto ou foto. Depois toque em “Ler o REDS”: a IA encontra todos os militares e descreve a atuação de cada um.'},
   {sel:'#resumo',titulo:'Resumo ao lado',texto:'A recompensa de cada militar aparece aqui e se atualiza a cada quesito que você marcar.'},
   {sel:'[data-f34-acess]',titulo:'Acessibilidade',texto:'Letra maior, alto contraste e leitura em voz alta.'}]);
-  const nov=F34.novidades('recompensa34-novidades','19/12/2026',['<b>Tabela de referência do MAPPA</b> lado a lado: recompensas × militares, com o que cada um cumpre.', '<b>Propostas feitas</b>: histórico neste aparelho, com busca por militar e REDS, aviso de proposta repetida no mesmo REDS e as recompensas dos últimos 12 meses.', '<b>Vinda do Gerador de Releases</b>: a ocorrência chega pronta pelo botão 🎖️ Propor recompensa.', '<b>Nova ferramenta:</b> análise da recompensa cabível militar por militar, pelos quesitos da Tabela de referência do MAPPA, e proposta pronta no modelo referencial.','<b>Ler o REDS</b>: a IA encontra os militares e descreve a atuação de cada um.','<b>Escreva do seu jeito</b>: quando o REDS não detalha o que cada um fez, escreva simples e toque em ✨ Melhorar a redação.','<b>Recompensa pretendida</b>: escolha a recompensa de cada militar e a IA redige a atuação demonstrando os requisitos, só com os fatos do REDS, e lista o que falta comprovar.']);
-  setTimeout(()=>{if(tour())F34.LS.set('recompensa34-novidades','19/12/2026');else nov()},700)}
+  const nov=F34.novidades('recompensa34-novidades','21/12/2026',['<b>Conferência antes de enviar</b>: lacunas, quesito sem prova, justificativa repetida, nome de civil e prazo.','<b>Repercussão com prova</b> e o <b>fato que comprova</b> cada quesito, que vão para o item 3 da proposta (há versão curta).','<b>Copiar por seção</b> para o SICOR, <b>planilha</b> para o Excel, frases de apoio e ditado.','<b>Tabela de referência do MAPPA</b> lado a lado: recompensas × militares, com o que cada um cumpre.', '<b>Propostas feitas</b>: histórico neste aparelho, com busca por militar e REDS, aviso de proposta repetida no mesmo REDS e as recompensas dos últimos 12 meses.', '<b>Vinda do Gerador de Releases</b>: a ocorrência chega pronta pelo botão 🎖️ Propor recompensa.', '<b>Nova ferramenta:</b> análise da recompensa cabível militar por militar, pelos quesitos da Tabela de referência do MAPPA, e proposta pronta no modelo referencial.','<b>Ler o REDS</b>: a IA encontra os militares e descreve a atuação de cada um.','<b>Escreva do seu jeito</b>: quando o REDS não detalha o que cada um fez, escreva simples e toque em ✨ Melhorar a redação.','<b>Recompensa pretendida</b>: escolha a recompensa de cada militar e a IA redige a atuação demonstrando os requisitos, só com os fatos do REDS, e lista o que falta comprovar.']);
+  setTimeout(()=>{if(tour())F34.LS.set('recompensa34-novidades','21/12/2026');else nov()},700)}
 </script>
 </body>
 </html>

@@ -121,6 +121,10 @@
       ]).concat(extra.final || [])}
     ];
   }
+  function comPreparo(R, fs) {
+    if (R.fases && R.preparo) fs[0].passos.unshift({ id: 'b01', titulo: 'Antes de começar', quem: 'Encarregado', base: (R.legislacao || [])[0] || '—', oque: R.preparo });
+    return fs;
+  }
   function simples(R) {
     var M = pecasBase(R); Object.keys(R.pecas || {}).forEach(function (k) { M[k] = R.pecas[k]; });
     A.registrar({
@@ -131,9 +135,12 @@
         { k: 'interessados', rot: R.intCap || 'Interessado', lista: true, min: 1, tipo: R.intTipo || 'pessoa', extra: TEST_EXTRA.concat(R.intExtra || []) },
         { k: 'testemunhas', rot: 'Testemunha', lista: true, min: 0, tipo: 'pessoa', extra: TEST_EXTRA }].concat(R.grupos || []),
       prazos: R.prazos || [{ rot: 'Conclusão (prazo fixado na portaria)', de: 'data_recebimento', diasCampo: 'prazo_dias', dias: R.prazoPadrao || 30, prorrog: R.prorrog || 0 }],
-      modelos: M, fases: R.fases ? R.fases(fasesBase) : fasesBase(R, R.extra), barema: R.barema || ['Autuação e capa', 'Oitivas reduzidas a termo', 'Documentos juntados com termo de juntada', 'Relatório responde a todos os quesitos', 'Ofício de remessa com total de folhas']
+      modelos: M, validar: R.validar, fases: comPreparo(R, R.fases ? R.fases(fasesBase) : fasesBase(R, R.extra)), barema: R.barema || ['Autuação e capa', 'Oitivas reduzidas a termo', 'Documentos juntados com termo de juntada', 'Relatório responde a todos os quesitos', 'Ofício de remessa com total de folhas']
     });
   }
+
+  // usados por procedimentos/fase3.js (procedimentos com rito próprio)
+  A._fase2 = { simples: simples, L: L, TEST_EXTRA: TEST_EXTRA };
 
   // ======================================================== RIP
   simples({ id: 'rip', sigla: 'RIP', siglaRef: 'RIP', nome: 'Relatório de Investigação Preliminar', grupo: 'Apuração preliminar', icone: '🧭',
@@ -211,53 +218,6 @@
     errosRel: ['Concluir sobre lesão preexistente sem parecer da JCS/JRS.', 'Esquecer a exceção do art. 6º, § 9º (CAc intempestiva).'],
     barema: ['CAc, LDL e portaria nos autos', 'Oitiva do acidentado e testemunhas da CAc', 'Juntadas por termo', 'JCS/JRS consultada quando há lesão preexistente ou moléstia profissional', 'Todos os quesitos respondidos', 'Sugestão de amparo/desamparo', 'Ofício de remessa'] });
 
-  // ======================================================== IPD – Instrução Provisória de Deserção
-  simples({ id: 'ipd', sigla: 'IPD', siglaRef: 'IPD', nome: 'Instrução Provisória de Deserção', grupo: 'Polícia Judiciária Militar', icone: '🚷',
-    descricao: 'Formaliza a ausência e a consumação da deserção (CPM art. 187), com inventário dos bens e remessa à Justiça Militar.',
-    fonte: B + 'ipd-instru%C3%A7%C3%A3o-provis%C3%B3ria-de-deser%C3%A7%C3%A3o', drive: 'https://drive.google.com/drive/folders/1nLkls2EuTwwwlAqvSikWrO7uXvTnqhV9',
-    legislacao: ['CPM – art. 187 (deserção: ausência por mais de oito dias)', 'CPPM – arts. 451 a 457 (processo de deserção de oficial e de praça)', 'Manual de PJM (BEPM nº 09/2024)'],
-    rotNumero: 'Despacho de instauração nº', refTxt: 'Despacho nº {portaria}', refCapa: 'DESPACHO Nº {portaria}', enc: 'ENCARREGADO', intRot: 'AUSENTE', intCap: 'Militar ausente', intTipo: 'militar',
-    rotDataFato: 'Início da ausência', rotFato: 'Circunstâncias da ausência', notOpcional: true,
-    campos: [{ k: 'hora_ausencia', rot: 'Hora em que deveria se apresentar', tipo: 'time', sec: 'Fato' }, { k: 'bens', rot: 'Bens e material da Fazenda em poder do militar / inventário', tipo: 'textarea', sec: 'Instrução', span: 3 },
-      { k: 'ajme', rot: 'Juízo (AJME)', tipo: 'select', op: ['1ª AJME', '2ª AJME', '3ª AJME'], sec: 'Relatório' }],
-    prazos: [{ rot: 'Consumação da deserção (ausência por mais de 8 dias – CPM art. 187)', de: 'data_fato', dias: 8 }],
-    contexto: function (c) { c.ajme = c.ajme || '1ª AJME'; },
-    pecas: {
-      parte_aus: { titulo: 'Parte de ausência', arquivo: 'Parte de ausencia', original: '15VyMkTB2t-CSFk45TRh9IFfVgz091ehz', texto: L('# PARTE DE AUSÊNCIA', '.',
-        '> Participo a Vossa Senhoria que o {interessados1_id}, lotado no(a) {interessados1_unidade}, deixou de se apresentar ao serviço/expediente no dia {data_fato}, às {hora_ausencia}, sem comunicação ou justificativa, encontrando-se ausente desde então. ==Descrever diligências de localização (contato telefônico, residência, hospitais, REDS)==.',
-        '-> {fecho}', '@ ==NOME, POSTO== | COMANDANTE DA FRAÇÃO') },
-      inventario: { titulo: 'Termo de inventário', arquivo: 'Termo de inventario', original: '1U0vfn5Ym5VlrlSYsu0W_Yc3X0W2KALI8', texto: L('# TERMO DE INVENTÁRIO', '.',
-        '> Aos ____ dias do mês de ____________ do ano de {data_doc_ano_ext}, nesta cidade de {cidade}, no quartel do {unidade}, na presença das testemunhas abaixo, procedi ao inventário dos objetos, armamento, equipamentos e demais bens pertencentes à Fazenda Pública ou ao militar ausente {interessados1_id}, a saber: {bens}. Do que, para constar, lavro este termo.',
-        '@ TESTEMUNHA', '@ TESTEMUNHA', '@ {encarregado_ass} | ENCARREGADO') },
-      parte_des: { titulo: 'Parte de deserção', arquivo: 'Parte de desercao', original: '1_47dev6JDVeJD8cYUQ8qYYNM3nfmOYpA', texto: L('# PARTE DE DESERÇÃO', '.',
-        '> Participo a Vossa Senhoria que o {interessados1_id}, ausente desde {data_fato}, completou mais de oito dias de ausência sem licença, consumando, em tese, o crime de deserção previsto no art. 187 do Código Penal Militar.',
-        '-> {fecho}', '@ ==NOME, POSTO== | COMANDANTE DA FRAÇÃO') },
-      termo_des: { titulo: 'Termo de deserção', arquivo: 'Termo de desercao', original: '1zKXDtAjELr4DZWrW5VUB4AonfGjDQNRS', texto: L('# TERMO DE DESERÇÃO', '.',
-        '> Aos ____ dias do mês de ____________ do ano de {data_doc_ano_ext}, nesta cidade de {cidade}, no quartel do {unidade}, presentes as testemunhas abaixo, lavro o presente termo para registrar que o {interessados1_id}, lotado no(a) {interessados1_unidade}, ausentou-se sem licença em {data_fato}, permanecendo ausente por mais de oito dias, pelo que se considera desertor, nos termos do art. 187 do Código Penal Militar e dos arts. 451 e seguintes do Código de Processo Penal Militar. ==Informar a publicação da exclusão/agregação conforme o caso.==',
-        '@ TESTEMUNHA', '@ TESTEMUNHA', '@ {autoridade} | COMANDANTE'), orientacao: 'O termo de deserção é lavrado após a consumação (mais de oito dias de ausência) e assinado pelo comandante e por duas testemunhas.' },
-      oficio_jme: { titulo: 'Ofício à Justiça Militar', arquivo: 'Oficio JME', original: '1BKfa-kL0aQvZEym_9_6OsvBP2yHqZXIt', texto: L('< Ofício nº ____/{data_doc_ano} – IPD', '-> {fecho}', '.',
-        '< **Do:** {autoridade}', '< **Ao:** Exmo. Sr. Juiz de Direito do Juízo Militar – {ajme}', '< **Assunto:** remessa de Instrução Provisória de Deserção', '.',
-        '> Encaminho a Vossa Excelência os autos da Instrução Provisória de Deserção referente ao {interessados1_id}, ausente desde {data_fato}, para as providências legais, nos termos do art. 454 do Código de Processo Penal Militar.',
-        '@ {autoridade} | COMANDANTE') }
-    },
-    fases: function () {
-      return [
-        { id: 'aus', titulo: 'Ausência', passos: [
-          { id: 'd01', modelo: 'parte_aus', titulo: 'Parte de ausência', quem: 'Comandante da fração', base: 'CPPM' },
-          { id: 'd02', modelo: 'capa', titulo: 'Capa / autuação', quem: 'Encarregado', base: 'Manual de PJM' },
-          { id: 'd03', modelo: 'inventario', titulo: 'Termo de inventário', quem: 'Encarregado', base: 'CPPM art. 456', erros: ['Deixar de inventariar armamento e material da Fazenda.'] },
-          { id: 'd04', modelo: 'juntada', titulo: 'Termo de juntada (escalas, contatos, diligências de localização)', quem: 'Encarregado', base: 'CPPM', opcional: true }
-        ]},
-        { id: 'des', titulo: 'Deserção', passos: [
-          { id: 'd05', modelo: 'parte_des', titulo: 'Parte de deserção', quem: 'Comandante da fração', base: 'CPM art. 187', prazo: true },
-          { id: 'd06', modelo: 'termo_des', titulo: 'Termo de deserção', quem: 'Comandante e 2 testemunhas', base: 'CPPM arts. 451 a 457', erros: ['Lavrar o termo antes de completados mais de 8 dias de ausência.'] },
-          { id: 'd07', modelo: 'remessa', titulo: 'Ofício de remessa', quem: 'Encarregado', base: 'CPPM' },
-          { id: 'd08', modelo: 'oficio_jme', titulo: 'Ofício à Justiça Militar Estadual', quem: 'Comandante', base: 'CPPM art. 454' }
-        ]}
-      ];
-    },
-    barema: ['Parte de ausência com diligências de localização', 'Inventário dos bens com 2 testemunhas', 'Contagem correta dos 8 dias', 'Parte e termo de deserção assinados', 'Remessa à JME'] });
-
   // ======================================================== SINSO – Sindicância Social
   simples({ id: 'sinso', sigla: 'SINSO', siglaRef: 'SINSO', nome: 'Sindicância Social', grupo: 'Saúde e pessoal', icone: '🤝',
     descricao: 'Estudo social que fundamenta pedidos como transferência para tratamento de saúde de pessoa da família e redução de carga horária (Res. 4.307/2014-CG).',
@@ -282,102 +242,6 @@
     },
     extra: { instr: [{ id: 's11', modelo: 'visita', titulo: 'Relatório de visita domiciliar', quem: 'Sindicante', base: 'Res. 4.307/2014-CG' }, { id: 's12', modelo: 'decl_fam', titulo: 'Termo de declarações de familiar', quem: 'Sindicante', base: 'Res. 4.307/2014-CG', opcional: true }] },
     barema: ['Sigilo preservado', 'Laudo médico atualizado nos autos', 'Visita domiciliar registrada', 'Quesitos respondidos', 'Parecer social fundamentado'] });
-
-  // ======================================================== PAB – Ato de Bravura
-  simples({ id: 'pab', sigla: 'PAB', siglaRef: 'PAB', nome: 'Procedimento de Ato de Bravura', grupo: 'Saúde e pessoal', icone: '🎖️', semGuia: true,
-    descricao: 'Apura se a conduta do militar configura ato de bravura, para fins de recompensa ou promoção.',
-    fonte: B + 'pab-procedimento-de-ato-de-bravura',
-    legislacao: ['Estatuto dos Militares de MG – Lei nº 5.301/1969 (promoção por ato de bravura; confira o dispositivo vigente)', 'Decreto nº 42.843/2002 (recompensas e CEDMU)', 'MAPPA – Capítulo de concessão de recompensas (modelos referenciais)'],
-    enc: 'ENCARREGADO', intRot: 'MILITAR INDICADO', intCap: 'Militar indicado', intTipo: 'militar', rotFato: 'Descrição do ato',
-    conclusoes: ['', 'a conduta configura ato de bravura', 'a conduta não configura ato de bravura, podendo ensejar outra recompensa'],
-    quesitos: ['O ato foi praticado em serviço ou em razão da função? Qual a dinâmica?', 'Houve risco real e iminente à vida ou à integridade física do militar?', 'A conduta foi voluntária e excedeu o cumprimento normal do dever?',
-      'Qual o resultado obtido (vidas salvas, prisão, preservação de patrimônio)?', 'Há provas independentes (testemunhas, REDS, imagens, imprensa)? (fls.)'],
-    barema: ['Proposta e despacho de instauração', 'Oitiva do indicado e testemunhas', 'Provas independentes do ato', 'Quesitos respondidos', 'Parecer fundamentado'] });
-
-  // ======================================================== PAC – Acúmulo de Cargo
-  simples({ id: 'pac', sigla: 'PAC', siglaRef: 'PAC', nome: 'Processo de Acúmulo de Cargo', grupo: 'Administrativo', icone: '🗂️', semGuia: true,
-    descricao: 'Verifica a licitude da acumulação de cargo, emprego ou função pública pelo militar e a compatibilidade de horários.',
-    fonte: B + 'pac-processo-de-ac%C3%BAmulo-de-cargo',
-    legislacao: ['CF/88 – art. 37, XVI e XVII, e art. 42, § 3º (acumulação por militares estaduais)', 'Norma interna da PMMG sobre acumulação (confira a vigente)'],
-    enc: 'ENCARREGADO', intRot: 'MILITAR', intCap: 'Militar', intTipo: 'militar', rotFato: 'Cargo/emprego acumulado (órgão, cargo, carga horária)',
-    conclusoes: ['', 'a acumulação é lícita e há compatibilidade de horários', 'a acumulação é ilícita ou não há compatibilidade de horários'],
-    quesitos: ['Qual o cargo, emprego ou função acumulado, o órgão e a natureza (professor, saúde, técnico-científico)?', 'Há compatibilidade de horários com a escala do militar? (escalas e declaração do órgão, fls.)',
-      'A acumulação se enquadra nas hipóteses do art. 37, XVI, c/c art. 42, § 3º, da CF/88?', 'Houve prejuízo ao serviço policial militar?'],
-    pecas: { oficio_orgao: { titulo: 'Ofício ao órgão do outro vínculo', arquivo: 'Oficio ao orgao', texto: L('< Ofício nº ____/{data_doc_ano} – PAC', '-> {fecho}', '.',
-      '< **Do:** {encarregado_posto_nome}, Encarregado', '< **Ao:** ==órgão / responsável pelo RH==', '< **Assunto:** solicitação de informações funcionais', '.',
-      '> Na condição de Encarregado de procedimento administrativo, solicito informar se o(a) {interessados1_id} mantém vínculo com esse órgão, o cargo ocupado, a carga horária semanal e os horários de trabalho, encaminhando declaração assinada.',
-      '@ {encarregado_ass} | ENCARREGADO') } },
-    extra: { instr: [{ id: 'a11', modelo: 'oficio_orgao', titulo: 'Ofício ao órgão do outro vínculo', quem: 'Encarregado', base: 'CF art. 37, XVI' }] },
-    barema: ['Declaração do outro órgão com horários', 'Escalas do militar juntadas', 'Análise da compatibilidade de horários', 'Enquadramento constitucional'] });
-
-  // ======================================================== PRU – Ressarcimento de Uniformes
-  simples({ id: 'pru', sigla: 'PRU', siglaRef: 'PRU', nome: 'Procedimento de Ressarcimento de Uniformes', grupo: 'Administrativo', icone: '👕', semGuia: true,
-    descricao: 'Apura extravio ou dano de peças de uniforme/equipamento distribuídas e a responsabilidade pelo ressarcimento.',
-    fonte: B + 'pru-procedimento-de-ressarcimento-de-uniformes',
-    legislacao: ['Regulamento de Uniformes e norma de distribuição de fardamento da PMMG (confira a vigente)', 'MAPPA (subsidiário)'],
-    enc: 'ENCARREGADO', intRot: 'MILITAR', intCap: 'Militar responsável', intTipo: 'militar', rotFato: 'Peças extraviadas/danificadas e circunstâncias',
-    campos: [{ k: 'valor', rot: 'Valor apurado (R$)', tipo: 'reais', sec: 'Relatório' }],
-    conclusoes: ['', 'o militar é responsável e deve ressarcir', 'não há responsabilidade do militar (desgaste natural, caso fortuito ou em serviço)'],
-    quesitos: ['Quais peças, quantidades e datas de distribuição? (fls.)', 'Como ocorreu o extravio ou dano?', 'Houve culpa ou dolo do militar, ou desgaste natural/caso fortuito/serviço?', 'Qual o valor a ressarcir ({valor}) e a forma de ressarcimento?'],
-    pecas: { tav: { titulo: 'Notificação para defesa (5 dias úteis)', arquivo: 'Notificacao para defesa', por: 'interessados', texto: L('# NOTIFICAÇÃO PARA DEFESA', '.', '< **Referência:** {ref}', '< **Notificado:** {p_id}', '.',
-      '> NOTIFICO Vossa Senhoria de que, concluída a instrução, apurou-se a sua possível responsabilidade pelo ressarcimento de {fato}, no valor de {valor} ({valor_ext}), sendo-lhe concedido o prazo de 05 (cinco) dias úteis para apresentar defesa escrita ou manifestar concordância com o ressarcimento.',
-      '> Recebi em ____/____/________, às ____h____min.', '-> {fecho}', '@ {p_ass} | NOTIFICADO', '@ {encarregado_ass} | ENCARREGADO') } },
-    extra: { final0: [{ id: 'u11', modelo: 'tav', titulo: 'Notificação para defesa', quem: 'Encarregado', base: 'CF art. 5º, LV' }] },
-    barema: ['Cautela/distribuição das peças nos autos', 'Oitiva do militar', 'Valor apurado com fonte', 'Defesa oportunizada', 'Conclusão sobre responsabilidade'] });
-
-  // ======================================================== IT – Inquérito Técnico
-  simples({ id: 'it', sigla: 'IT', siglaRef: 'IT', nome: 'Inquérito Técnico', grupo: 'Polícia Judiciária Militar', icone: '🛠️', semGuia: true,
-    descricao: 'Apuração técnica das causas de acidente ou falha com armamento, equipamento ou material, com quesitos técnicos e laudos.',
-    fonte: B + 'it-inqu%C3%A9rito-t%C3%A9cnico',
-    legislacao: ['Norma interna da PMMG que regula o Inquérito Técnico (confira a vigente com o NJD)', 'MAPPA (subsidiário)'],
-    enc: 'ENCARREGADO', intRot: 'ENVOLVIDO', intCap: 'Militar envolvido', intTipo: 'militar', reds: true, rotFato: 'Fato técnico (material, nº de série, ocorrência)',
-    campos: [{ k: 'material', rot: 'Material/equipamento (marca, modelo, nº de série, patrimônio)', sec: 'Fato', span: 3 }, { k: 'laudo', rot: 'Laudo/parecer técnico (órgão, nº, conclusão)', tipo: 'textarea', sec: 'Instrução', span: 3 }],
-    conclusoes: ['', 'a causa foi falha técnica/material', 'a causa foi falha humana (imperícia, imprudência ou negligência)', 'a causa foi caso fortuito/força maior', 'a causa não pôde ser determinada'],
-    quesitos: ['Qual o material envolvido e seu estado de conservação e manutenção? ({material})', 'Qual a dinâmica do fato?', 'O laudo/parecer técnico aponta falha do material? ({laudo})', 'Houve falha humana (procedimento operacional, treinamento)?', 'Que medidas preventivas são recomendadas?'],
-    barema: ['Material identificado e acautelado', 'Laudo técnico juntado', 'Oitivas do envolvido e testemunhas', 'Causa definida e fundamentada', 'Medidas preventivas propostas'] });
-
-  // ======================================================== PPA – Pensão Acidentária
-  simples({ id: 'ppa', sigla: 'PPA', siglaRef: 'PPA', nome: 'Processo de Pensão Acidentária', grupo: 'Saúde e pessoal', icone: '🕊️', semGuia: true,
-    descricao: 'Instrui o pedido de pensão decorrente de acidente em serviço (com AO), reunindo documentos dos beneficiários e o nexo com o serviço.',
-    fonte: B + 'ppa-processo-de-pens%C3%A3o-acident%C3%A1ria',
-    legislacao: ['Legislação previdenciária dos militares de MG e normas do IPSM (confira a vigente)', 'Resolução nº 5.213/2022-CG (Atestado de Origem)'],
-    enc: 'ENCARREGADO', intRot: 'BENEFICIÁRIO', intCap: 'Beneficiário / requerente', rotFato: 'Acidente em serviço e AO de referência',
-    campos: [{ k: 'militar_inst', rot: 'Militar instituidor (nº, posto, nome)', sec: 'Fato', span: 3 }, { k: 'ao_ref', rot: 'AO / solução de referência', sec: 'Fato', span: 2 }],
-    conclusoes: ['', 'estão presentes os requisitos para a pensão acidentária', 'não estão presentes os requisitos para a pensão acidentária'],
-    quesitos: ['Há AO solucionado reconhecendo o acidente em serviço? ({ao_ref})', 'Qual o nexo entre o acidente e o óbito/invalidez?', 'Quem são os beneficiários e qual a documentação comprobatória (certidões, dependência)? (fls.)'],
-    barema: ['AO de referência juntado', 'Certidões e documentos dos beneficiários', 'Nexo com o serviço demonstrado', 'Parecer fundamentado'] });
-
-  // ======================================================== PAP – Processo Administrativo Punitivo (fornecedores)
-  simples({ id: 'pap', sigla: 'PAP', siglaRef: 'PAP', nome: 'Processo Administrativo Punitivo', grupo: 'Administrativo', icone: '📑', semGuia: true,
-    descricao: 'Apura infração de licitante ou contratado e aplica as sanções da Lei 14.133/2021 (advertência, multa, impedimento, inidoneidade).',
-    fonte: B + 'pap-processo-administrativo-punitivo',
-    legislacao: ['Lei nº 14.133/2021 – arts. 155 a 163 (infrações e sanções) e art. 166 (recurso)', 'Regulamento estadual de MG sobre sanções administrativas a fornecedores (confira o vigente)', 'Contrato/edital de referência'],
-    enc: 'PRESIDENTE DA COMISSÃO', intRot: 'CONTRATADO', intCap: 'Empresa/fornecedor', rotFato: 'Infração contratual (cláusula descumprida)',
-    campos: [{ k: 'contrato', rot: 'Contrato/empenho/ata nº', sec: 'Fato' }, { k: 'sancao', rot: 'Sanção proposta', tipo: 'select', op: ['', 'advertência', 'multa', 'impedimento de licitar e contratar', 'declaração de inidoneidade'], sec: 'Relatório' },
-      { k: 'valor', rot: 'Valor da multa (R$)', tipo: 'reais', sec: 'Relatório' }],
-    prazos: [{ rot: 'Defesa do contratado (15 dias úteis – Lei 14.133, arts. 157/158)', de: 'data_fato', dias: 15, uteis: true, info: 'conte da intimação: preencha a data da intimação em "Data do fato"' }],
-    conclusoes: ['', 'restou caracterizada a infração', 'não restou caracterizada a infração (arquivamento)'],
-    quesitos: ['Qual a obrigação contratual descumprida e a prova do descumprimento? ({contrato})', 'O contratado apresentou defesa? Quais argumentos?', 'Há atenuantes ou agravantes (art. 156, § 1º, da Lei 14.133)?', 'Qual a sanção proporcional ({sancao}) e o valor ({valor})?'],
-    pecas: { intimacao: { titulo: 'Intimação para defesa', arquivo: 'Intimacao para defesa', por: 'interessados', texto: L('# INTIMAÇÃO', '.', '< **Referência:** {ref} – {contrato}', '< **Intimado:** {p_qualificacao}', '.',
-      '> INTIMO Vossa Senhoria da instauração de processo administrativo para apuração de {fato}, em tese passível das sanções do art. 156 da Lei nº 14.133/2021, concedendo-lhe o prazo de 15 (quinze) dias úteis, contado do recebimento, para apresentar defesa escrita e especificar as provas que pretende produzir.',
-      '-> {fecho}', '@ {encarregado_ass} | PRESIDENTE DA COMISSÃO') } },
-    extra: { instr: [{ id: 'p11', modelo: 'intimacao', titulo: 'Intimação do contratado para defesa', quem: 'Comissão', base: 'Lei 14.133 arts. 157 e 158', prazo: true }] },
-    barema: ['Contrato e prova do descumprimento', 'Intimação com prazo de 15 dias úteis', 'Defesa analisada', 'Dosimetria fundamentada', 'Intimação da decisão e prazo recursal'] });
-
-  // ======================================================== PACE – Constituição de Crédito Estadual
-  simples({ id: 'pace', sigla: 'PACE', siglaRef: 'PACE', nome: 'Procedimento Administrativo de Constituição de Crédito Estadual', grupo: 'Administrativo', icone: '💰', semGuia: true,
-    descricao: 'Constitui formalmente crédito do Estado (ex.: dano não ressarcido apurado em PAV), com contraditório, para cobrança e inscrição em dívida ativa.',
-    fonte: B + 'pace-procedimento-administrativo-de-constitui%C3%A7%C3%A3o-de-cr%C3%A9dito-estadual',
-    legislacao: ['Lei estadual nº 14.184/2002 (processo administrativo em MG)', 'Regulamento estadual de constituição de crédito não tributário (confira o vigente)', 'Processo de origem (PAV, PRU etc.)'],
-    enc: 'ENCARREGADO', intRot: 'DEVEDOR', intCap: 'Devedor', rotFato: 'Origem do crédito (processo e decisão)',
-    campos: [{ k: 'valor', rot: 'Valor original do crédito (R$)', tipo: 'reais', obr: true, sec: 'Fato' }, { k: 'processo_origem', rot: 'Processo de origem e decisão', sec: 'Fato', span: 2 }],
-    conclusoes: ['', 'o crédito está constituído e deve seguir para cobrança/inscrição em dívida ativa', 'o crédito foi quitado/parcelado', 'a impugnação foi acolhida (crédito não constituído)'],
-    quesitos: ['Qual a origem do crédito e a decisão que o reconheceu? ({processo_origem})', 'Qual o valor e a memória de cálculo? ({valor})', 'O devedor foi notificado e apresentou impugnação ou pagou?'],
-    pecas: { notdev: { titulo: 'Notificação do devedor', arquivo: 'Notificacao do devedor', por: 'interessados', texto: L('# NOTIFICAÇÃO', '.', '< **Referência:** {ref}', '< **Notificado:** {p_qualificacao}', '.',
-      '> NOTIFICO Vossa Senhoria do débito apurado em {processo_origem}, no valor de {valor} ({valor_ext}), referente a {fato}, para que, no prazo de ==__== dias, efetue o pagamento ou apresente impugnação escrita, ciente de que, não o fazendo, o crédito será constituído e encaminhado para inscrição em dívida ativa.',
-      '> Recebi em ____/____/________.', '-> {fecho}', '@ {p_ass} | NOTIFICADO', '@ {encarregado_ass} | ENCARREGADO'), orientacao: 'Confira o prazo de impugnação no regulamento estadual vigente.' } },
-    extra: { instr: [{ id: 'e11', modelo: 'notdev', titulo: 'Notificação do devedor', quem: 'Encarregado', base: 'Lei 14.184/2002' }] },
-    barema: ['Decisão de origem juntada', 'Memória de cálculo', 'Notificação com prazo', 'Impugnação analisada', 'Encaminhamento para cobrança/dívida ativa'] });
 
   // ======================================================== PAE – Processo Administrativo Exoneratório
   simples({ id: 'pae', sigla: 'PAE', siglaRef: 'PAE', nome: 'Processo Administrativo Exoneratório', grupo: 'Disciplinar', icone: '🚪', semGuia: true,
@@ -455,14 +319,14 @@
     M.notint = { titulo: 'Notificação do acusado – reunião de instalação', arquivo: 'Notificacao do acusado', por: 'interessados', texto: L('# NOTIFICAÇÃO DO ACUSADO', '.',
       '< **Do:** {encarregado_posto_nome} – Presidente da CPAD', '< **Ao:** {p_id} – acusado', '< **Anexos:** portaria nº {portaria} e demais peças.', '.',
       '> Notifico-lhe para comparecer às ____h____min do dia {data_instalacao}, no(a) {local_oitivas}, a fim de acompanhar a reunião de instalação do Processo Administrativo Disciplinar sobre os fatos constantes da portaria nº {portaria}, a que responderá como incurso no {tipificacao} do CEDM, devendo comparecer com seu defensor, que poderá ser advogado regularmente constituído, ficando concitado a apresentar suas provas, podendo indicar até 05 (cinco) testemunhas e, ao final, apresentar suas razões escritas de defesa.',
-      '> Recebi em ____/____/________, às ____h____min.', '-> {fecho}', '@ {p_ass} | ACUSADO', '@ {encarregado_ass} | PRESIDENTE DA CPAD'), orientacao: 'Entregar ao acusado e ao defensor com pelo menos 48 horas de antecedência.' };
+      '> Recebi em ____/____/________, às ____h____min.', '-> {fecho}', '@ {p_ass} | ACUSADO', '@ {encarregado_ass} | PRESIDENTE DA CPAD'), orientacao: 'Entregar ao acusado e ao defensor com pelo menos 2 dias úteis de antecedência, com cópia da portaria e dos documentos (MAPPA art. 336, I). Para as demais reuniões, 48 horas (art. 130, § 4º).' };
     M.compromisso = { titulo: 'Certidão de compromisso da CPAD', arquivo: 'Certidao de compromisso', texto: L('# CERTIDÃO DE COMPROMISSO DA CPAD', '.',
       '> Certifico que, nesta data, foi prestado o compromisso regulamentar pelos membros da CPAD convocados para o presente processo, de acordo com o art. 70, inciso V, alínea "a", do Código de Ética e Disciplina dos Militares do Estado de Minas Gerais. Do que, para constar, lavro o presente termo.',
       '-> {fecho}', '@ {encarregado_ass} | PRESIDENTE DA CPAD', '@ {relator_ass} | INTERROGANTE/RELATOR', '@ {escrivao_ass} | ESCRIVÃO DA CPAD'),
       orientacao: 'O Presidente, de pé e descoberto: "Prometo examinar, cuidadosamente, os fatos que me forem submetidos e opinar sobre eles, com imparcialidade e justiça"; os demais: "Assim o prometo".' };
     M.ata_inst = { titulo: 'Ata da reunião de instalação', arquivo: 'Ata da reuniao de instalacao', texto: L('# ATA DA REUNIÃO DE INSTALAÇÃO', '.',
       '> Aos ____ dias do mês de ____________ do ano de {data_doc_ano_ext}, nesta cidade de {cidade}, Estado de Minas Gerais, no(a) {local_oitivas}, abriu o Sr. Presidente a reunião às ____h____min. Tendo sido prestado o compromisso regulamentar pela CPAD na forma da alínea "a" do inciso V do art. 70 do CEDM, autuo a portaria nº {portaria} e as demais peças do processo, sendo ==constituído / nomeado== como defensor ==nome, OAB ou nº/posto==. Foram autuados os seguintes documentos: ==listar==. Não houve alegação de impedimento ou suspeição em relação aos membros da CPAD. E como nada mais havia a tratar, o Sr. Presidente marcou a próxima reunião para o dia ____, às ____h____min, no(a) {local_oitivas}, dando por encerrada esta reunião às ____h____min. Para constar, lavrei esta ata, que vai assinada por todos os presentes.',
-      rodape()), orientacao: 'Na instalação NÃO se faz interrogatório, oitiva ou diligência (art. 377, § 2º, do MAPPA). O prazo da apuração começa no 1º dia útil seguinte.' };
+      rodape()), orientacao: 'Na instalação NÃO se faz interrogatório, oitiva ou diligência (art. 336, § 2º, do MAPPA). O prazo da apuração começa no 1º dia útil seguinte.' };
     M.defprev = { titulo: 'Abertura de vista para defesa prévia', arquivo: 'Abertura de vista defesa previa PAD', por: 'interessados', texto: L('# ABERTURA DE VISTA PARA A DEFESA PRÉVIA', '.', '< **Anexos:** autos da portaria nº {portaria}, com {fls_total} fls.', '.',
       '> Nos termos do inciso LV do art. 5º da Constituição Federal e da alínea "c" do inciso VIII do art. 70 do CEDM, considerando que o {p_id} cometeu, em tese, atos descritos no {tipificacao} do CEDM, ao {fato}, passo os documentos que compõem a peça acusatória para que apresente, facultativamente, no prazo de 05 (cinco) dias úteis, a defesa prévia, com argumentos, provas e até 05 (cinco) testemunhas. Ao final da instrução, caso reste acusação, ser-lhe-á dada vista para as Razões Escritas de Defesa no prazo de 05 (cinco) ou 10 (dez) dias úteis, conforme o número de acusados. Fica advertido quanto ao art. 316 do CPM.',
       '> Recebi em ____/____/________, às ____h____min.', '-> {fecho}', '@ {p_ass} | ACUSADO', '@ DEFENSOR', '@ {encarregado_ass} | PRESIDENTE DA CPAD') };

@@ -169,7 +169,7 @@
   A.salvarPref = function () { gravar(localStorage, K_PREF, A.pref); };
   function store() { return A.pref.persistir ? localStorage : sessionStorage; }
 
-  A.carregarUnidade = function () { A.unidade = ler(localStorage, K_UNI) || Object.assign({}, window.UNIDADES[0]); };
+  A.carregarUnidade = function () { A.unidade = ler(localStorage, K_UNI) || Object.assign({}, window.UNIDADES[0]); if (A.unidade.feriados == null) A.unidade.feriados = A.unidade.id === '34bpm' ? window.UNIDADES[0].feriados : ''; };
   A.lerProc = function (id) {
     var e = ler(store(), kProc(id));
     if (e && A.pref.persistir && e.atualizado && Date.now() - e.atualizado > LIMITE_H * 3600e3) { apagar(kProc(id)); A._expirou = true; return null; }
@@ -325,7 +325,7 @@
       if (m.index > ult) out.push({ t: texto.slice(ult, m.index) });
       var v = ctx[m[1]];
       if (v === undefined || v === null || v === '' || Array.isArray(v)) out.push({ t: VAZIO, vazio: m[1] });
-      else out.push({ t: String(v) });
+      else String(v).split('==').forEach(function (t, i) { if (t) out.push({ t: t, hl: i % 2 === 1 }); }); // ==trecho a redigir== também dentro dos valores
       ult = re.lastIndex;
     }
     if (ult < texto.length) out.push({ t: texto.slice(ult) });
@@ -361,7 +361,7 @@
         }
         var sg = [];
         p.s.forEach(function (s) {
-          substituir(s[0], ctxAtual).forEach(function (x) { sg.push({ t: x.t, b: !!s[1], hl: !!s[2] || !!x.vazio, vazio: x.vazio || null }); });
+          substituir(s[0], ctxAtual).forEach(function (x) { sg.push({ t: x.t, b: !!s[1], hl: !!s[2] || !!x.vazio || !!x.hl, vazio: x.vazio || null }); });
         });
         out.push({ a: p.a, i: !!p.i, t: !!p.t, s: sg });
       }
