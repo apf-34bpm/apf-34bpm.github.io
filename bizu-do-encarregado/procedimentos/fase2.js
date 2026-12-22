@@ -172,7 +172,7 @@
       return [
         { id: 'inst', titulo: 'Instauração', passos: [
           { id: 'r01', titulo: 'Recebimento do despacho', quem: 'Encarregado', base: 'MAPPA art. 105', oque: 'Anote a data: o prazo começa no dia seguinte. Não há termo de autuação; a numeração pode começar no despacho.' },
-          { id: 'r02', modelo: 'capa', titulo: 'Capa', quem: 'Encarregado', base: 'MAPPA', erros: ['Tratar a capa como obrigatória com autuação, como na SAD.'] }
+          { id: 'r02', modelo: 'capa', titulo: 'Capa', quem: 'Encarregado', base: 'MAPPA', oque: 'A capa não é obrigatória, não é numerada nem assinada e não leva termo de autuação. A fl. 01 é o despacho de instauração.', erros: ['Tratar a capa como obrigatória com autuação, como na SAD.'] }
         ]},
         { id: 'instr', titulo: 'Coleta de provas', passos: [
           { id: 'r03', modelo: 'notint', titulo: 'Notificação de comparecimento do reclamante', quem: 'Encarregado', base: 'MAPPA', opcional: true },
@@ -182,7 +182,7 @@
           { id: 'r07', titulo: 'Provas materiais e digitais', quem: 'Encarregado', base: 'MAPPA', oque: 'Portal de Serviços: GPS, rádio, auditoria REDS, CFTV, escalas. Juntar na ordem cronológica, antes do relatório, sem termo de juntada. Provas digitais com HASH.' }
         ]},
         { id: 'final', titulo: 'Relatório e remessa', passos: [
-          { id: 'r08', modelo: 'sobrest', titulo: 'Sobrestamento / prorrogação', quem: 'Encarregado', base: 'MAPPA art. 548', opcional: true },
+          { id: 'r08', modelo: 'sobrest', titulo: 'Sobrestamento / prorrogação', quem: 'Encarregado', base: 'MAPPA art. 121', opcional: true, oque: 'Prazo de 15 dias corridos, prorrogável por mais 10 (§ 1º); em casos excepcionais, renovação ou sobrestamento autorizados pela autoridade e lançados no sistema de controle, sem ato formal nem publicação (§ 2º). Peça antes do fim do prazo, por ofício ou mensagem institucional (§ 3º).' },
           { id: 'r09', modelo: 'relatorio', titulo: 'Relatório do RIP', quem: 'Encarregado', base: 'MAPPA arts. 105 a 125', erros: ['Sugerir instauração de PCD/SAD/IPM ou citar artigo do CEDM quando há indícios.'] },
           { id: 'r10', modelo: 'remessa', titulo: 'Ofício de remessa', quem: 'Encarregado', base: 'MAPPA' }
         ]}
