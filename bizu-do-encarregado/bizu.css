@@ -122,3 +122,5 @@ button.link { background: none; border: 0; padding: 0; color: inherit; text-deco
 .fo-hash { word-break: break-all; font-size: 11px; }
 .so-leitor { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 @media (max-width: 600px) { .fo-nav { flex-wrap: wrap; } .fo-nav .fo-ir { order: -1; flex-basis: 100%; } .fo-nav .btn { flex: 1; } }
+
+.pv-fls{display:inline-flex;align-items:center;gap:4px;font-size:.85em;margin:0 4px}

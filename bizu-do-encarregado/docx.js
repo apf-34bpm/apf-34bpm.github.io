@@ -38,6 +38,22 @@
   }
 
   /* Gera o .docx (Uint8Array) de uma peça. opts: {preencher, semDestaque, incluirOrientacao} */
+  /* Carimbo de folhas (opcional): quadro "Fls. ____ / Rubrica" no canto superior direito de todas as folhas da peça. */
+  function carimboFls(zip, xml) {
+    var W = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"';
+    var f = '<w:rFonts w:ascii="Rawline" w:hAnsi="Rawline" w:cs="Arial"/>';
+    var lin = function (t, b, sz, depois) { return '<w:p><w:pPr><w:spacing w:before="0" w:after="' + depois + '" w:line="240" w:lineRule="auto"/><w:ind w:left="0" w:right="0" w:firstLine="0"/><w:jc w:val="left"/></w:pPr><w:r><w:rPr>' + f + (b ? '<w:b/>' : '') + '<w:sz w:val="' + sz + '"/></w:rPr><w:t xml:space="preserve">' + t + '</w:t></w:r></w:p>'; };
+    var bd = ['top', 'left', 'bottom', 'right'].map(function (k) { return '<w:' + k + ' w:val="single" w:sz="6" w:space="0" w:color="000000"/>'; }).join('');
+    var tab = '<w:tbl><w:tblPr><w:tblW w:w="2268" w:type="dxa"/><w:jc w:val="right"/><w:tblBorders>' + bd + '</w:tblBorders><w:tblLayout w:type="fixed"/><w:tblCellMar><w:top w:w="40" w:type="dxa"/><w:left w:w="100" w:type="dxa"/><w:bottom w:w="20" w:type="dxa"/><w:right w:w="100" w:type="dxa"/></w:tblCellMar></w:tblPr>' +
+      '<w:tblGrid><w:gridCol w:w="2268"/></w:tblGrid><w:tr><w:tc><w:tcPr><w:tcW w:w="2268" w:type="dxa"/></w:tcPr>' + lin('Fls. ________', true, 20, 40) + lin('Rubrica: ______________', false, 16, 0) + '</w:tc></w:tr></w:tbl>';
+    zip.file('word/header_fls.xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:hdr ' + W + '>' + tab + '<w:p><w:pPr><w:spacing w:before="0" w:after="0" w:line="120" w:lineRule="exact"/></w:pPr></w:p></w:hdr>');
+    var rels = zip.file('word/_rels/document.xml.rels').asText();
+    if (rels.indexOf('header_fls.xml') < 0) zip.file('word/_rels/document.xml.rels', rels.replace('</Relationships>', '<Relationship Id="rIdFls" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/header" Target="header_fls.xml"/></Relationships>'));
+    var ct = zip.file('[Content_Types].xml').asText();
+    if (ct.indexOf('header_fls.xml') < 0) zip.file('[Content_Types].xml', ct.replace('</Types>', '<Override PartName="/word/header_fls.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.header+xml"/></Types>'));
+    return xml.replace(/(<w:sectPr\b[^>]*>)(?![\s\S]*<w:sectPr\b)/, '$1<w:headerReference w:type="default" r:id="rIdFls"/>').replace(/w:header="\d+"/, 'w:header="340"');
+  }
+
   A.gerarDocx = function (id, opts) {
     opts = opts || {};
     var pr = A.proc && A.proc();
@@ -55,6 +71,7 @@
     }
     xml = xml.replace('{{CMD}}', x(cab.cmd || 'REGIÃO DE POLÍCIA MILITAR')).replace('{{UNI}}', x(cab.uni || 'UNIDADE'))
       .replace('{{PORT}}', x(cab.port || '')).replace('{{CORPO}}', corpo);
+    if (opts.carimbo != null ? opts.carimbo : A.pref.carimbo_fls) xml = carimboFls(zip, xml);
     zip.file('word/document.xml', xml);
     var core = zip.file('docProps/core.xml');
     if (core) zip.file('docProps/core.xml', core.asText().replace(/<dc:title>[^<]*<\/dc:title>/, '').replace(/<dc:creator>[^<]*<\/dc:creator>/, '<dc:creator>Bizu do Encarregado 34 BPM</dc:creator>').replace(/<cp:lastModifiedBy>[^<]*<\/cp:lastModifiedBy>/, '<cp:lastModifiedBy>Bizu do Encarregado 34 BPM</cp:lastModifiedBy>'));
