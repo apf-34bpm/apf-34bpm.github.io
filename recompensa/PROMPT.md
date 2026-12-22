@@ -208,3 +208,16 @@ MILITAR 1 (id 0): {posto/grad} {nome}
 RESPONDA SOMENTE com um JSON válido, sem texto antes ou depois e sem cercas de código:
 { "militares": [ { "id": 0, "atuacao": "texto reescrito", "faltou": "o que o proponente ainda poderia acrescentar para fortalecer (ou vazio)" } ] }
 ```
+
+---
+
+## Modo passo a passo (`montarGuia` e `montarSintese`, em `prompt.js`)
+
+Um só pedido devolve a síntese, as condutas em frases e os quesitos de cada militar.
+
+- **Prova obrigatória:** cada conduta e cada quesito "sim" traz um `trecho`, cópia literal do documento. O site procura esse trecho no texto (`RedsR.temTrecho`). Se não achar, a conduta aparece como "confirme" (desmarcada) e o quesito vira "falta".
+- **Vários documentos:** os textos vão numerados e em ordem cronológica. O registro posterior atualiza o anterior, e a IA diz de qual REDS vem o resultado.
+- **Resultados:** a lista do que os documentos registram (prisão, apreensão, recuperação etc.) é calculada no aparelho (`RedsR.resultados`) e enviada junto.
+- **Dados de civis:** `reds.js` monta um texto reduzido antes do envio, com nomes trocados por "[vítima 1]", "[autor 1]" e sem CPF, filiação, endereço, telefone e placa. Em documentos que não são REDS, nomes de civis soltos no texto podem não ser reconhecidos: por isso existe "Ver o texto que irá para a IA".
+- **Estilo:** frases curtas, uma ação por frase, "No dia ..., por volta das ..., em ...". Critérios em A) a F), com "SIM." e o fato.
+- **Conferência final:** `RedsR.conferir` compara o texto da proposta com os documentos e acusa o que eles não registram.

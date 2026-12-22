@@ -91,6 +91,7 @@ details{margin:6px 0 12px}summary{cursor:pointer;font-weight:600;color:var(--kh)
 .bal-cab b{font:700 21px/1.05 Teko,sans-serif;color:var(--ink)}
 .bal-cab small{display:block;color:var(--muted);font-size:13px}
 .tags{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}.tags button{font:600 14px Rawline,Arial,sans-serif;min-height:40px;border-radius:20px;border:1px solid var(--line);background:var(--in);color:var(--ink);cursor:pointer;padding:0 14px}.tags button[aria-pressed=true]{background:var(--pri);color:var(--onpri);border-color:var(--pri)}.tags button:focus-visible{outline:3px solid #A08F63;outline-offset:1px}
+.lnkb{border:0;background:transparent;color:var(--kh);text-decoration:underline;font:600 14px Rawline,Arial,sans-serif;cursor:pointer;min-height:32px}
 .jus{font-size:14px;min-height:38px;padding:6px 9px}
 .veredito{font:700 15px Rawline,sans-serif;border-radius:20px;padding:6px 12px;background:var(--pri);color:var(--onpri);white-space:nowrap}
 .veredito.nenhuma{background:transparent;border:1px solid var(--line);color:var(--muted)}
@@ -114,6 +115,19 @@ details{margin:6px 0 12px}summary{cursor:pointer;font-weight:600;color:var(--kh)
 .alerta{border-left:4px solid var(--red);background:light-dark(#fbf1f1,#2a1b1b);padding:10px 12px;border-radius:8px;margin:0 0 10px;font-size:14.5px}
 .dica{border-left:4px solid #A08F63;background:light-dark(#f7f4ec,#26231d);padding:10px 12px;border-radius:8px;margin:0 0 10px;font-size:14.5px}
 .alerta ul,.dica ul{margin:4px 0 0;padding-left:20px}
+.modos{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}.modos button{font:600 15px Rawline,Arial,sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}.modos button[aria-pressed=true]{background:var(--pri);color:var(--onpri);border-color:var(--pri)}.modos .tia{margin-left:auto;background:transparent;color:var(--kh);display:none}.modos button:focus-visible,#guia button:focus-visible{outline:3px solid #A08F63;outline-offset:1px}
+.guiado .tia{display:inline-block}.guiado .tabs,.guiado #iaCard:not(.mostra),.guiado #e4>.card>.fgrid,.guiado #e4>.card>h2{display:none}.guiado #refazer,.guiado #resumo{display:none}.guiado header{padding-bottom:16px}
+.gtopo{padding:14px 18px}.gtopo b{color:var(--kh)}.gtopo span{color:var(--muted);font-size:14px}.gbar{display:flex;gap:5px;margin-top:10px}.gbar i{flex:1;height:6px;border-radius:3px;background:var(--line)}.gbar .on{background:#A08F63}.gbar .at{background:var(--ink)}
+.gresp{display:grid;grid-template-columns:minmax(90px,150px) minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:6px 4px 6px 14px;border-left:3px solid #A08F63;margin:0 0 8px}.gresp .gt{font-size:13px;color:var(--muted);font-weight:600}.gresp .gv{font-size:15px;overflow-wrap:anywhere}.gresp button{border:0;background:transparent;color:var(--kh);font:600 14px Rawline,Arial,sans-serif;text-decoration:underline;min-height:40px;padding:0 10px;cursor:pointer}
+.gperg{margin-top:14px;scroll-margin-top:12px}.gperg h2{font-size:30px;line-height:1.05}.gperg h2:focus{outline:none}
+.gbox{border:1px solid var(--line);border-radius:12px;padding:4px 14px 8px;margin:0 0 14px}
+.gmil{display:grid;gap:8px;margin-bottom:12px}.gmil button{display:grid;gap:1px;text-align:left;border:1px solid var(--line);border-radius:12px;background:var(--in);color:var(--ink);padding:10px 14px 10px 46px;cursor:pointer;font:16px Rawline,Arial,sans-serif;position:relative;min-height:56px}.gmil button::before{content:"";position:absolute;left:14px;top:50%;width:18px;height:18px;margin-top:-11px;border:2px solid var(--muted);border-radius:5px}.gmil button[aria-pressed=true]{border-color:#A08F63;box-shadow:inset 0 0 0 1px #A08F63}.gmil button[aria-pressed=true]::before{content:"✓";background:var(--pri);border-color:var(--pri);color:var(--onpri);font:700 14px/18px Arial;text-align:center}.gmil small{color:var(--muted);font-size:13px}.gmil .aten{color:var(--wa);font-weight:600}
+.gcond label,.grec label{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:start;padding:9px 0;margin:0;border-top:1px solid var(--line);color:var(--ink);font-weight:400;font-size:15.5px;cursor:pointer}.gcond label:first-child,.grec label:first-child{border-top:0}.gcond input,.grec input{width:20px;height:20px;min-height:20px;margin:2px 0 0;accent-color:#A08F63}.gcond small,.grec small{display:block;color:var(--muted);font-size:13px;margin-top:2px}.gcond .conf small{color:var(--wa)}.grec em{font-style:normal;font-size:12.5px;font-weight:600;border-radius:12px;padding:1px 9px;background:var(--okbg);color:var(--ok)}
+.gdocs{margin:0 0 12px;padding:0;list-style:none;display:grid;gap:8px}.gdocs li{border-left:4px solid #A08F63;padding:4px 0 4px 12px;display:grid;font-size:14.5px}.gdocs span{color:var(--muted)}.gdocs .liga{color:var(--ok);font-weight:600}
+.gesp{display:flex;gap:12px;align-items:center;padding:18px 0;color:var(--muted)}.gesp i{width:22px;height:22px;border:3px solid var(--line);border-top-color:#A08F63;border-radius:50%;animation:gira 1s linear infinite}@keyframes gira{to{transform:rotate(1turn)}}
+#guia textarea.jus{min-height:60px;font-size:14px}
+.minuta .mt{text-align:center;font-weight:700}.minuta .mh{font-weight:700}
+@media(max-width:620px){.gresp{grid-template-columns:minmax(0,1fr) auto}.gresp .gt{grid-column:1/-1}.gperg h2{font-size:26px}.modos button{flex:1}.modos .tia{flex:0 0 auto;margin:0}}
 /* resumo lateral */
 .side{position:sticky;top:12px;align-self:start}
 .tref{width:100%;border-collapse:collapse;font-size:14px}.tref th,.tref td{border-bottom:1px solid var(--line);padding:6px 6px;text-align:left;vertical-align:top}
@@ -154,6 +168,8 @@ footer .cred{margin-top:6px}footer a{color:var(--kh)}
 
 <main class="wrap">
 <div>
+  <div class="modos" role="group" aria-label="Modo de uso"><button type="button" data-modo="guiado" aria-pressed="true">💬 Passo a passo</button><button type="button" data-modo="completo" aria-pressed="false">🗂️ Modo completo</button><button type="button" id="trocaIA" class="tia" aria-expanded="false" aria-controls="iaCard">IA e chaves</button></div>
+  <section id="guia" class="hidden" aria-label="Proposta passo a passo"></section>
   <div class="card" id="iaCard">
     <div class="ia">
       <label>IA<select id="iaSel"></select></label>
@@ -235,10 +251,11 @@ footer .cred{margin-top:6px}footer a{color:var(--kh)}
         <button type="button" data-doc="despacho" aria-pressed="false">Folha de despacho</button>
       </div>
       <div class="seg no-print" role="group" aria-label="Versão" id="verSeg">
-        <button type="button" data-ver="completa" aria-pressed="true">Completa (Sim + justificativa)</button>
+        <button type="button" data-ver="completa" aria-pressed="true">Completa (SIM + fato)</button>
         <button type="button" data-ver="curta" aria-pressed="false">Curta (só as marcações)</button>
       </div>
       <div id="pronta" class="no-print"></div>
+      <div class="no-print" id="sintBts"><p class="note" style="margin:0 0 6px">Descrição do ocorrido:</p><div class="tags"><button type="button" data-sint="curta">Mais curta</button><button type="button" data-sint="completa">Mais completa</button><button type="button" data-sint="outra">Escrever de outro jeito</button></div></div>
       <p class="note no-print">O texto pode ser editado aqui mesmo antes de copiar ou baixar. Revise sempre: a decisão é da autoridade competente.</p>
       <div style="position:relative"><div id="minuta" class="minuta" contenteditable="true" spellcheck="true" data-f34-bloco></div></div>
       <div class="no-print" id="secoes"></div>
@@ -250,6 +267,7 @@ footer .cred{margin-top:6px}footer a{color:var(--kh)}
         <button class="btn ghost" type="button" id="refazer">↺ Refazer a partir das etapas</button>
       </div>
       <div class="msg" id="pSt" role="status"></div>
+      <details class="no-print"><summary>Como lançar no SICOR</summary><ol style="margin:4px 0 0;padding-left:20px;font-size:14.5px"><li>Cole o texto no campo da proposta e lance cada militar como indicado, com a data do fato.</li><li>Anexe os documentos listados no fim do texto e a prova da repercussão, se houver.</li><li>Tramite ao chefe direto ou à autoridade. Só inserir não basta: parada no sistema, a proposta não é analisada.</li></ol></details>
     </div>
   </section>
 </div>
@@ -308,6 +326,7 @@ footer .cred{margin-top:6px}footer a{color:var(--kh)}
 <script src="../releases/ia-site.js"></script>
 <script src="../leitor.js"></script>
 <script src="prompt.js"></script>
+<script src="reds.js"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -347,7 +366,7 @@ const repTxt=()=>(S.reperc||[]).length?'Repercussão informada: '+S.reperc.join(
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null,recBt=null;
 function mostrarDitado(){if(SR)document.querySelectorAll('[data-ditar]').forEach(b=>b.classList.remove('hidden'))}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-ditar]');if(!b||!SR)return;if(rec){rec.stop();return}
-  const el=b.dataset.ditar.startsWith('m')?document.querySelector(`#mils [data-m="${b.dataset.ditar.slice(1)}"] [data-k="atuacao"]`):$(b.dataset.ditar);if(!el)return;
+  const el=/^m\d+$/.test(b.dataset.ditar)?document.querySelector(`#mils [data-m="${b.dataset.ditar.slice(1)}"] [data-k="atuacao"]`):$(b.dataset.ditar);if(!el)return;
   rec=new SR();recBt=b;rec.lang='pt-BR';rec.continuous=true;rec.interimResults=false;b.textContent='⏹️ Parar o ditado';
   rec.onresult=ev=>{for(let i=ev.resultIndex;i<ev.results.length;i++)if(ev.results[i].isFinal){const t=ev.results[i][0].transcript.trim();el.value=(el.value?el.value.replace(/\s*$/,' '):'')+t;el.dispatchEvent(new Event('input',{bubbles:true}))}};
   rec.onerror=ev=>msg('exSt',ev.error==='not-allowed'?'Permita o uso do microfone para ditar.':'O ditado parou: '+ev.error,'err');
@@ -472,7 +491,7 @@ async function gemini(chave,modelo,prompt,imgs,doSite){
   if(!t)throw new Error('O Gemini não devolveu texto.');return t}
 async function pedirIA(prompt,imgs,st='iaSt'){const c=chaves();let modo=$('iaSel').value;if(modo==='gemini'&&!c.gemini)modo='site';
   if(modo==='conta'){const sample=CAP&&await CAP('sample');if(!sample)throw new Error('O Claude da conta não está disponível aqui. Escolha outra IA.');
-    if(imgs.length){const tx=await F34Leitor.transcrever(sample,imgs,t=>msg(st,t));TRANSC={sig:sigDocs(),txt:tx};S.doc=tx;salvar();
+    if(imgs.length){const tx=await F34Leitor.transcrever(sample,imgs,t=>msg(st,t));TRANSC={sig:sigDocs(),txt:tx};S.doc=RedsR.preparar(tx);salvar();
       prompt=prompt.replace(NIMG,'')+'\n\nTEXTO TRANSCRITO DAS PÁGINAS DO DOCUMENTO ANEXADO:\n"""\n'+tx.slice(0,30000)+'\n"""'}
     msg(st,'O Claude está trabalhando…');const r=await sample(prompt,{modelTier:'default',onText:({text})=>msg(st,'O Claude está escrevendo… '+Math.min(99,Math.round(text.length/40))+'%')});return r.text}
   if(modo.startsWith('copiar'))return copiarColar(prompt,imgs,modo.split(':')[1]);
@@ -495,17 +514,20 @@ function lerJSON(t){let s=String(t||'').replace(/```(?:json)?/gi,'');const a=s.i
 $('analisar').addEventListener('click',async()=>{lerForm();const b=$('analisar');
   if(!tr(S.fato)&&!DOCS.length&&!S.mil.some(m=>tr(m.atuacao))){msg('iaSt','Descreva o fato (etapa 1) ou anexe o documento antes de analisar.','err');return}
   b.disabled=true;try{const{imgs}=await obterDoc('iaSt');
-    const prompt=R.montar({tipo:S.tipo,data:dataBr(S.data),hora:S.hora,local:S.local,reds:S.reds,unidade:S.unid,fato:[S.fato,repTxt()].filter(Boolean).join('\n'),documento:S.doc,militares:S.mil.map(m=>({num:m.num,grad:m.grad,nome:m.nome,unidade:m.unidade,servico:m.servico,negativa:m.negativa,atuacao:m.atuacao}))});
+    const prompt=R.montar({tipo:S.tipo,data:dataBr(S.data),hora:S.hora,local:S.local,reds:S.reds,unidade:S.unid,fato:RedsR.mascarar([S.fato,repTxt()].filter(Boolean).join('\n')),documento:S.doc,militares:S.mil.map(m=>({num:m.num,grad:m.grad,nome:m.nome,unidade:m.unidade,servico:m.servico,negativa:m.negativa,atuacao:m.atuacao}))});
     const j=lerJSON(await pedirIA(prompt+(imgs.length?'\n\n(Também há imagens do documento anexadas: leia-as.)':''),imgs));aplicar(j);msg('iaSt','Análise pronta. Confira cada quesito: você pode corrigir qualquer marcação.','ok')}
   catch(e){msg('iaSt',e.message||String(e),'err')}finally{b.disabled=false}});
 const SEM_VISAO=m=>m.startsWith('copiar');
 let TRANSC=null;const sigDocs=()=>DOCS.map(f=>f.name+':'+f.size).join('|');
-async function obterDoc(st){if(!DOCS.length)return{txt:S.doc||'',imgs:[]};if(TRANSC&&TRANSC.sig===sigDocs()){S.doc=TRANSC.txt;return{txt:S.doc,imgs:[]}}const ocr=SEM_VISAO($('iaSel').value);msg(st,'Lendo os documentos…');
+async function obterDoc(st){if(!DOCS.length)return{txt:S.doc||'',imgs:[]};if(TRANSC&&TRANSC.sig===sigDocs()){S.doc=TRANSC.txt;return{txt:S.doc,imgs:[]}}const ocr=!CAP||SEM_VISAO($('iaSel').value);msg(st,'Lendo os documentos…');
   const r=await F34Leitor.ler(DOCS,{ocr,maxPaginas:15,progresso:t=>msg(st,t)});
-  if(r.texto)S.doc=F34Leitor.limpar(r.texto);let imgs=r.imagens;if(ocr&&r.texto.replace(/\s/g,'').length>300)imgs=[];
-  if(r.escaneado&&!ocr)msg(st,`Documento escaneado: ${r.imagens.length} página(s) enviadas como imagem à IA…`);
+  if(r.texto)await usaDocs(r.texto);let imgs=r.imagens;if(ocr&&r.texto.replace(/\s/g,'').length>300)imgs=[];
+  if(imgs.length&&!CAP&&!confirm('Não consegui ler o texto neste aparelho. Enviar as imagens à IA? Elas podem mostrar dados pessoais de civis (nome, CPF, endereço).'))throw new Error('Envio cancelado. Escreva o relato do fato ou anexe um arquivo com texto.');
+  if(imgs.length)msg(st,`Documento escaneado: ${imgs.length} página(s) enviadas como imagem à IA…`);
   if(r.avisos.length)console.info(r.avisos.join(' '));return{txt:S.doc,imgs:imgs.slice(0,15)}}
-function dadosBase(){return{tipo:S.tipo,data:dataBr(S.data),hora:S.hora,local:S.local,reds:S.reds,unidade:S.unid,fato:[S.fato,repTxt()].filter(Boolean).join('\n'),documento:S.doc}}
+/* cada arquivo é lido em separado: oculta civis e junta REDS inicial e continuação */
+async function usaDocs(junto){const rot=S.rotulos=S.rotulos||{};const ps=String(junto).split(/\n?--- (.+?) ---\n/),l=[];for(let i=1;i<ps.length;i+=2)l.push(RedsR.processar(ps[i+1]||'',ps[i].replace(/ \((?:texto lido).*$/,''),rot));if(!l.length)l.push(RedsR.processar(junto,'documento',rot));S.docs=l;S.doc=RedsR.juntar(l).texto}
+function dadosBase(){return{tipo:S.tipo,data:dataBr(S.data),hora:S.hora,local:S.local,reds:S.reds,unidade:S.unid,fato:RedsR.mascarar([S.fato,repTxt()].filter(Boolean).join('\n')),documento:S.doc}}
 const NIMG='\n\n(Também há imagens do documento anexadas: leia-as.)';
 const isoData=d=>{const m=String(d||'').match(/(\d{2})\/(\d{2})\/(\d{4})/);return m?`${m[3]}-${m[2]}-${m[1]}`:''};
 const normaNome=n=>String(n||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/\s+/g,' ').trim();
@@ -565,36 +587,44 @@ function hoje(){const M=['janeiro','fevereiro','março','abril','maio','junho','
 function idMil(m){return[m.num&&('nº '+m.num),m.grad,m.nome||'[nome completo]',m.unidade].filter(Boolean).join(', ')}
 const MARCA=v=>v==='sim'?'( X ) Sim  (   ) Não':v==='nao'?'(   ) Sim  ( X ) Não':v==='falta'?'(   ) Sim  (   ) Não  [falta prova]':'(   ) Sim  (   ) Não';
 let docAtual='proposta';
-function textoProposta(){const G=grupos(),L=[];
-  L.push(`${S.pCidade||'[cidade]'}, ${hoje()}.`,'',`Ao ${S.pDest||'Sr. Comandante do 34º BPM'}`,'','Assunto: proposta de recompensa.',`Anexo: ${[...(S.anexos&&S.anexos.length?S.anexos:[S.reds&&('cópia do REDS '+S.reds),'relatório'].filter(Boolean)),...(tr(S.repProva)?['prova da repercussão ('+tr(S.repProva)+')']:[])].join('; ')}.`,'');
-  L.push('1. Descrição sucinta do ocorrido',S.sintese||tr(S.fato)||`[descrever as circunstâncias do fato, sua origem, o dia ${dataBr(S.data)||'___'}, a hora ${S.hora||'___'} e o local ${S.local||'___'}]`,'');
-  L.push('2. Individualização das condutas dos policiais militares participantes');
-  S.mil.forEach((m,i)=>{L.push(`2.${i+1}. ${idMil(m)}.`,tr(m.atuacaoIA)||tr(m.atuacao)||'[relatar a participação do militar no evento]','')});
-  L.push('3. Critérios observados para indicação do(s) militar(es)');
-  S.mil.forEach((m,i)=>{const f=final(m);L.push(`3.${i+1}. ${idMil(m)}:`);
-    const gk=f==='nenhuma'?null:G[f];if(gk){const g=Q[gk];L.push(`${g.nome.toUpperCase()} (exige ${g.regra}):`);g.itens.forEach(([k,t,ob])=>{const [v,j]=m.q[k]||[];L.push(`- ${ob?'(*) ':''}${t}: ${MARCA(v)}${S.versao!=='curta'&&v==='sim'?'. '+(tr(j)?'Justificativa: '+tr(j).replace(/\.?$/,'.'):'[justificar com o fato e a prova]'):''}`)})}else L.push('- Nenhum grupo de requisitos atendido.');L.push('')});
-  const fundos=[...new Set(S.mil.map(m=>m.fund).filter(Boolean))];
-  L.push('4. Fundamentação',`Em consonância com o Decreto n. 42.843, de 16 de agosto de 2002, e com a Resolução Conjunta n. 4.220/2012, que aprova o MAPPA, que regulam a concessão de recompensa na PMMG, tendo em vista que a atuação do(s) militar(es) acima descrito(s) enquadra-se ${fundos.length?'no(s) seguinte(s) dispositivo(s): '+fundos.join('; '):'no artigo ___ (citar os artigos do Decreto n. 42.843/02 e do MAPPA)'}.`,'');
-  L.push('5. Parecer do chefe direto');
-  const por={};S.mil.forEach(m=>{const f=final(m);(por[f]=por[f]||[]).push(m)});
-  ORDEM.filter(r=>por[r]).forEach(r=>{const ms=por[r];L.push(`Sugiro a concessão de ${NOMES[r].toUpperCase()}${r==='dispensa'?' de '+(ms[0].dias||'___')+' dia(s)':''} para o(s) seguinte(s) militar(es): ${ms.map(idMil).join('; ')}.`)});
-  if(por.nenhuma)L.push(`Deixo de propor recompensa para: ${por.nenhuma.map(idMil).join('; ')}, por não restarem preenchidos os requisitos da Tabela de referência do MAPPA.`);
-  L.push('','','___________________________________',S.pNome||'[posto/graduação e nome]',S.pFunc||'[função – chefe direto]');
+/* fundamento de cada recompensa no Decreto n. 42.843/2002 */
+const ART={elogio:()=>S.tipo==='administrativa'?'art. 8º (elogio, atuação administrativa)':'art. 7º (elogio, atuação operacional)',nota:()=>'arts. 17 a 19 (nota meritória)',dispensa:()=>'arts. 20 a 24 (dispensa do serviço)',mee:()=>'arts. 26 a 30 (menção elogiosa escrita)',mev:()=>'arts. 31 a 34 (menção elogiosa verbal)'};
+const idForte=m=>[m.num&&('Nº '+m.num),[m.grad,m.nome||'[nome completo]'].filter(Boolean).join(' ')].filter(Boolean).join(', ')+(m.unidade?', '+m.unidade:'');
+function textoProposta(){const G=grupos(),L=[],por={};S.mil.forEach(m=>{const f=final(m);(por[f]=por[f]||[]).push(m)});const rs=ORDEM.filter(r=>por[r]),op=S.tipo==='administrativa'?'administrativa':'operacional';
+  L.push(tr(S.unid)||'34º BPM','PROPOSTA DE RECOMPENSA',rs.length?rs.map(r=>NOMES[r]).join(' / ')+' ('+op+')':'[definir a recompensa]','','Assunto: Proposta de Recompensa.','');
+  L.push('1. Descrição sucinta do ocorrido','',S.sintese||tr(S.fato)||`No dia ${dataBr(S.data)||'[data]'}, por volta das ${(S.hora||'[hora]').replace(':','h')}, em ${S.local||'[local]'}, [descrever as circunstâncias, a origem e o resultado]${S.reds?', conforme o REDS nº '+S.reds:''}.`,'');
+  L.push('2. Individualização das condutas dos militares indicados','');
+  S.mil.forEach((m,i)=>{L.push(`2.${i+1}. ${idForte(m)}`,tr(m.atuacaoIA)||tr(m.atuacao)||'[relatar o que este militar fez]','')});
+  L.push('3. Critérios observados para indicação dos militares','');
+  S.mil.forEach((m,i)=>{const f=final(m);L.push(`3.${i+1}. ${idForte(m)}`);
+    if(f==='nenhuma')L.push('Os requisitos da Tabela de referência do MAPPA não foram atendidos.');
+    else Q[G[f]].itens.forEach(([k,t],n)=>{const[v,j]=m.q[k]||[];L.push(`${String.fromCharCode(65+n)}) ${t}: ${v==='sim'?'SIM.'+(S.versao==='curta'?'':' '+(tr(j)?tr(j).replace(/\.?$/,'.'):'[justificar com o fato e a prova]')):v==='nao'?'NÃO.':'NÃO COMPROVADO.'}`)});L.push('')});
+  L.push('4. Fundamentação','',`Em consonância com o Decreto n. 42.843, de 16 de agosto de 2002, e com a Resolução Conjunta n. 4.220, de 28 de junho de 2012, que aprova o MAPPA, que regulam a concessão de recompensa na Polícia Militar de Minas Gerais, a atuação dos militares acima descritos enquadra-se ${rs.length?(rs.length>1||/arts/.test(ART[rs[0]]())?'nos ':'no ')+rs.map(r=>ART[r]()).join('; ')+' do referido Decreto e na Tabela de referência para a concessão de recompensas do MAPPA':'[citar os dispositivos]'}.`,'');
+  L.push(S.assina==='militar'?'5. Parecer do signatário':'5. Parecer do chefe direto','');
+  rs.forEach(r=>{L.push(`Sugiro a concessão de ${NOMES[r].toLowerCase()}${r==='dispensa'?' de '+(por[r][0].dias||'[número]')+' dia(s)':''} ${por[r].length>1?'aos militares':'ao militar'}:`);por[r].forEach(m=>L.push(idForte(m)+' - Indicado'));L.push('')});
+  if(por.nenhuma)L.push(`Deixo de propor recompensa para: ${por.nenhuma.map(idForte).join('; ')}, por não restarem preenchidos os requisitos da Tabela de referência do MAPPA.`,'');
+  L.push('Documentos que instruem a proposta','');[...new Set([...(S.anexos&&S.anexos.length?S.anexos:S.reds?['cópia do REDS nº '+S.reds]:['[relacionar os documentos]']),...(tr(S.repProva)?['prova da repercussão: '+tr(S.repProva)]:[])])].forEach(x=>L.push('- '+x));
+  L.push('','',`${S.pCidade||'[cidade]'}, ${hoje()}.`,'','___________________________________',S.pNome||'[posto/graduação e nome]',S.pFunc||'[função]');
   return L.join('\n')}
+/* títulos centralizados e em negrito, como na proposta pronta */
+function clLinha(l,i){return docAtual==='proposta'&&i<3||/^(PROPOSTA DE RECOMPENSA|DESPACHO D)/.test(l)?'mt':/^\d(\.\d+)?\. |^Documentos que instruem/.test(l)?'mh':''}
+/* texto da minuta, um parágrafo por linha (innerText dobra as linhas vazias) */
+function txtMinuta(){const n=[...$('minuta').childNodes];return n.length&&n.every(x=>/^(DIV|P)$/.test(x.nodeName))?n.map(x=>x.innerText.replace(/\n$/,'')).join('\n'):$('minuta').innerText}
+function htmlMinuta(t){return t.split('\n').map((l,i)=>{const c=clLinha(l,i),m=!c&&l.match(/^([A-F]\) .+?: (?:SIM|NÃO|NÃO COMPROVADO)\.)(.*)$/);return`<div${c?` class="${c}"`:''}>${m?`<b>${esc(m[1])}</b>${esc(m[2])}`:esc(l)||'<br>'}</div>`}).join('')}
 function textoDespacho(){const fs=new Set(S.mil.map(final));const x=b=>b?'( X )':'(   )';
   const bloco=t=>[t,'Somos de parecer:',`${x(fs.has('elogio'))} instaurar Procedimento de Recompensa (PR) (caso de elogio).`,`${x(fs.has('nota')||fs.has('dispensa'))} encaminhar ao CEDMU para parecer (caso de nota meritória ou dispensa do serviço).`,`${x(fs.has('mee'))} conceder Menção Elogiosa Escrita.`,`${x(fs.has('mev'))} conceder Menção Elogiosa Verbal.`,'(   ) outras ___.',`${S.pCidade||'[cidade]'}, ___ de ___ de ___.`,'','___________________________________','Assinatura',''];
   return['PROPOSTA DE RECOMPENSA',`ORIGEM: ${S.pFunc||'[fração do proponente]'}`,`MOTIVO: ${S.sintese?S.sintese.split(/(?<=\.)\s/)[0]:'[síntese do fato]'}`,`ANEXO: proposta de recompensa${S.reds?'; cópia do REDS '+S.reds:''}.`,'',...bloco('DESPACHO DO CHEFE DIRETO:'),...bloco('DESPACHO DA AUTORIDADE MILITAR:')].join('\n')}
-function minuta(){lerForm();$('minuta').textContent=docAtual==='despacho'?textoDespacho():textoProposta();document.querySelectorAll('#verSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.ver===(S.versao||'completa')?'true':'false'));$('verSeg').classList.toggle('hidden',docAtual==='despacho');pronta();secoes()}
+function minuta(){lerForm();$('minuta').innerHTML=htmlMinuta(docAtual==='despacho'?textoDespacho():textoProposta());$('sintBts').classList.toggle('hidden',docAtual==='despacho');document.querySelectorAll('#verSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.ver===(S.versao||'completa')?'true':'false'));$('verSeg').classList.toggle('hidden',docAtual==='despacho');pronta();secoes()}
 $('verSeg').addEventListener('click',e=>{const b=e.target.closest('[data-ver]');if(!b)return;S.versao=b.dataset.ver;salvar();minuta()});
 /* copiar por seção (campos do SICOR) */
 const TSEC=[['1. ','1 · Descrição'],['2. ','2 · Condutas'],['3. ','3 · Critérios'],['4. ','4 · Fundamentação'],['5. ','5 · Parecer']];
-function partes(){const l=$('minuta').innerText.split('\n'),pos=TSEC.map(([p])=>l.findIndex(x=>x.startsWith(p)));return TSEC.map((t,i)=>{if(pos[i]<0)return'';const prox=pos.slice(i+1).find(x=>x>pos[i]);return l.slice(pos[i]+1,prox).join('\n').replace(/\n*_{10,}[\s\S]*$/,'').trim()})}
+function partes(){const l=txtMinuta().split('\n'),pos=TSEC.map(([p])=>l.findIndex(x=>x.startsWith(p)));return TSEC.map((t,i)=>{if(pos[i]<0)return'';let prox=pos.slice(i+1).find(x=>x>pos[i]);if(prox==null){const d=l.findIndex(x=>/^Documentos que instruem/.test(x));if(d>0)prox=d}return l.slice(pos[i]+1,prox).join('\n').replace(/\n*_{10,}[\s\S]*$/,'').trim()})}
 function secoes(){const d=docAtual==='despacho';$('secoes').innerHTML=d?'':`<p class="note" style="margin:12px 0 6px">Copiar só uma seção, para colar no campo do SICOR:</p><div class="tags">${TSEC.map((t,i)=>`<button type="button" data-sec="${i}">📋 ${t[1]}</button>`).join('')}</div>`}
 $('secoes').addEventListener('click',async e=>{const b=e.target.closest('[data-sec]');if(!b)return;const t=partes()[+b.dataset.sec];if(!t){msg('pSt','Não encontrei essa seção no texto.','err');return}try{await navigator.clipboard.writeText(t);msg('pSt','Seção copiada: '+TSEC[+b.dataset.sec][1]+'.','ok')}catch(x){msg('pSt','O navegador não permitiu copiar. Selecione o texto e copie.','err')}});
 /* conferência antes de enviar */
 function uteisDesde(iso){if(!iso)return null;const d=new Date(iso+'T12:00:00'),h=new Date();h.setHours(12,0,0,0);let n=0;while(d<h&&n<400){d.setDate(d.getDate()+1);const w=d.getDay();if(w&&w<6)n++}return n}
 function nomesProprios(){const t=S.mil.map(m=>tr(m.atuacaoIA)||tr(m.atuacao)).concat(S.sintese||S.fato).join('\n'),out=new Set(),re=/\b(?:v[íi]tima|autor|autora|suspeito|infrator|solicitante|testemunha|menor)\s*,?\s+(?:identificad[oa] como\s+|de nome\s+|o\s+|a\s+)?([A-ZÀ-Ú][a-zà-ú]+(?:\s+(?:d[aeo]s?\s+)?[A-ZÀ-Ú][a-zà-ú]+)+)/g;let x;while((x=re.exec(t)))out.add(x[1]);return[...out]}
-function conferir(){const e=[],a=[],G=grupos(),txt=$('minuta').innerText;
+function conferir(){const e=[],a=[],G=grupos(),txt=txtMinuta();
   const lac=(txt.match(/\[[^\]]{3,}\]/g)||[]);if(lac.length)e.push(`${lac.length} trecho(s) entre colchetes para completar: ${[...new Set(lac)].slice(0,3).join(' ')}${lac.length>3?' …':''}`);
   if(!tr(S.pNome))e.push('Falta o nome do proponente.');if(!S.data)e.push('Falta a data do fato.');if(!tr(S.reds))a.push('Sem número do REDS ou do documento de origem.');
   S.mil.forEach((m,i)=>{const n=nomeCurto(m)||'Militar '+(i+1),f=final(m);if(!tr(m.nome)||!tr(m.num))e.push(`${n}: complete o nome e o número.`);if(tr(m.atuacaoIA||m.atuacao).length<80)e.push(`${n}: a conduta individual está muito curta.`);
@@ -604,10 +634,14 @@ function conferir(){const e=[],a=[],G=grupos(),txt=$('minuta').innerText;
     if(g.itens.some(([k])=>/repercussao/.test(k)&&(m.q[k]||[])[0]==='sim')&&!tr(S.repProva))e.push(`${n}: repercussão marcada “Sim” sem prova (etapa 1).`);
     if(tr(m.negativa))e.push(`${n}: há conduta negativa anotada. Confira antes de propor.`)});
   const ats=S.mil.map(m=>tr(m.atuacaoIA||m.atuacao).toLowerCase()).filter(Boolean);if(new Set(ats).size<ats.length)e.push('Militares com a mesma conduta: individualize o que cada um fez.');
+  const corpo=[S.sintese,...S.mil.flatMap(m=>[tr(m.atuacaoIA)||m.atuacao,...(final(m)==='nenhuma'?[]:Q[G[final(m)]].itens.map(([k])=>(m.q[k]||[])[0]==='sim'?m.q[k][1]:''))])].filter(Boolean).join('\n');
+  if(tr(S.doc))RedsR.conferir(corpo,S.doc+'\n'+S.fato).forEach(x=>{if(!(S.provas||{})[x.k])e.push({k:x.k,t:`O texto cita ${x.rot}, mas os documentos não registram isso. Retire, ou anexe o documento que prova.`})});else a.push('Sem documento anexado, não deu para comparar o texto com o REDS.');
+  const jt={};S.mil.forEach(m=>{const f=final(m);if(f!=='nenhuma')Q[G[f]].itens.forEach(([k])=>{const[v,j]=m.q[k]||[];if(v==='sim'&&tr(j)&&!/repercussao|sem_negativa/.test(k)){const c=k+tr(j).toLowerCase();jt[c]=(jt[c]||0)+1}})});if(Object.values(jt).some(n=>n>1))a.push('Militares com a mesma justificativa no item 3: diga o que cabe a cada um.');
   const np=nomesProprios();if(np.length)a.push(`Possível nome de civil no texto (${np.join(', ')}): prefira “vítima” ou “autor”.`);
   const u=uteisDesde(S.data);if(u!=null&&u>5)a.push(`Já se passaram ${u} dias úteis do fato. Há referência a prazo de 5 dias úteis para a proposta (art. 426 do MAPPA): confirme com o NJD e justifique o atraso, se for o caso.`);
   return{e,a}}
-function pronta(){if(docAtual==='despacho'){$('pronta').innerHTML='';return}const c=conferir();$('pronta').innerHTML=!c.e.length&&!c.a.length?'<div class="dica">✅ <b>Pronta para enviar.</b> Revise uma última vez: quem assina responde pelos fatos.</div>':(c.e.length?`<div class="alerta"><b>Ainda não envie: ${c.e.length} ponto(s) a corrigir</b><ul>${c.e.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:'')+(c.a.length?`<div class="dica"><b>Confira</b><ul>${c.a.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:'')}
+function pronta(){if(typeof GUIA!=='undefined')setTimeout(GUIA.situacao,0);if(docAtual==='despacho'){$('pronta').innerHTML='';return}const c=conferir();$('pronta').innerHTML=!c.e.length&&!c.a.length?'<div class="dica">✅ <b>Pronta para enviar.</b> Revise uma última vez: quem assina responde pelos fatos.</div>':(c.e.length?`<div class="alerta"><b>Ainda não envie: ${c.e.length} ponto(s) a corrigir</b><ul>${c.e.map(x=>x.k?`<li>${esc(x.t)} <button type="button" class="lnkb" data-prova="${esc(x.k)}">Tenho a prova</button></li>`:`<li>${esc(x)}</li>`).join('')}</ul></div>`:'')+(c.a.length?`<div class="dica"><b>Confira</b><ul>${c.a.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:'')}
+$('pronta').addEventListener('click',e=>{const b=e.target.closest('[data-prova]');if(b){const li=b.closest('li');li.innerHTML=`Qual documento prova? <input id="provaTx" placeholder="Ex.: REDS nº …, laudo, vídeo"> <button type="button" class="btn ghost mini" data-provaok="${esc(b.dataset.prova)}">Incluir nos anexos</button>`;$('provaTx').focus();return}const o=e.target.closest('[data-provaok]');if(o){const t=tr($('provaTx').value);if(t.length<4){$('provaTx').focus();return}(S.provas=S.provas||{})[o.dataset.provaok]=t;S.anexos=[...new Set([...(S.anexos||[]),t])];salvar();minuta()}});
 let tPr=0;$('minuta').addEventListener('input',()=>{clearTimeout(tPr);tPr=setTimeout(pronta,600)});
 /* planilha: CSV com ; e BOM, abre direto no Excel */
 $('planilha').addEventListener('click',async()=>{lerForm();const G=grupos(),c=v=>{v=String(v??'').replace(/\s+/g,' ').trim();if(/^[=+\-@]/.test(v))v="'"+v;return'"'+v.replace(/"/g,'""')+'"'};
@@ -619,8 +653,8 @@ $('planilha').addEventListener('click',async()=>{lerForm();const G=grupos(),c=v=
 $('docSeg').addEventListener('click',e=>{const b=e.target.closest('[data-doc]');if(!b)return;docAtual=b.dataset.doc;document.querySelectorAll('#docSeg button').forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'));minuta()});
 ['pNome','pFunc','pCidade','pDest'].forEach(k=>$(k).addEventListener('change',minuta));
 $('refazer').addEventListener('click',()=>{minuta();msg('pSt','Texto refeito a partir das etapas.','ok')});
-$('copiar').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('minuta').innerText);msg('pSt','Texto copiado.','ok')}catch(e){const r=document.createRange();r.selectNodeContents($('minuta'));const s=getSelection();s.removeAllRanges();s.addRange(r);msg('pSt','Selecionei o texto: use Copiar do aparelho.')}});
-$('word').addEventListener('click',async()=>{const t=$('minuta').innerText.split('\n').map(l=>`<p style="margin:0 0 6pt">${esc(l)||'&nbsp;'}</p>`).join('');
+$('copiar').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(txtMinuta());msg('pSt','Texto copiado.','ok')}catch(e){const r=document.createRange();r.selectNodeContents($('minuta'));const s=getSelection();s.removeAllRanges();s.addRange(r);msg('pSt','Selecionei o texto: use Copiar do aparelho.')}});
+$('word').addEventListener('click',async()=>{const t=txtMinuta().split('\n').map((l,i)=>{const c=clLinha(l,i),m=!c&&l.match(/^([A-F]\) .+?: (?:SIM|NÃO|NÃO COMPROVADO)\.)(.*)$/);return`<p style="margin:0 0 6pt;text-align:${c==='mt'?'center':'justify'}">${c?'<b>'+esc(l)+'</b>':m?'<b>'+esc(m[1])+'</b>'+esc(m[2]):esc(l)||'&nbsp;'}</p>`}).join('');
   const html=`<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><title>Proposta de recompensa</title><style>body{font-family:Arial;font-size:12pt;line-height:1.4}</style></head><body>${t}</body></html>`;
   const nomeArq=(docAtual==='despacho'?'Despacho':'Proposta')+' de recompensa'+(S.reds?' - REDS '+S.reds.replace(/[^\w-]/g,''):'')+'.doc',blob=new Blob(['\ufeff',html],{type:'application/msword'});
   if(CAP){const dl=await CAP('downloads');if(dl){try{await dl.save({filename:nomeArq,data:blob});msg('pSt','Arquivo do Word salvo.','ok')}catch(e){msg('pSt',e.code==='declined'?'Download cancelado.':'Não foi possível salvar.','err')}return}}
@@ -675,7 +709,7 @@ function hLista(){
 }
 $('hBusca').addEventListener('input',hLista);
 $('hLista').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const id=b.dataset.hr||b.dataset.hd,x=hist().find(h=>h.id===id);if(!x)return;
-  if(b.dataset.hr){S=Object.assign(novo(),JSON.parse(JSON.stringify(x.dados||{})));salvar();pintaForm();if(S.analisado)balancas();etapa('e1');msg('exSt','Proposta reaberta do histórico. Corrija e gere de novo.','ok')}
+  if(b.dataset.hr){S=Object.assign(novo(),JSON.parse(JSON.stringify(x.dados||{})));salvar();pintaForm();if(S.analisado)balancas();if(GUIA.ativo()){GUIA.apos();return}etapa('e1');msg('exSt','Proposta reaberta do histórico. Corrija e gere de novo.','ok')}
   if(b.dataset.hd){if(b.dataset.conf!=='1'){b.dataset.conf='1';b.textContent='Confirmar: apagar';setTimeout(()=>{if(b.isConnected){delete b.dataset.conf;b.textContent='🗑 Apagar'}},4000);return}salvaHist(hist().filter(h=>h.id!==id));hLista();if(S.analisado)balancas()}});
 $('copiar').addEventListener('click',()=>registrar('copiada'));
 $('word').addEventListener('click',()=>registrar('baixada em Word'));
@@ -685,31 +719,32 @@ $('imprimir').addEventListener('click',()=>registrar('impressa'));
 function entradaRelease(){
   let r=null;try{r=JSON.parse(localStorage.getItem('recompensa34-entrada')||'null')}catch(e){}
   if(!r||!r.fato||Date.now()-r.t>30*60e3)return;
-  const aplicar=()=>{try{localStorage.removeItem('recompensa34-entrada')}catch(e){}S=novo();Object.assign(S,{fato:r.fato,reds:r.reds||'',data:r.data||'',hora:r.hora||'',local:r.local||'',unid:r.unid||S.unid,tipo:'operacional'});salvar();pintaForm();$('balancas').innerHTML='';$('avisos').innerHTML='';etapa('e1');
+  const aplicar=()=>{try{localStorage.removeItem('recompensa34-entrada')}catch(e){}S=novo();Object.assign(S,{fato:r.fato,reds:r.reds||'',data:r.data||'',hora:r.hora||'',local:r.local||'',unid:r.unid||S.unid,tipo:'operacional'});salvar();pintaForm();$('balancas').innerHTML='';$('avisos').innerHTML='';if(GUIA.ativo()){GUIA.apos();msg('gSt','🎖️ Ocorrência recebida do Gerador de Releases. Anexe o REDS para eu identificar os militares, ou siga com o relato.','ok');return}etapa('e1');
     msg('exSt','🎖️ Ocorrência recebida do Gerador de Releases. Confira os dados e toque em “Ler o REDS” (ou anexe o REDS) para identificar os militares.','ok')};
   const vazio=!tr(S.fato)&&!S.mil.some(m=>tr(m.nome));
   if(vazio)return aplicar();
-  const box=$('exSt');box.className='msg';box.innerHTML='🎖️ Chegou uma ocorrência do Gerador de Releases. <button class="btn pri" type="button" id="usarEnt">Usar e substituir o rascunho atual</button>';
-  $('usarEnt').addEventListener('click',aplicar);etapa('e1');
+  const box=GUIA.ativo()?$('gSt')||$('pSt'):$('exSt');box.className='msg';box.innerHTML='🎖️ Chegou uma ocorrência do Gerador de Releases. <button class="btn pri" type="button" id="usarEnt">Usar e substituir o rascunho atual</button>';
+  $('usarEnt').addEventListener('click',aplicar);if(!GUIA.ativo())etapa('e1');
 }
 
 /* ---------- nova proposta, barra, tour ---------- */
-function nova(){if(!confirmaNova())return;S=novo();DOCS=[];chips();pintaForm();$('balancas').innerHTML='';$('avisos').innerHTML='';msg('iaSt','');salvar();etapa('e1')}
-let nvT=0;function confirmaNova(){if(Date.now()-nvT<4000)return true;nvT=Date.now();msg('iaSt','Toque de novo em “Nova proposta” para apagar o rascunho atual.','err');etapa('e3');return false}
+function nova(){if(!confirmaNova())return;S=novo();DOCS=[];chips();pintaForm();$('balancas').innerHTML='';$('avisos').innerHTML='';msg('iaSt','');salvar();if(GUIA.ativo()){GUIA.desenha(true);return}etapa('e1')}
+let nvT=0;function confirmaNova(){if(Date.now()-nvT<4000)return true;nvT=Date.now();msg('iaSt','Toque de novo em “Nova” para apagar o rascunho atual.','err');if(GUIA.ativo()){const g=$('gSt')||$('pSt');g.textContent='Toque de novo em “Nova” para apagar o rascunho atual.';g.className='msg err';return false}etapa('e3');return false}
 function barra(){if(!window.F34)return;const at=(document.querySelector('.tabs [aria-selected=true]')||{}).dataset||{};
-  const it=(id,ic,txt)=>({id,ic,txt,ativo:at.e===id,clique:()=>etapa(id)});
-  F34.barra([it('e1','📝','Fato'),it('e2','👮','Militares'),it('e3','⚖️','Cabível'),it('e4','📄','Proposta'),{id:'mais',ic:'☰',txt:'Mais',clique:()=>F34.folha('Mais',[
+  const it=(id,ic,txt)=>({id,ic,txt,ativo:at.e===id,clique:()=>etapa(id)}),gui=typeof GUIA!=='undefined'&&GUIA.ativo();
+  F34.barra([...(gui?[{id:'g',ic:'💬',txt:'Passo a passo',ativo:true,clique:()=>GUIA.desenha(true)},{id:'mc',ic:'🗂️',txt:'Completo',clique:()=>document.querySelector('[data-modo=completo]').click()},{id:'nv',ic:'🆕',txt:'Nova',clique:nova}]:[it('e1','📝','Fato'),it('e2','👮','Militares'),it('e3','⚖️','Cabível'),it('e4','📄','Proposta')]),{id:'mais',ic:'☰',txt:'Mais',clique:()=>F34.folha('Mais',[
     {ic:'🆕',txt:'Nova proposta',desc:'apaga o rascunho atual',clique:nova},{ic:'Aa',txt:'Acessibilidade',clique:()=>F34.abrirAcess()},{ic:'🧭',txt:'Ver o tour',clique:()=>F34._tour&&F34._tour(true)},{ic:'🧰',txt:'Outras ferramentas do 34º BPM',clique:()=>F34.abrirFerramentas()}])}])}
-carregar();pintaForm();if(S.analisado)balancas();barra();hLista();entradaRelease();mostrarDitado();
-if(window.F34){const tour=F34.tour('recompensa34-tour-v1',[
-  {titulo:'Proposta de Recompensa do 34º BPM',texto:'Descreva o fato e quem atuou. A ferramenta confere os quesitos do MAPPA para cada militar, indica a recompensa cabível e redige a proposta.'},
-  {sel:'.tabs',titulo:'Quatro etapas',texto:'Ocorrência, militares, recompensa cabível e proposta. Tudo fica salvo neste aparelho enquanto você preenche.'},
-  {sel:'#tipoSeg',titulo:'Operacional ou administrativa',texto:'Os quesitos mudam conforme o tipo de atividade, como na Tabela de referência do MAPPA.'},
-  {sel:'#drop',titulo:'Anexe o REDS',texto:'PDF, Word, texto ou foto. Depois toque em “Ler o REDS”: a IA encontra todos os militares e descreve a atuação de cada um.'},
-  {sel:'#resumo',titulo:'Resumo ao lado',texto:'A recompensa de cada militar aparece aqui e se atualiza a cada quesito que você marcar.'},
+</script>
+<script src="guiado.js"></script>
+<script>
+carregar();pintaForm();if(S.analisado)balancas();barra();hLista();GUIA.inicio();entradaRelease();mostrarDitado();
+if(window.F34){const tour=F34.tour('recompensa34-tour-v2',[
+  {titulo:'Proposta de Recompensa do 34º BPM',texto:'Agora em conversa: anexe os documentos, confira e toque nas respostas. A proposta sai pronta para o SICOR.'},
+  {sel:'.modos',titulo:'Dois modos',texto:'<b>Passo a passo</b> pergunta uma coisa por vez. O <b>modo completo</b> mostra tudo aberto. Os dados são os mesmos.'},
+  {sel:'#gDrop',titulo:'Vários documentos',texto:'Anexe o REDS e o REDS de continuação juntos. O site confere se são do mesmo caso e junta os fatos em ordem.'},
   {sel:'[data-f34-acess]',titulo:'Acessibilidade',texto:'Letra maior, alto contraste e leitura em voz alta.'}]);
-  const nov=F34.novidades('recompensa34-novidades','21/12/2026',['<b>Conferência antes de enviar</b>: lacunas, quesito sem prova, justificativa repetida, nome de civil e prazo.','<b>Repercussão com prova</b> e o <b>fato que comprova</b> cada quesito, que vão para o item 3 da proposta (há versão curta).','<b>Copiar por seção</b> para o SICOR, <b>planilha</b> para o Excel, frases de apoio e ditado.','<b>Tabela de referência do MAPPA</b> lado a lado: recompensas × militares, com o que cada um cumpre.', '<b>Propostas feitas</b>: histórico neste aparelho, com busca por militar e REDS, aviso de proposta repetida no mesmo REDS e as recompensas dos últimos 12 meses.', '<b>Vinda do Gerador de Releases</b>: a ocorrência chega pronta pelo botão 🎖️ Propor recompensa.', '<b>Nova ferramenta:</b> análise da recompensa cabível militar por militar, pelos quesitos da Tabela de referência do MAPPA, e proposta pronta no modelo referencial.','<b>Ler o REDS</b>: a IA encontra os militares e descreve a atuação de cada um.','<b>Escreva do seu jeito</b>: quando o REDS não detalha o que cada um fez, escreva simples e toque em ✨ Melhorar a redação.','<b>Recompensa pretendida</b>: escolha a recompensa de cada militar e a IA redige a atuação demonstrando os requisitos, só com os fatos do REDS, e lista o que falta comprovar.']);
-  setTimeout(()=>{if(tour())F34.LS.set('recompensa34-novidades','21/12/2026');else nov()},700)}
+  const nov=F34.novidades('recompensa34-novidades','21/12/2026-b',['<b>Passo a passo</b>: uma pergunta por vez, você confere e clica.','<b>REDS e continuação juntos</b>: o site confere se são do mesmo caso e combina os fatos em ordem.','<b>Comparação com o REDS</b>: avisa se o texto cita prisão, apreensão ou recuperação que o documento não registra.','<b>Dados de civis ocultos</b> antes de ir para a IA.','<b>Conferência antes de enviar</b>: lacunas, quesito sem prova, justificativa repetida, nome de civil e prazo.','<b>Repercussão com prova</b> e o <b>fato que comprova</b> cada quesito, que vão para o item 3 da proposta (há versão curta).','<b>Copiar por seção</b> para o SICOR, <b>planilha</b> para o Excel, frases de apoio e ditado.','<b>Tabela de referência do MAPPA</b> lado a lado: recompensas × militares, com o que cada um cumpre.', '<b>Propostas feitas</b>: histórico neste aparelho, com busca por militar e REDS, aviso de proposta repetida no mesmo REDS e as recompensas dos últimos 12 meses.', '<b>Vinda do Gerador de Releases</b>: a ocorrência chega pronta pelo botão 🎖️ Propor recompensa.', '<b>Nova ferramenta:</b> análise da recompensa cabível militar por militar, pelos quesitos da Tabela de referência do MAPPA, e proposta pronta no modelo referencial.','<b>Ler o REDS</b>: a IA encontra os militares e descreve a atuação de cada um.','<b>Escreva do seu jeito</b>: quando o REDS não detalha o que cada um fez, escreva simples e toque em ✨ Melhorar a redação.','<b>Recompensa pretendida</b>: escolha a recompensa de cada militar e a IA redige a atuação demonstrando os requisitos, só com os fatos do REDS, e lista o que falta comprovar.']);
+  setTimeout(()=>{if(tour())F34.LS.set('recompensa34-novidades','21/12/2026-b');else nov()},700)}
 </script>
 </body>
 </html>

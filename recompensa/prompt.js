@@ -101,7 +101,7 @@
       'REDS/documento: ' + (d.reds || '[completar]'),
       'Unidade: ' + (d.unidade || '34º BPM'),
       'Relato do proponente: ' + (d.fato || '(não informado)'),
-      d.documento ? '\nTEXTO DO DOCUMENTO ANEXADO (REDS, BOS, relatório):\n"""\n' + String(d.documento).slice(0, 14000) + '\n"""' : '',
+      d.documento ? '\nTEXTO DO DOCUMENTO ANEXADO (REDS, BOS, relatório):\n"""\n' + String(d.documento).slice(0, 30000) + '\n"""' : '',
       '',
       'MILITARES INDICADOS:',
       mil || '(nenhum militar informado: extraia do documento os policiais militares que atuaram, sem inventar dados)',
@@ -222,5 +222,37 @@
     ].join('\n');
   }
 
-  window.RECOMP = { Q: Q, CAMINHO: CAMINHO, BASE: BASE, montar: montar, montarExtracao: montarExtracao, montarAdequacao: montarAdequacao, montarMelhoria: montarMelhoria };
+  /* 4) Modo guiado: um só pedido com a síntese, as condutas em frases (cada uma com o trecho do documento) e os quesitos. */
+  var ESTILO = [
+    'ESTILO DO TEXTO (proposta pronta para o SICOR):',
+    '- Frases curtas e diretas, terceira pessoa, passado, linguagem técnica e sóbria da PMMG, sem adjetivos exagerados.',
+    '- Síntese: comece por "No dia dd/mm/aaaa, por volta das HHhMM, em [local], ..." e diga a natureza e "registrada no REDS nº ...". Se houver mais de um documento, conte em ordem cronológica e ligue os fatos ("Em continuidade, conforme o REDS nº ..., ..."). Termine pelo resultado, só se o documento o registrar.',
+    '- Condutas: cada frase narra UMA ação concreta do militar ("Constatou a existência de câmeras de monitoramento nas proximidades."). Função na guarnição só se o documento disser.',
+    '- Diga "a vítima", "o autor", "a testemunha": nunca copie rótulos como [vítima 1] nem nomes de civis, placas ou endereços residenciais. Omita detalhe íntimo ou constrangedor da vítima que não interesse à recompensa.'
+  ].join('\n');
+  function montarGuia(d) {
+    var ops = d.tipo === 'administrativa' ? ['elogio_adm', 'nota_adm'] : ['elogio_op', 'nota_op'];
+    var qs = ops.concat(['dispensa', 'mee', 'mev']).map(function (g) { return Q[g].itens.filter(function (it) { return !/repercussao|sem_negativa/.test(it[0]); }).map(function (it) { return '  ' + it[0] + ': ' + it[1]; }).join('\n'); }).join('\n');
+    return [
+      'Você é o assessor de Justiça e Disciplina do 34º BPM da PMMG. Prepare o material de uma proposta de recompensa a partir dos documentos abaixo.',
+      '',
+      'REGRA PRINCIPAL: use SOMENTE o que está escrito nos documentos e no relato. Cada conduta e cada quesito "sim" precisa do campo "trecho": cópia literal, de 6 a 20 palavras seguidas, do documento que comprova. Sem trecho literal, não escreva a conduta. NUNCA afirme prisão, apreensão, recuperação, risco, reação do autor, função na guarnição ou repercussão que o documento não registre. Diligência em andamento não é resultado.',
+      'Atribua a ação a um militar só quando o documento o ligar a ela: ação "da guarnição" vale para os integrantes daquela guarnição; ação das "viaturas do turno" não individualiza ninguém; o relator do REDS apenas redigiu, salvo se o texto disser mais.',
+      'Pode haver documentos de continuação do mesmo caso: combine-os em ordem cronológica. O registro posterior atualiza o anterior (ex.: veículo não recuperado no primeiro e recuperado no segundo). Diga de qual REDS vem o resultado.',
+      '', ESTILO, '',
+      'RESULTADOS QUE OS DOCUMENTOS REGISTRAM (conferência automática): ' + (d.resultados || 'nenhum') + '.', '',
+      'DOCUMENTOS E RELATO:', cabecalhoFato(d), '',
+      'MILITARES:', (d.militares || []).map(function (m, i) { return 'id ' + i + ': ' + [m.grad, m.nome, m.num && 'nº ' + m.num, m.papel].filter(Boolean).join(', '); }).join('\n'), '',
+      'QUESITOS (código: significado). Marque "sim" só com fato e trecho; "falta" se pode ter ocorrido mas não está provado; "nao" se o documento mostra que não ocorreu:', qs, '',
+      'RESPONDA SOMENTE com um JSON válido, sem texto antes ou depois:',
+      '{ "sintese": "5 a 9 linhas", "militares": [ { "id": 0, "condutas": [ { "t": "frase pronta", "trecho": "cópia literal do documento" } ], "quesitos": { "codigo": ["sim|falta|nao", "fato deste militar em uma frase, diferente para cada quesito", "trecho literal"] } } ], "alertas": ["cuidado objetivo"], "anexos": ["documento que deve instruir a proposta"] }'
+    ].join('\n');
+  }
+  /* 5) Reescreve só a descrição do fato: curta, completa ou de outro jeito. */
+  function montarSintese(d, modo) {
+    var M = { curta: 'mais curta (3 a 4 linhas)', completa: 'mais completa (10 a 14 linhas), com a sequência dos fatos', outra: 'com outra redação, do mesmo tamanho' };
+    return ['Reescreva a "Descrição sucinta do ocorrido" de uma proposta de recompensa da PMMG, ' + (M[modo] || M.outra) + '. Use SOMENTE fatos do documento; não afirme resultado que ele não registre.', '', ESTILO, '', 'TEXTO ATUAL:', d.sintese || '(vazio)', '', 'DOCUMENTOS E RELATO:', cabecalhoFato(d), '', 'RESPONDA SOMENTE com JSON: { "sintese": "texto" }'].join('\n');
+  }
+
+  window.RECOMP = { Q: Q, CAMINHO: CAMINHO, BASE: BASE, montar: montar, montarExtracao: montarExtracao, montarAdequacao: montarAdequacao, montarMelhoria: montarMelhoria, montarGuia: montarGuia, montarSintese: montarSintese };
 })();
