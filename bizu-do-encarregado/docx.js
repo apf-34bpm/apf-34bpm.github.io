@@ -25,9 +25,23 @@
     return '<w:p><w:pPr>' + ppr + '</w:pPr>' + p.s.map(function (s) { return run(s, opts); }).join('') + '</w:p>';
   }
 
+  /* Capa em estilo próprio (ex.: RIP): modelo de folha inteira com título grande, cidade e ano. */
+  var capaBytes = null;
+  function capaDocx(pr, opts) {
+    if (!capaBytes) capaBytes = bytes(window.CAPA_RIP_B64);
+    var zip = new window.PizZip(capaBytes), c = A.contexto(), cab = A.cabecalho(), branco = opts.preencher === false;
+    var titulo = pr.sigla + ' ' + (!branco && c.portaria_num ? c.portaria_num : '______/__');
+    var rep = function (f, pares) { var t = zip.file(f); if (!t) return; var s = t.asText(); pares.forEach(function (p) { s = s.replace(p[0], x(p[1])); }); zip.file(f, s); };
+    rep('word/header1.xml', [['{{CMD}}', cab.cmd || 'REGIÃO DE POLÍCIA MILITAR'], ['{{UNI}}', cab.uni || 'UNIDADE']]);
+    rep('word/document.xml', [['{{TITULO}}', titulo], ['{{CIDADE}}', branco ? 'CIDADE' : (c.cidade_up || String(c.cidade || '').toUpperCase() || 'CIDADE')], ['{{ANO}}', branco ? '____' : (c.ano_capa || String(new Date().getFullYear()))]]);
+    return zip.generate({ type: 'uint8array', compression: 'DEFLATE' });
+  }
+
   /* Gera o .docx (Uint8Array) de uma peça. opts: {preencher, semDestaque, incluirOrientacao} */
   A.gerarDocx = function (id, opts) {
     opts = opts || {};
+    var pr = A.proc && A.proc();
+    if (id && /-capa$/.test(String(id).split('@')[0]) && pr && pr.capaEstilo && window.CAPA_RIP_B64 && !opts.pars) return capaDocx(pr, opts);
     if (!folhaBytes) folhaBytes = bytes(window.FOLHA_B64);
     var zip = new window.PizZip(folhaBytes);
     var xml = zip.file('word/document.xml').asText();

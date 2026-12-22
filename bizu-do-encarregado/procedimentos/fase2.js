@@ -129,7 +129,7 @@
     var M = pecasBase(R); Object.keys(R.pecas || {}).forEach(function (k) { M[k] = R.pecas[k]; });
     A.registrar({
       id: R.id, sigla: R.sigla, nome: R.nome, grupo: R.grupo, fase: 1, icone: R.icone, descricao: R.descricao, fonte: R.fonte, drive: R.drive,
-      legislacao: R.legislacao, aviso: R.semGuia ? AVISO : '', fonte_pt: 12, cab_ref: '', oitivas: true, reds: !!R.reds,
+      legislacao: R.legislacao, aviso: R.semGuia ? AVISO : '', capaEstilo: R.capaEstilo || '', fonte_pt: 12, cab_ref: '', oitivas: true, reds: !!R.reds,
       campos: camposBase(R), contexto: ctxBase(R),
       grupos: [{ k: 'encarregado', rot: (R.enc || 'Encarregado').charAt(0) + (R.enc || 'ENCARREGADO').slice(1).toLowerCase(), tipo: 'militar' },
         { k: 'interessados', rot: R.intCap || 'Interessado', lista: true, min: 1, tipo: R.intTipo || 'pessoa', extra: TEST_EXTRA.concat(R.intExtra || []) },
@@ -147,7 +147,7 @@
     descricao: 'Investigação preliminar para esclarecer autoria e materialidade antes de eventual processo regular (MAPPA arts. 105 a 125).',
     fonte: B + 'rip-relat%C3%B3rio-de-investiga%C3%A7%C3%A3o-preliminar', drive: 'https://drive.google.com/drive/folders/1Geif8QV6tcbqfpejV86O343n7lDyDS1x',
     legislacao: ['MAPPA – arts. 105 a 125 (RIP); arts. 6º e 7º (justificação e absolvição); arts. 531 e 548', 'ICCPM/BM nº 01/2014, art. 78'],
-    semAutuacao: true, rotNumero: 'Despacho de instauração nº', phNumero: '000/2026-RIP/34º BPM', refTxt: 'Despacho nº {portaria}', refCapa: 'DESPACHO Nº {portaria}',
+    semAutuacao: true, capaEstilo: 'rip', rotNumero: 'Despacho de instauração nº', phNumero: '000/2026-RIP/34º BPM', refTxt: 'Despacho nº {portaria}', refCapa: 'DESPACHO Nº {portaria}',
     enc: 'ENCARREGADO', intRot: 'RECLAMANTE', intCap: 'Reclamante / denunciante', reds: true,
     campos: [{ k: 'investigados_txt', rot: 'Militar(es) investigado(s) (nº, posto e nome)', tipo: 'textarea', sec: 'Fato', span: 3 }],
     conclusoes: ['', 'não há indícios de crime militar, transgressão disciplinar, crime comum ou ato de improbidade (arquivamento)', 'há indícios a apurar (remessa à autoridade delegante, sem parecer)'],
@@ -155,10 +155,14 @@
     orig: { capa: '1i472KBr_IKFEXWXBNqJ3y0EDxTHerM04', notint: '142e_wqW7CZzmzUBIrx8pyok6QCOk91qy', declint: '1AngpuFTP8ewsFURwXf1WlbnnMY8PWYdN', depo: '1oVEDgHk-b6JMPQMSxAq3ZKf_9M2yGA1b', remessa: '1S1XA9rKKUoxi_s3_cefjAM8GjWnMWMye' },
     contexto: function (c, e) {
       var arq = /^não há/.test(e.dados.conclusao || '');
+      var num = String(e.dados.portaria || '').match(/[\d.]+\/\d{2,4}/); c.portaria_num = num ? num[0] : '';
+      c.cidade_up = String(c.cidade || '').toUpperCase(); c.ano_capa = c.data_recebimento_ano || c.data_doc_ano;
       c.rip_conclusao = arq ? 'Inexistindo indícios, em tese, de crime militar, transgressão disciplinar, crime comum ou ato de improbidade, concluo pelo arquivamento dos autos, com fundamento em ' + (e.dados.fundamentacao || '==causa de justificação (art. 6º do MAPPA / art. 19 do CEDM) ou de absolvição (art. 7º do MAPPA / art. 439 do CPPM)==') + '.'
         : 'Diante do exposto, remeto os autos à autoridade delegante para os fins de direito.';
     },
     pecas: {
+      capa: { titulo: 'Capa dos autos', arquivo: 'Capa dos autos', texto: L('.', '.', '.', '.', '.', '# RIP {portaria_num}', '.', '.', '.', '= **{cidade_up}**', '= **{ano_capa}**'),
+        orientacao: 'Capa no estilo da Folha do Passo a Passo: só o número do RIP, a cidade e o ano. Não é obrigatória, não é numerada nem assinada e não leva termo de autuação. A fl. 01 é o despacho de instauração.' },
       quesitos: { titulo: 'Quesitos via Painel Administrativo (militar investigado)', arquivo: 'Quesitos via PA', original: '1gt__wrS1p6B1UF2JPnbjlIFEIIUxvMCq', texto: L(
         '< **Assunto:** RIP – {ref} – quesitos', '< **Ao(s):** {investigados_txt}', '.',
         '> Na condição de Encarregado do Relatório de Investigação Preliminar instaurado pelo {ref}, solicito que Vossa Senhoria responda, pelo Painel Administrativo, até ==data==, aos quesitos abaixo, ciente de que pode permanecer em silêncio quanto às perguntas que possam incriminá-lo (art. 5º, LXIII, da CF/88):',
