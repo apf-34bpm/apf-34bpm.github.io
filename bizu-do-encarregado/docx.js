@@ -43,12 +43,12 @@
      fora da área do texto, igual em todas as folhas. Fica no cabeçalho da página, então não mexe na formatação. */
   function carimboFls(zip, xml) {
     var W = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"';
-    var f = '<w:rFonts w:ascii="Rawline" w:hAnsi="Rawline" w:cs="Arial"/>', L = 1700;
+    var f = '<w:rFonts w:ascii="Rawline" w:hAnsi="Rawline" w:cs="Arial"/>', L = 2835;   // 5 cm (cerca de três dedos)
     var bd = ['top', 'left', 'bottom', 'right'].map(function (k) { return '<w:' + k + ' w:val="single" w:sz="6" w:space="0" w:color="000000"/>'; }).join('');
-    var lin = function (t, b, sz, depois) { return '<w:p><w:pPr><w:spacing w:before="0" w:after="' + depois + '" w:line="240" w:lineRule="auto"/><w:ind w:left="0" w:right="0" w:firstLine="0"/><w:jc w:val="left"/></w:pPr><w:r><w:rPr>' + f + (b ? '<w:b/>' : '') + '<w:sz w:val="' + sz + '"/></w:rPr><w:t xml:space="preserve">' + t + '</w:t></w:r></w:p>'; };
-    // 11906 = largura da folha A4; o quadro fica a 0,5 cm da borda direita e a 0,4 cm da borda de cima
-    var tab = '<w:tbl><w:tblPr><w:tblpPr w:leftFromText="0" w:rightFromText="0" w:topFromText="0" w:bottomFromText="0" w:vertAnchor="page" w:horzAnchor="page" w:tblpX="' + (11906 - 284 - L) + '" w:tblpY="227"/><w:tblOverlap w:val="never"/><w:tblW w:w="' + L + '" w:type="dxa"/><w:tblBorders>' + bd + '</w:tblBorders><w:tblLayout w:type="fixed"/><w:tblCellMar><w:top w:w="40" w:type="dxa"/><w:left w:w="80" w:type="dxa"/><w:bottom w:w="20" w:type="dxa"/><w:right w:w="80" w:type="dxa"/></w:tblCellMar></w:tblPr>' +
-      '<w:tblGrid><w:gridCol w:w="' + L + '"/></w:tblGrid><w:tr><w:tc><w:tcPr><w:tcW w:w="' + L + '" w:type="dxa"/></w:tcPr>' + lin('Fls. ________', true, 20, 40) + lin('Rubrica: __________', false, 16, 0) + '</w:tc></w:tr></w:tbl>';
+    var lin = function (t, b, sz, depois, antes) { return '<w:p><w:pPr><w:spacing w:before="' + (antes || 0) + '" w:after="' + depois + '" w:line="240" w:lineRule="auto"/><w:ind w:left="0" w:right="0" w:firstLine="0"/><w:jc w:val="left"/></w:pPr><w:r><w:rPr>' + f + (b ? '<w:b/>' : '') + '<w:sz w:val="' + sz + '"/></w:rPr><w:t xml:space="preserve">' + t + '</w:t></w:r></w:p>'; };
+    // 11906 = largura da folha A4; o quadro fica a 0,5 cm da borda direita e a 0,2 cm da borda de cima, sem invadir a margem de 2 cm do texto
+    var tab = '<w:tbl><w:tblPr><w:tblpPr w:leftFromText="0" w:rightFromText="0" w:topFromText="0" w:bottomFromText="0" w:vertAnchor="page" w:horzAnchor="page" w:tblpX="' + (11906 - 284 - L) + '" w:tblpY="113"/><w:tblOverlap w:val="never"/><w:tblW w:w="' + L + '" w:type="dxa"/><w:tblBorders>' + bd + '</w:tblBorders><w:tblLayout w:type="fixed"/><w:tblCellMar><w:top w:w="60" w:type="dxa"/><w:left w:w="120" w:type="dxa"/><w:bottom w:w="60" w:type="dxa"/><w:right w:w="120" w:type="dxa"/></w:tblCellMar></w:tblPr>' +
+      '<w:tblGrid><w:gridCol w:w="' + L + '"/></w:tblGrid><w:tr><w:tc><w:tcPr><w:tcW w:w="' + L + '" w:type="dxa"/></w:tcPr>' + lin('Fls. ____________', true, 24, 0) + lin('Rubrica: _______________', false, 20, 0, 100) + '</w:tc></w:tr></w:tbl>';
     var fim = '<w:p><w:pPr><w:spacing w:before="0" w:after="0" w:line="20" w:lineRule="exact"/></w:pPr></w:p>';
     zip.file('word/header_fls.xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:hdr ' + W + '>' + tab + fim + '</w:hdr>');
     var rels = zip.file('word/_rels/document.xml.rels').asText();
