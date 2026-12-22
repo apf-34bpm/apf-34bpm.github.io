@@ -41,17 +41,27 @@
   /* Carimbo de folhas (opcional): quadro "Fls. ____ / Rubrica" no canto superior direito de todas as folhas da peça. */
   function carimboFls(zip, xml) {
     var W = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"';
-    var f = '<w:rFonts w:ascii="Rawline" w:hAnsi="Rawline" w:cs="Arial"/>';
-    var lin = function (t, b, sz, depois) { return '<w:p><w:pPr><w:spacing w:before="0" w:after="' + depois + '" w:line="240" w:lineRule="auto"/><w:ind w:left="0" w:right="0" w:firstLine="0"/><w:jc w:val="left"/></w:pPr><w:r><w:rPr>' + f + (b ? '<w:b/>' : '') + '<w:sz w:val="' + sz + '"/></w:rPr><w:t xml:space="preserve">' + t + '</w:t></w:r></w:p>'; };
-    var bd = ['top', 'left', 'bottom', 'right'].map(function (k) { return '<w:' + k + ' w:val="single" w:sz="6" w:space="0" w:color="000000"/>'; }).join('');
-    var tab = '<w:tbl><w:tblPr><w:tblW w:w="2268" w:type="dxa"/><w:jc w:val="right"/><w:tblBorders>' + bd + '</w:tblBorders><w:tblLayout w:type="fixed"/><w:tblCellMar><w:top w:w="40" w:type="dxa"/><w:left w:w="100" w:type="dxa"/><w:bottom w:w="20" w:type="dxa"/><w:right w:w="100" w:type="dxa"/></w:tblCellMar></w:tblPr>' +
-      '<w:tblGrid><w:gridCol w:w="2268"/></w:tblGrid><w:tr><w:tc><w:tcPr><w:tcW w:w="2268" w:type="dxa"/></w:tcPr>' + lin('Fls. ________', true, 20, 40) + lin('Rubrica: ______________', false, 16, 0) + '</w:tc></w:tr></w:tbl>';
-    zip.file('word/header_fls.xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:hdr ' + W + '>' + tab + '<w:p><w:pPr><w:spacing w:before="0" w:after="0" w:line="120" w:lineRule="exact"/></w:pPr></w:p></w:hdr>');
+    var f = '<w:rFonts w:ascii="Rawline" w:hAnsi="Rawline" w:cs="Arial"/>', L = 1700;
+    var bd = function (sp) { return ['top', 'left', 'bottom', 'right'].map(function (k) { return '<w:' + k + ' w:val="single" w:sz="6" w:space="' + sp + '" w:color="000000"/>'; }).join(''); };
+    var lin = function (t, b, sz, depois, borda) { return '<w:p><w:pPr>' + (borda ? '<w:pBdr>' + bd(3) + '</w:pBdr>' : '') + '<w:spacing w:before="0" w:after="' + depois + '" w:line="240" w:lineRule="auto"/><w:ind w:left="0" w:right="0" w:firstLine="0"/><w:jc w:val="left"/></w:pPr><w:r><w:rPr>' + f + (b ? '<w:b/>' : '') + '<w:sz w:val="' + sz + '"/></w:rPr><w:t xml:space="preserve">' + t + '</w:t></w:r></w:p>'; };
+    // 1ª folha: o carimbo vira a última coluna do cabeçalho, na altura do brasão, no canto oposto
+    var caixa = function (larg) { return '<w:tbl><w:tblPr><w:tblW w:w="' + larg + '" w:type="dxa"/><w:jc w:val="right"/><w:tblBorders>' + bd(0) + '</w:tblBorders><w:tblLayout w:type="fixed"/><w:tblCellMar><w:top w:w="40" w:type="dxa"/><w:left w:w="80" w:type="dxa"/><w:bottom w:w="20" w:type="dxa"/><w:right w:w="80" w:type="dxa"/></w:tblCellMar></w:tblPr>' +
+      '<w:tblGrid><w:gridCol w:w="' + larg + '"/></w:tblGrid><w:tr><w:tc><w:tcPr><w:tcW w:w="' + larg + '" w:type="dxa"/></w:tcPr>' + lin('Fls. ________', true, 20, 40) + lin('Rubrica: __________', false, 16, 0) + '</w:tc></w:tr></w:tbl>'; };
+    var mini = '<w:p><w:pPr><w:spacing w:before="0" w:after="0" w:line="20" w:lineRule="exact"/></w:pPr></w:p>';
+    var cel = '<w:tc><w:tcPr><w:tcW w:w="' + L + '" w:type="dxa"/><w:tcMar><w:left w:w="0" w:type="dxa"/><w:right w:w="0" w:type="dxa"/></w:tcMar><w:vAlign w:val="center"/></w:tcPr>' + caixa(L) + mini + '</w:tc>';
+    xml = xml.replace('<w:tblW w:w="9072" w:type="dxa"/>', '<w:tblW w:w="9901" w:type="dxa"/>').replace('<w:gridCol w:w="7371"/>', '<w:gridCol w:w="6500"/><w:gridCol w:w="' + L + '"/>')
+      .replace('<w:tcW w:w="7371" w:type="dxa"/>', '<w:tcW w:w="6500" w:type="dxa"/>').replace('</w:tc></w:tr></w:tbl>', '</w:tc>' + cel + '</w:tr></w:tbl>');
+    // demais folhas (sem brasão): o carimbo no canto superior direito, pelo cabeçalho da página
+    var tab = caixa(L);
+    var fim = '<w:p><w:pPr><w:spacing w:before="0" w:after="0" w:line="120" w:lineRule="exact"/></w:pPr></w:p>';
+    zip.file('word/header_fls.xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:hdr ' + W + '>' + tab + fim + '</w:hdr>');
+    zip.file('word/header_fls1.xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:hdr ' + W + '>' + fim + '</w:hdr>');
     var rels = zip.file('word/_rels/document.xml.rels').asText();
-    if (rels.indexOf('header_fls.xml') < 0) zip.file('word/_rels/document.xml.rels', rels.replace('</Relationships>', '<Relationship Id="rIdFls" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/header" Target="header_fls.xml"/></Relationships>'));
-    var ct = zip.file('[Content_Types].xml').asText();
-    if (ct.indexOf('header_fls.xml') < 0) zip.file('[Content_Types].xml', ct.replace('</Types>', '<Override PartName="/word/header_fls.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.header+xml"/></Types>'));
-    return xml.replace(/(<w:sectPr\b[^>]*>)(?![\s\S]*<w:sectPr\b)/, '$1<w:headerReference w:type="default" r:id="rIdFls"/>').replace(/w:header="\d+"/, 'w:header="340"');
+    if (rels.indexOf('header_fls.xml') < 0) zip.file('word/_rels/document.xml.rels', rels.replace('</Relationships>', '<Relationship Id="rIdFls" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/header" Target="header_fls.xml"/><Relationship Id="rIdFls1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/header" Target="header_fls1.xml"/></Relationships>'));
+    var ct = zip.file('[Content_Types].xml').asText(), H = 'application/vnd.openxmlformats-officedocument.wordprocessingml.header+xml';
+    if (ct.indexOf('header_fls.xml') < 0) zip.file('[Content_Types].xml', ct.replace('</Types>', '<Override PartName="/word/header_fls.xml" ContentType="' + H + '"/><Override PartName="/word/header_fls1.xml" ContentType="' + H + '"/></Types>'));
+    return xml.replace(/(<w:sectPr\b[^>]*>)(?![\s\S]*<w:sectPr\b)/, '$1<w:headerReference w:type="default" r:id="rIdFls"/><w:headerReference w:type="first" r:id="rIdFls1"/>')
+      .replace(/w:header="\d+"/, 'w:header="340"').replace(/(<w:docGrid\b)(?![\s\S]*<w:docGrid\b)/, '<w:titlePg/>$1');
   }
 
   A.gerarDocx = function (id, opts) {
