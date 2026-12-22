@@ -48,11 +48,11 @@
   /* Peças comuns a toda apuração administrativa simples */
   function pecasBase(R) {
     var ENC = R.enc || 'ENCARREGADO', INT = R.intRot || 'INTERESSADO', M = {};
-    M.capa = { titulo: 'Capa / autuação', arquivo: 'Capa e autuacao', original: R.orig && R.orig.capa, texto: L('.', '.', '# ' + R.nome.toUpperCase(), '.', '## ' + (R.refCapa || 'PORTARIA Nº {portaria}'), '.', '.',
-      '< **' + INT + '(S):** {interessados_capa}', '< **' + ENC + ':** {encarregado}', '< **AUTORIDADE DELEGANTE:** {autoridade}', '< **ASSUNTO:** {fato}', '.', '.',
+    M.capa = { titulo: 'Capa / autuação', arquivo: 'Capa e autuacao', original: R.orig && R.orig.capa, texto: L.apply(null, ['.', '.', '# ' + R.nome.toUpperCase(), '.', '## ' + (R.refCapa || 'PORTARIA Nº {portaria}'), '.', '.',
+      '< **' + INT + '(S):** {interessados_capa}', '< **' + ENC + ':** {encarregado}', '< **AUTORIDADE DELEGANTE:** {autoridade}', '< **ASSUNTO:** {fato}'].concat(R.semAutuacao ? [] : ['.', '.',
       '# AUTUAÇÃO', '.',
       '> Aos {data_recebimento_dia_ext} dias do mês de {data_recebimento_mes} do ano de {data_recebimento_ano_ext}, nesta cidade de {cidade}, Estado de Minas Gerais, no quartel do {unidade}, autuo a portaria e os documentos que a acompanham, que adiante se veem. Do que, para constar, lavro este termo.',
-      '@ {encarregado_ass} | ' + ENC), orientacao: 'Capa conforme o padrão da Unidade, protegida com contact. A numeração das folhas é cronológica; versos com conteúdo recebem "v".' };
+      '@ {encarregado_ass} | ' + ENC])), orientacao: (R.semAutuacao ? 'No ' + R.sigla + ' não há termo de autuação: só a capa. ' : '') + 'Capa conforme o padrão da Unidade, protegida com contact. A numeração das folhas é cronológica; versos com conteúdo recebem "v".' };
     M.notint = { titulo: 'Notificação do(a) ' + INT.toLowerCase(), arquivo: 'Notificacao do interessado', por: 'interessados', original: R.orig && R.orig.notint, texto: L(
       '# NOTIFICAÇÃO', '.', '< **Referência:** {ref}', '< **Notificado(a):** {p_id}', '.',
       '> Na condição de ' + ENC.toLowerCase() + ' do(a) ' + R.nome + ' instaurado(a) pela {ref}, NOTIFICO Vossa Senhoria a comparecer no dia {p_data_oitiva}, às {p_hora_oitiva}, no(a) {local_oitivas}, a fim de prestar declarações acerca de {fato}, podendo apresentar documentos e indicar testemunhas.',
@@ -140,7 +140,7 @@
     descricao: 'Investigação preliminar para esclarecer autoria e materialidade antes de eventual processo regular (MAPPA arts. 105 a 125).',
     fonte: B + 'rip-relat%C3%B3rio-de-investiga%C3%A7%C3%A3o-preliminar', drive: 'https://drive.google.com/drive/folders/1Geif8QV6tcbqfpejV86O343n7lDyDS1x',
     legislacao: ['MAPPA – arts. 105 a 125 (RIP); arts. 6º e 7º (justificação e absolvição); arts. 531 e 548', 'ICCPM/BM nº 01/2014, art. 78'],
-    rotNumero: 'Despacho de instauração nº', phNumero: '000/2026-RIP/34º BPM', refTxt: 'Despacho nº {portaria}', refCapa: 'DESPACHO Nº {portaria}',
+    semAutuacao: true, rotNumero: 'Despacho de instauração nº', phNumero: '000/2026-RIP/34º BPM', refTxt: 'Despacho nº {portaria}', refCapa: 'DESPACHO Nº {portaria}',
     enc: 'ENCARREGADO', intRot: 'RECLAMANTE', intCap: 'Reclamante / denunciante', reds: true,
     campos: [{ k: 'investigados_txt', rot: 'Militar(es) investigado(s) (nº, posto e nome)', tipo: 'textarea', sec: 'Fato', span: 3 }],
     conclusoes: ['', 'não há indícios de crime militar, transgressão disciplinar, crime comum ou ato de improbidade (arquivamento)', 'há indícios a apurar (remessa à autoridade delegante, sem parecer)'],
