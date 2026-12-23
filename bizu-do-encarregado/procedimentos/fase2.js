@@ -55,7 +55,7 @@
       '@ {encarregado_ass} | ' + ENC])), orientacao: (R.semAutuacao ? 'No ' + R.sigla + ' não há termo de autuação: só a capa. ' : '') + 'Capa conforme o padrão da Unidade, protegida com contact. A numeração das folhas é cronológica; versos com conteúdo recebem "v".' };
     M.notint = { titulo: 'Notificação do(a) ' + INT.toLowerCase(), arquivo: 'Notificacao do interessado', por: 'interessados', original: R.orig && R.orig.notint, texto: L(
       '# NOTIFICAÇÃO', '.', '< **Referência:** {ref}', '< **Notificado(a):** {p_id}', '.',
-      '> Na condição de ' + ENC.toLowerCase() + ' do(a) ' + R.nome + ' instaurado(a) pela {ref}, NOTIFICO Vossa Senhoria a comparecer no dia {p_data_oitiva}, às {p_hora_oitiva}, no(a) {local_oitivas}, a fim de prestar declarações acerca de {fato}, podendo apresentar documentos e indicar testemunhas.',
+      '> Na condição de ' + ENC.toLowerCase() + ' do(a) ' + R.nome + ' instaurado(a) pela {ref}, NOTIFICO Vossa Senhoria a comparecer no dia {p_data_oitiva}, às {p_hora_oitiva}, no(a) {local_oitivas}, a fim de prestar declarações acerca de {fato}, podendo apresentar documentos e indicar testemunhas.', '> Na impossibilidade de comparecimento, o(a) notificado(a) deverá entrar em contato com antecedência, pelo telefone ou e-mail ==contato do encarregado==, para o reagendamento, sob pena de prejuízo ao andamento dos trabalhos.',
       '> Recebi a presente notificação em ____/____/________, às ____h____min.',
       '-> {fecho}', '@ {p_ass} | NOTIFICADO(A)', '@ {encarregado_ass} | ' + ENC) };
     M.declint = { titulo: 'Termo de declarações do(a) ' + INT.toLowerCase(), arquivo: 'Termo de declaracoes do interessado', por: 'interessados', oitiva: true, original: R.orig && R.orig.declint, texto: L(
@@ -150,17 +150,47 @@
     semAutuacao: true, capaEstilo: 'rip', rotNumero: 'Despacho de instauração nº', phNumero: '000/2026-RIP/34º BPM', refTxt: 'Despacho nº {portaria}', refCapa: 'DESPACHO Nº {portaria}',
     enc: 'ENCARREGADO', intRot: 'RECLAMANTE', intCap: 'Reclamante / denunciante', reds: true,
     campos: [{ k: 'investigados_txt', rot: 'Militar(es) investigado(s) (nº, posto e nome)', tipo: 'textarea', sec: 'Fato', span: 3 }],
-    conclusoes: ['', 'não há indícios de crime militar, transgressão disciplinar, crime comum ou ato de improbidade (arquivamento)', 'há indícios a apurar (remessa à autoridade delegante, sem parecer)'],
+    conclusoes: ['', 'arquivamento – fato inexistente ou sem prova da existência (CPPM art. 439, "a", c/c MAPPA art. 7º, I)',
+      'arquivamento – fato atípico (CPPM art. 439, "b", c/c MAPPA art. 7º, II)',
+      'arquivamento – sem prova de que o militar concorreu (CPPM art. 439, "c", c/c MAPPA art. 7º, III)',
+      'arquivamento – legítima defesa (CPPM art. 439, "d", c/c MAPPA art. 6º, III, "c")',
+      'arquivamento – estrito cumprimento do dever legal (CPPM art. 439, "d", c/c MAPPA art. 6º, III, "e")',
+      'arquivamento – estado de necessidade (CPPM art. 439, "d", c/c MAPPA art. 6º, III, "b")',
+      'arquivamento – prova insuficiente (CPPM art. 439, "e", c/c MAPPA art. 7º, VI)',
+      'arquivamento – punibilidade extinta (CPPM art. 439, "f", c/c MAPPA art. 7º, VII)',
+      'não há indícios de crime militar, transgressão disciplinar, crime comum ou ato de improbidade (arquivamento)',
+      'há indícios a apurar (remessa à autoridade delegante, sem parecer)'],
     prazos: [{ rot: 'Conclusão do RIP (15 dias corridos do dia seguinte ao recebimento)', de: 'data_recebimento', dias: 15, prorrog: 10 }],
     orig: { capa: '1i472KBr_IKFEXWXBNqJ3y0EDxTHerM04', notint: '142e_wqW7CZzmzUBIrx8pyok6QCOk91qy', declint: '1AngpuFTP8ewsFURwXf1WlbnnMY8PWYdN', depo: '1oVEDgHk-b6JMPQMSxAq3ZKf_9M2yGA1b', remessa: '1S1XA9rKKUoxi_s3_cefjAM8GjWnMWMye' },
     contexto: function (c, e) {
-      var arq = /^não há/.test(e.dados.conclusao || '');
-      var num = String(e.dados.portaria || '').match(/[\d.]+\/\d{2,4}/); c.portaria_num = num ? num[0] : '';
-      c.cidade_up = String(c.cidade || '').toUpperCase(); c.ano_capa = c.data_recebimento_ano || c.data_doc_ano;
-      c.rip_conclusao = arq ? 'Inexistindo indícios, em tese, de crime militar, transgressão disciplinar, crime comum ou ato de improbidade, concluo pelo arquivamento dos autos, com fundamento em ' + (e.dados.fundamentacao || '==causa de justificação (art. 6º do MAPPA / art. 19 do CEDM) ou de absolvição (art. 7º do MAPPA / art. 439 do CPPM)==') + '.'
+      var cc = e.dados.conclusao || '', arq = /^(não há|arquivamento)/.test(cc);
+      // fórmulas dos relatórios de RIP aceitos (pasta de modelos do 66º BPM): CPPM art. 439 c/c MAPPA arts. 6º e 7º
+      var AL = { a: 'estar provada a inexistência do fato, ou não haver prova da sua existência', b: 'não constituir o fato infração penal', c: 'não existir prova de ter o acusado concorrido para a infração penal',
+        d: 'existir circunstância que exclua a ilicitude do fato ou a culpabilidade ou imputabilidade do agente', e: 'não existir prova suficiente para a condenação', f: 'estar extinta a punibilidade' };
+      var ma = cc.match(/439, "([a-f])", c\/c MAPPA (art\. [67]º, [IVX]+(?:, "[a-f]")?)/), fund = '';
+      if (ma) fund = 'nos termos do art. 439, alínea "' + ma[1] + '", do CPPM (Decreto-Lei n. 1.002/1969) — "' + AL[ma[1]] + '" —, c/c o ' + ma[2].replace(/art\. ([67]º), ([IVX]+)(?:, "([a-f])")?/, function (_, a, i, l) { return 'art. ' + a + ', inciso ' + i + (l ? ', alínea "' + l + '"' : ''); }) + ', do MAPPA (Resolução Conjunta n. 4.220/2012)';
+      else fund = 'com fundamento em ' + (e.dados.fundamentacao || '==causa de justificação (art. 6º do MAPPA / art. 19 do CEDM) ou de absolvição (art. 7º do MAPPA / art. 439 do CPPM)==');
+      c.rip_conclusao = arq ? 'Inexistindo indícios, em tese, de crime militar, transgressão disciplinar, crime comum e/ou atos de improbidade, concluo pelo arquivamento dos autos, ' + fund + '.'
         : 'Diante do exposto, remeto os autos à autoridade delegante para os fins de direito.';
     },
     pecas: {
+      declint: { titulo: 'Termo de declarações do reclamante', arquivo: 'Termo de declaracoes do reclamante', por: 'interessados', oitiva: true, original: '1AngpuFTP8ewsFURwXf1WlbnnMY8PWYdN', texto: L(
+        '# TERMO DE DECLARAÇÕES', '.', '< **Referência:** {ref}', '< **Local:** {local_oitivas}', '< **Data:** {p_data_oitiva}', '< **Responsável:** {encarregado_posto_nome}', '.',
+        '> Aos {p_data_oitiva_dia_ext} dias do mês de {p_data_oitiva_mes} do ano de {p_data_oitiva_ano_ext}, nesta cidade de {cidade}, perante o encarregado, {encarregado_posto_nome}, compareceu {p_qualificacao}, na condição de RECLAMANTE, que não prestou compromisso legal, tendo sido advertido(a) de que dar causa a investigação contra alguém, imputando-lhe fato que sabe ser inocente, pode configurar o crime de denunciação caluniosa (art. 339 do Código Penal).',
+        '> **NARRATIVA LIVRE:** relatou que ==registre, em terceira pessoa, o relato espontâneo do reclamante, sem interrupções nem perguntas==.',
+        '> **INQUIRIDO(A),** respondeu que ==registre as respostas às perguntas de esclarecimento, diretas e não sugestivas==.',
+        '> Nada mais disse, nem lhe foi perguntado, e, para constar, lavrei este termo, que, iniciado às ____h____min, foi encerrado às ____h____min, o qual, depois de lido e achado conforme, vai assinado.',
+        '-> {fecho}', '@ {p_ass} | DECLARANTE', '@ {encarregado_ass} | ENCARREGADO'),
+        orientacao: 'Narrativa livre primeiro (entrevista cognitiva), depois as perguntas para esclarecer. O reclamante não presta compromisso, mas é advertido sobre denunciação caluniosa.' },
+      jdigital: { titulo: 'Despacho de juntada de provas digitais (hash e QR code)', arquivo: 'Juntada de provas digitais', texto: L(
+        '# DESPACHO DE JUNTADA DE PROVAS DIGITAIS', '.', '< **Referência:** {ref}', '< **Assunto:** Juntada e validação de provas digitais', '.',
+        '> 1. **Juntada:** nesta data, foram colacionadas ao presente procedimento as provas digitais extraídas de ==fonte (celular do reclamante, câmera do estabelecimento, servidor...)==, em ==data da extração==, consistentes em ==arquivos de vídeo/foto==, relevantes para a elucidação dos fatos.',
+        '> 2. **Cadeia de custódia:** para garantir a integridade e a autenticidade do material, procedeu-se, sob minha supervisão, à extração e cópia dos arquivos, sendo gerado o respectivo código HASH (SHA-256), conforme termo/folha de mídia às fls. ____.',
+        '> 3. O procedimento assegura a rastreabilidade da prova digital, pois qualquer alteração no arquivo original resulta em código HASH diferente.',
+        '> 4. **Acesso:** o material está armazenado em local seguro e pode ser acessado pelo QR code da folha de mídia (fls. ____).',
+        '> 5. O presente despacho apenas formaliza a inserção das provas digitais nos autos, para os devidos fins.',
+        '-> {fecho}', '@ {encarregado_ass} | ENCARREGADO'),
+        orientacao: 'Use a função “Mídias – hash e QR” do Bizu para gerar a folha de mídia com o HASH e o QR code. No RIP não há termo de juntada; este despacho só formaliza a prova digital.' },
       capa: { titulo: 'Capa dos autos', arquivo: 'Capa dos autos', texto: L('.', '.', '.', '.', '.', '# RIP {portaria_num}', '.', '.', '.', '= **{cidade_up}**', '= **{ano_capa}**'),
         orientacao: 'Capa no estilo da Folha do Passo a Passo: só o número do RIP, a cidade e o ano. Não é obrigatória, não é numerada nem assinada e não leva termo de autuação. A fl. 01 é o despacho de instauração.' },
       quesitos: { titulo: 'Quesitos via Painel Administrativo (militar investigado)', arquivo: 'Quesitos via PA', original: '1gt__wrS1p6B1UF2JPnbjlIFEIIUxvMCq', texto: L(
@@ -169,14 +199,16 @@
         '< 1) ==quesito objetivo==;', '< 2) ==quesito objetivo==;', '< 3) Deseja acrescentar algo sobre os fatos?', '@ {encarregado_ass} | ENCARREGADO'),
         orientacao: 'Junte a mensagem, o relatório de acesso e a resposta. Evite perguntas abertas.' },
       relatorio: { titulo: 'Relatório do RIP', arquivo: 'Relatorio RIP', original: '', texto: L('# RELATÓRIO DE INVESTIGAÇÃO PRELIMINAR – RIP', '.',
-        '< **1. ENCARREGADO DO RIP:**', '| {encarregado_id}, {encarregado_unidade}.',
+        '< **1. ENCARREGADO DO RIP:**', '| 1.1 {encarregado_id}, {encarregado_unidade}.', '| 1.2 Autoridade delegante: {autoridade}.',
         '< **2. OBJETO:**', '| {fato}{#data_fato} Fato ocorrido em {data_fato}{#hora_fato}, por volta das {hora_fato}{/hora_fato}{#local_fato}, em {local_fato}{/local_fato}.{/data_fato} Origem: {origem}.',
         '< **3. DENUNCIANTE / COMUNICANTE / RECLAMANTE:**', '[[interessados_lista]]', '| {i_qualificacao}. ==Síntese da reclamação.==', '[[/interessados_lista]]',
         '< **4. MILITAR INVESTIGADO:**', '| {investigados_txt}. ==Informar se foi ouvido (quesitos via PA, fl. __) e sintetizar.==',
-        '< **5. PROVAS DOCUMENTAIS E OUTRAS:**', '[[diligencias_lista]]', '| {i_t};', '[[/diligencias_lista]]', '[[!diligencias_lista]]', '| ==descrever cada prova e a folha==.', '[[/!diligencias_lista]]',
+        '< **5. PROVAS DOCUMENTAIS E OUTRAS:**', '[[diligencias_lista]]', '| 5.{i_n} {i_t} (fls. ____);', '[[/diligencias_lista]]', '[[!diligencias_lista]]', '| 5.1 ==REDS nº ...== (fls. ____);', '| 5.2 ==Escala de serviço / ERF / imagens com HASH / GPS / laudo...== (fls. ____).', '[[/!diligencias_lista]]',
         '< **6. PROVAS TESTEMUNHAIS:**', '[[testemunhas_lista]]', '| {i_qualificacao}, termo às fls. ____.', '[[/testemunhas_lista]]',
-        '< **7. ANÁLISE DAS PROVAS:**', '| ==Confrontar as provas e fundamentar a existência ou não de indícios de crime militar, transgressão, crime comum ou improbidade.==',
-        '< **8. CONCLUSÃO:**', '| {rip_conclusao}', '-> {fecho}', '@ {encarregado_ass} | ENCARREGADO'),
+        '< **7. ANÁLISE DAS PROVAS:**', '| 7.1 **Dos fatos:** ==confronte a versão do reclamante com cada prova (REDS, imagens, laudos, GPS, escala, quesitos), indicando as folhas.==',
+        '| 7.2 **Da esfera penal:** ==há ou não, em tese, crime militar ou comum? Sem base empírica mínima, não há justa causa (STF, Inq 3847 AgR).==',
+        '| 7.3 **Da esfera disciplinar:** ==a conduta se amolda a alguma transgressão do CEDM? Há causa de justificação (MAPPA art. 6º; CEDM art. 19)?==',
+        '< **8. CONCLUSÃO:**', '| Restou apurado que ==síntese, em uma ou duas frases, do que as provas demonstraram==.', '| {rip_conclusao}', '-> {fecho}', '@ {encarregado_ass} | ENCARREGADO'),
         orientacao: 'Havendo indícios, a conclusão é SOMENTE "remeto os autos à autoridade delegante para os fins de direito": no RIP não há parecer, não se sugere PCD/SAD/IPM e não se cita artigo do CEDM.' }
     },
     fases: function () {
@@ -190,7 +222,8 @@
           { id: 'r04', modelo: 'declint', titulo: 'Termo de declarações do reclamante', quem: 'Encarregado', base: 'MAPPA', erros: ['Colher compromisso do reclamante (ele é advertido sobre falsa acusação, sem compromisso).'] },
           { id: 'r05', modelo: 'quesitos', titulo: 'Quesitos via PA ao militar investigado', quem: 'Encarregado', base: 'MAPPA; CF art. 5º, LXIII', erros: ['Perguntas abertas.'] },
           { id: 'r06', modelo: 'depo', titulo: 'Termo de depoimento de testemunha (1 a 3)', quem: 'Encarregado', base: 'MAPPA', opcional: true },
-          { id: 'r07', titulo: 'Provas materiais e digitais', quem: 'Encarregado', base: 'MAPPA', oque: 'Portal de Serviços: GPS, rádio, auditoria REDS, CFTV, escalas. Juntar na ordem cronológica, antes do relatório, sem termo de juntada. Provas digitais com HASH.' }
+          { id: 'r07', titulo: 'Provas materiais e digitais', quem: 'Encarregado', base: 'MAPPA', oque: 'Portal de Serviços: GPS, rádio, auditoria REDS, CFTV, escalas. Juntar na ordem cronológica, antes do relatório, sem termo de juntada. Provas digitais com HASH.' },
+          { id: 'r07a', modelo: 'jdigital', titulo: 'Despacho de juntada de provas digitais (hash e QR code)', quem: 'Encarregado', base: 'MAPPA; CPP art. 158-A (cadeia de custódia)', opcional: true }
         ]},
         { id: 'final', titulo: 'Relatório e remessa', passos: [
           { id: 'r08', modelo: 'sobrest', titulo: 'Sobrestamento / prorrogação', quem: 'Encarregado', base: 'MAPPA art. 121', opcional: true, oque: 'Prazo de 15 dias corridos, prorrogável por mais 10 (§ 1º); em casos excepcionais, renovação ou sobrestamento autorizados pela autoridade e lançados no sistema de controle, sem ato formal nem publicação (§ 2º). Peça antes do fim do prazo, por ofício ou mensagem institucional (§ 3º).' },
