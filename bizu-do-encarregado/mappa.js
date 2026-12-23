@@ -1,7 +1,7 @@
 /* Bizu do Encarregado – pesquisa no MAPPA anotado.
    Usa o texto do MAPPA anotado publicado no pacote do acervo da Doutrina Operacional (data/pacote-bizu.json, documento d076),
    o mesmo que as Dúvidas já carregam. Pesquisa por artigo ("art. 72", "72-A") ou por palavras, sem acentos e sem IA.
-   Desenvolvido por Arêdes, Asp 26. */
+   */
 (function () {
   'use strict';
   var A = window.APF, $ = A.$, esc = A.esc;

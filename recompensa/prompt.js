@@ -1,5 +1,5 @@
 /* PROPOSTA DE RECOMPENSA – 34º BPM · prompt da IA
-   Desenvolvido por Arêdes, Asp 26.
+  
    Base normativa: Lei 14.310/2002 (CEDM), Decreto 42.843/2002 (concessão de recompensas e CEDMU)
    e MAPPA (Resolução Conjunta 4.220/2012), Capítulo XIII – Da concessão de recompensas, com a
    "Tabela de referência para a concessão de recompensas" e os modelos referenciais 87 a 92.

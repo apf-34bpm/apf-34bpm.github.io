@@ -2,7 +2,7 @@
 
 Assistente do encarregado de **procedimentos administrativos e de Polícia Judiciária Militar** da PMMG. O militar escolhe o procedimento e o site conduz do recebimento à remessa: roteiro, prazos, conferência e **todas as peças preenchidas** sobre a folha-modelo do 34º BPM, com pré-visualização editável, Word/Google Docs e **assistente de IA gratuito e opcional**.
 
-Desenvolvido por **Arêdes, Asp 26**. Conteúdo de orientação e modelos de referência: [Bizu do Encarregado](https://www.bizudoencarregado.com.br/in%C3%ADcio). Base de código: Sistema APF – 34º BPM.
+Conteúdo de orientação e modelos de referência: [Bizu do Encarregado](https://www.bizudoencarregado.com.br/in%C3%ADcio). Base de código: Sistema APF – 34º BPM.
 
 > Ferramenta de apoio. **Não substitui** o MAPPA, o CEDM, o CPPM, o MAGEF nem os manuais oficiais. Valide sempre com o NJD da Unidade.
 

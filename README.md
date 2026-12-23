@@ -2,7 +2,7 @@
 
 Assistente do escrivão de **Auto de Prisão em Flagrante (APF)** da PMMG: roteiro, prazos, conferência final e **todas as peças dos fluxos RATIFICADOR e NÃO RATIFICADOR**, redigidas sobre a folha-modelo oficial com cabeçalho. Tem pré-visualização com edição direta, assistente de IA **gratuito e opcional**, gravação e transcrição das oitivas, e abertura no Word ou no Google Docs.
 
-Desenvolvido por **Arêdes, Asp 26**. Inspirado no [Sistema APF – PMMG](https://github.com/apf-pmmg/Sistema-APF-PMMG), de onde vieram o conteúdo de orientação do roteiro e os modelos das peças do ratificador, do IPM e das peças eventuais.
+Inspirado no [Sistema APF – PMMG](https://github.com/apf-pmmg/Sistema-APF-PMMG), de onde vieram o conteúdo de orientação do roteiro e os modelos das peças do ratificador, do IPM e das peças eventuais.
 
 > Ferramenta de apoio. **Não substitui** o CPPM, a ICC 02/2014 nem o Manual de PJM (BEPM nº 09/2024). Valide sempre com o NJD da Unidade.
 

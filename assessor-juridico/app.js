@@ -1,5 +1,5 @@
 /* ASSESSOR JURÍDICO – 34º BPM · aplicação
-   Desenvolvido por Arêdes, Asp 26. Depende de: ferramentas.js (F34), busca.js (BUSCA), prompt.js (ASSESSOR)
+   Depende de: ferramentas.js (F34), busca.js (BUSCA), prompt.js (ASSESSOR)
    e das funções de IA declaradas na página (pedirIA, lerJSON). */
 (function () {
   'use strict';

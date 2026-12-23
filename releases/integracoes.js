@@ -1,7 +1,7 @@
 /* Gerador de Releases 34º BPM – integrações com as outras ferramentas.
    🎖️ Propor recompensa: leva a ocorrência do release para a Proposta de Recompensa.
    No mesmo endereço (apf-34bpm.github.io) vai direto; fora dele (artefato do Claude), copia o texto para colar.
-   Usa as funções da página publicadas em window.__R34. Desenvolvido por Arêdes, Asp 26. */
+   Usa as funções da página publicadas em window.__R34. */
 (function () {
   'use strict';
   var R = window.__R34; if (!R) return;

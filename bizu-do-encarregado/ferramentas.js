@@ -1,5 +1,5 @@
 /* Ferramentas 34º BPM – peças comuns de interface (Bizu do Encarregado, Sistema APF, Doutrina Operacional)
-   Desenvolvido por Arêdes, Asp 26.
+  
    - seletor de ferramentas no cabeçalho  ([data-f34-ferramentas])
    - barra de navegação inferior no celular  (F34.barra(itens))
    - folha "Mais" que sobe de baixo          (F34.folha(titulo, itens))
@@ -47,8 +47,7 @@
   // ---------------------------------------------------------------- seletor de ferramentas
   F.abrirFerramentas = function () {
     var atual = document.documentElement.getAttribute('data-f34') || '';
-    F.folha('Ferramentas do 34º BPM', F.FERRAMENTAS.map(function (f) { return { ic: f.ic, nome: f.nome, desc: f.desc, url: f.url, ativo: f.id === atual }; }),
-      'Desenvolvido por <b>Arêdes, Asp 26</b>');
+    F.folha('Ferramentas do 34º BPM', F.FERRAMENTAS.map(function (f) { return { ic: f.ic, nome: f.nome, desc: f.desc, url: f.url, ativo: f.id === atual }; }));
   };
   document.addEventListener('click', function (e) {
     var b = e.target.closest('[data-f34-ferramentas]'); if (b) { e.preventDefault(); F.abrirFerramentas(); }

@@ -1,5 +1,5 @@
 /* Ferramentas 34º BPM – leitor de documentos (PDF com texto, PDF escaneado/"foto", imagens, DOCX, TXT)
-   Desenvolvido por Arêdes, Asp 26.
+  
    - PDF com texto: extrai o texto (pdf.js).
    - PDF escaneado (sem texto, como o REDS impresso e digitalizado): transforma cada página em imagem;
      com ocr:true, lê o texto das páginas no próprio aparelho (Tesseract, português), sem enviar nada.

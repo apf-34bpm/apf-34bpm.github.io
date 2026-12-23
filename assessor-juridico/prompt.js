@@ -1,5 +1,5 @@
 /* ASSESSOR JURÍDICO – 34º BPM · prompts da IA
-   Desenvolvido por Arêdes, Asp 26.
+  
    Base: Código Penal, Código Penal Militar, leis penais especiais (Planalto) e, quando carregada no aparelho,
    a DIAO e as anotações do CP/CPM. A IA ajuda a qualificar; a decisão é do policial e da autoridade competente. */
 (function () {
