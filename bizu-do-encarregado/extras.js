@@ -596,4 +596,28 @@
     if (t.dataset.auRot) autos.itens[+t.dataset.auRot].rot = t.value;
     else if (t.dataset.md) midias[+t.dataset.md][t.dataset.k] = t.value;
   });
+
+  /* ===================================================== Jurisprudência para soluções (consulta) */
+  A.abrirJuris = function () {
+    A.abrirJanela('<h2>📚 Jurisprudência e doutrina para soluções</h2><p class="muted">Compilação usada em soluções de RIP, IPM e LI: temas gerais (excludentes, busca, domicílio, palavra da vítima, justa causa…) e hipóteses de cada crime do CPM e da legislação comum. O “Concluir com a IA” já usa os temas que combinam com o caso.</p>' +
+      '<input id="jz-q" type="search" placeholder="Pesquisar: legítima defesa, abandono de posto, art. 223, algemas…" style="width:100%"><div id="jz-lista" class="jz-lista"></div><div id="jz-txt" class="jz-txt" hidden></div>');
+    var q = document.getElementById('jz-q'), lista = document.getElementById('jz-lista'), caixa = document.getElementById('jz-txt'), esc = A.escapar || function (x) { return String(x).replace(/[&<>]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]; }); };
+    lista.innerHTML = '<p class="muted">Carregando…</p>';
+    A.carregarJuris().then(function (J) {
+      function norm(x) { return String(x || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
+      function pinta() {
+        var t = norm(q.value).trim(), ws = t.split(/\s+/), it = J.temas.filter(function (x) { return !t || ws.every(function (w) { return norm(x.titulo + ' ' + x.t).indexOf(w) >= 0; }); });
+        if (t) it.sort(function (a, b) { var na = ws.filter(function (w) { return norm(a.titulo).indexOf(w) >= 0; }).length, nb = ws.filter(function (w) { return norm(b.titulo).indexOf(w) >= 0; }).length; return nb - na; });
+        lista.innerHTML = it.length ? it.map(function (x, i) { return '<button class="btn sec jz-item" data-jz="' + J.temas.indexOf(x) + '">' + esc(x.titulo) + '</button>'; }).join('') : '<p class="muted">Nada encontrado.</p>';
+      }
+      q.oninput = pinta; pinta();
+      lista.onclick = function (ev) {
+        var b = ev.target.closest('[data-jz]'); if (!b) return; var x = J.temas[+b.dataset.jz];
+        caixa.hidden = false; caixa.innerHTML = '<h3>' + esc(x.titulo) + '</h3><div class="acoes-linha"><button class="btn" id="jz-copiar">Copiar texto</button></div><div class="jz-corpo">' + esc(x.t).replace(/\n/g, '<br><br>') + '</div>';
+        document.getElementById('jz-copiar').onclick = function () { navigator.clipboard.writeText(x.titulo + '\n\n' + x.t).then(function () { A.toast('Texto copiado.'); }); };
+        caixa.scrollIntoView({ behavior: 'smooth' });
+      };
+    });
+  };
+  document.addEventListener('click', function (ev) { if (ev.target.closest('#abrir-juris')) A.abrirJuris(); });
 })();

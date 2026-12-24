@@ -189,3 +189,5 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--dourado); o
 .imp-linha { display: flex; gap: 6px; align-items: flex-start; }
 .imp-linha .imp-item { flex: 1; min-width: 0; }
 .imp-linha .imp-marca { margin-top: 12px; }
+
+.jz-lista{display:flex;flex-direction:column;gap:6px;max-height:40vh;overflow:auto;margin:10px 0}.jz-item{text-align:left;white-space:normal}.jz-txt{border-top:1px solid var(--linha,#ccc);padding-top:10px}.jz-corpo{max-height:50vh;overflow:auto;font-size:.95em;line-height:1.45}

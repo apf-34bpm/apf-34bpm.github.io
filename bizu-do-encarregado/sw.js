@@ -1,9 +1,9 @@
 /* Service worker: guarda SOMENTE os arquivos do site para funcionar sem internet.
    Nunca guarda dados dos procedimentos nem peças geradas (elas são criadas na memória do navegador). */
-var CACHE = 'bizu34-v49';
+var CACHE = 'bizu34-v50';
 var ARQUIVOS = ['./', 'index.html', 'manifest.webmanifest', 'estilo.css', 'bizu.css', 'ferramentas.css', 'tema34.css', 'ferramentas.js',
   'fonts/rawline-latin-400-normal.woff2', 'fonts/rawline-latin-600-normal.woff2', 'fonts/rawline-latin-700-normal.woff2', 'fonts/rawline-latin-800-normal.woff2', 'fonts/rawline-latin-900-normal.woff2', 'fonts/teko-latin-600-normal.woff2', 'fonts/teko-latin-700-normal.woff2',
-  'config.js', 'unidades.js', 'folha.js', 'capa_rip.js', 'fundamentos.js', 'core.js',
+  'config.js', 'unidades.js', 'folha.js', 'capa_rip.js', 'jurisprudencia.json', 'fundamentos.js', 'core.js',
   'procedimentos/disciplinar.js', 'procedimentos/pav.js', 'procedimentos/li_ipm.js', 'procedimentos/anexos.js', 'procedimentos/fase2.js', 'procedimentos/fase3.js', 'procedimentos/complementos.js', 'folhear.js',
   'docx.js', 'ia.js', 'previa.js', 'recursos.js', 'importar.js', 'extras.js', 'certidoes.js', 'pdf-lib.min.js', 'qr.js', 'audio.js', 'transcrever-worker.js', 'google.js', 'assistente.js', 'duvidas.js', 'mappa.js', 'app.js',
   'pizzip.min.js', 'qrcode.js', 'jsQR.js', 'pdf.min.js', 'pdf.worker.min.js',

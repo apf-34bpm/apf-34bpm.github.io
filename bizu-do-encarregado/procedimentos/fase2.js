@@ -214,7 +214,7 @@
     fases: function () {
       return [
         { id: 'inst', titulo: 'Instauração', passos: [
-          { id: 'r01', titulo: 'Recebimento do despacho', quem: 'Encarregado', base: 'MAPPA art. 105', oque: 'Anote a data: o prazo começa no dia seguinte. Não há termo de autuação; a numeração pode começar no despacho.' },
+          { id: 'r01', titulo: 'Recebimento do despacho', quem: 'Encarregado', base: 'MAPPA art. 105', oque: 'Anote a data: o prazo começa no dia seguinte. Não há termo de autuação; a numeração pode começar no despacho.', erros: ['RIP sobre fato que, em tese, é crime (agressão, abuso de autoridade, ameaça, dano, disparo…) sem comunicação ao juízo militar: pela tese do STF (ADIs 2.943, 3.309 e 3.318), a instauração e o encerramento devem ser comunicados ao juízo, as prorrogações dependem de autorização judicial e o arquivamento passa pelo controle judicial (ofício da 5ª AJME/TJMMG de 02/12/2026). Confirme com o NJD como sua Unidade faz essa comunicação.'] },
           { id: 'r02', modelo: 'capa', titulo: 'Capa', quem: 'Encarregado', base: 'MAPPA', oque: 'A capa não é obrigatória, não é numerada nem assinada e não leva termo de autuação. A fl. 01 é o despacho de instauração.', erros: ['Tratar a capa como obrigatória com autuação, como na SAD.'] }
         ]},
         { id: 'instr', titulo: 'Coleta de provas', passos: [

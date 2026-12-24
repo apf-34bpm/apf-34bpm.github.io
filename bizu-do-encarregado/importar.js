@@ -414,6 +414,7 @@
     'CPPM, art. 439 (causas de absolvição, usadas também como fundamento do arquivamento de RIP): a) estar provada a inexistência do fato, ou não haver prova da sua existência; b) não constituir o fato infração penal; c) não existir prova de ter o acusado concorrido para a infração penal; d) existir circunstância que exclua a ilicitude do fato ou a culpabilidade ou imputabilidade do agente; e) não existir prova suficiente para a condenação; f) estar extinta a punibilidade.',
     'MAPPA, art. 6º (causas de justificação): I – motivo de força maior ou caso fortuito, plenamente comprovado; II – evitar mal maior, dano ao serviço ou à ordem pública; III – fato cometido: a) em ação meritória; b) em estado de necessidade; c) em legítima defesa própria ou de outrem; d) em obediência a ordem superior não manifestamente ilegal; e) no estrito cumprimento do dever legal; f) sob coação irresistível. MAPPA, art. 7º (causas de absolvição): I – provada a inexistência do fato ou não haver prova da sua existência; II – não constituir o fato transgressão disciplinar; III – não existir prova de ter o acusado concorrido para a transgressão; IV – estar provado que não concorreu; V – circunstância que exclua a ilicitude, a culpabilidade ou a imputabilidade; VI – não existir prova suficiente para o enquadramento disciplinar; VII – extinta a punibilidade.',
     'JURISPRUDÊNCIA (citada em relatórios de RIP aceitos): STF, Inq 3847 AgR, Rel. Min. Dias Toffoli, Primeira Turma, julgado em 07/04/2015 – sem elementos indiciários mínimos de autoria e materialidade, não há justa causa para instaurar procedimento investigativo.',
+    'ORIENTAÇÕES DA CORREGEDORIA E DA JUSTIÇA MILITAR: interrogatório do imputado, como regra, ao final da instrução, antes da vista para defesa final, com justificativa no relatório (Ofício Circular nº 1067.1.1/2023-CPM; CPP art. 400 aplicado ao IPM, STF HC 127.900); invocado o silêncio total, o termo de interrogatório é encerrado de imediato, sem prosseguir com perguntas, e no silêncio parcial só se consignam as perguntas da defesa (Ofício Circular nº 671.1.1/2023-CPM; Lei 13.869/19, art. 15, parágrafo único, I); crianças e adolescentes vítimas ou testemunhas de violência não devem ser ouvidos, buscando-se outros meios de prova, e no IPM, sendo imprescindível, por depoimento especial mediante representação ao juízo (Lei 13.431/17, arts. 11 e 12; Ofício Circular nº 945.1.1/2023-CPM); reconhecimento de pessoas é ato irrepetível, preferencialmente por alinhamento presencial, com entrevista prévia, instruções, registro da resposta e do grau de convencimento (CPP art. 226); declaração de ação legítima: EMEMG (Lei 5.301/69), art. 203, § 4º, regulamentado pela Resolução Conjunta nº 4.338/2014; RIP que apure fato que, em tese, configure crime deve ter instauração e encerramento comunicados ao juízo militar, com prorrogações autorizadas judicialmente e arquivamento submetido ao controle judicial (STF, ADIs 2.943, 3.309 e 3.318, julgadas em 02/05/2024; Ofício da 5ª AJME/TJMMG de 02/12/2026).',
     'MÉTODOS DE ANÁLISE: conceito analítico tripartido de crime (fato típico – conduta, resultado, nexo causal e tipicidade; ilicitude; culpabilidade – imputabilidade, potencial consciência da ilicitude e exigibilidade de conduta diversa); Heptâmetro de Quintiliano (quis, quid, ubi, quibus auxiliis, cur, quomodo, quando) para sistematizar as circunstâncias.',
     'DOUTRINA (cite apenas o conceito e o autor/obra, sem número de página): atributos do ato administrativo – presunção de legitimidade e veracidade, imperatividade e autoexecutoriedade (Hely Lopes Meirelles, Direito Administrativo Brasileiro; Maria Sylvia Zanella Di Pietro, Direito Administrativo); poder de polícia limitado pela proporcionalidade e pela razoabilidade (Celso Antônio Bandeira de Mello, Curso de Direito Administrativo); uso diferenciado (progressivo) da força – a resposta do agente deve ser proporcional ao nível de resistência ou ameaça encontrado; busca da verdade real e livre convencimento motivado; a dúvida razoável favorece o investigado (in dubio pro reo).'
   ].join('\n- ');
@@ -431,9 +432,32 @@
     'ESTILO DO RELATÓRIO DE RIP (aprendido de relatórios de RIP aceitos): itens 1 a 8 do modelo do MAPPA (1. Encarregado, com 1.1 identificação e 1.2 autoridade delegante; 2. Objeto; 3. Denunciante/reclamante, com qualificação e síntese da reclamação; 4. Militar investigado; 5. Provas documentais numeradas, cada uma com "(fls. ____)"; 6. Provas testemunhais, com dia, hora e local; 7. Análise das provas, dividida em subtítulos – dos fatos, da esfera penal, da esfera disciplinar – confrontando cada prova com a versão do reclamante; 8. Conclusão). Na conclusão de arquivamento, comece com "Restou apurado que…" (uma ou duas frases) e use a fórmula: "Inexistindo indícios, em tese, de crime militar, transgressão disciplinar, crime comum e/ou atos de improbidade, concluo pelo arquivamento dos autos, nos termos do art. 439, alínea "x", do CPPM (Decreto-Lei n. 1.002/1969) — "texto da alínea" —, c/c o art. 6º ou 7º, inciso, do MAPPA (Resolução Conjunta n. 4.220/2012)." Correspondência: fato inexistente – 439 "a" c/c 7º, I; fato atípico – 439 "b" c/c 7º, II; sem prova de autoria – 439 "c" c/c 7º, III; legítima defesa, estrito cumprimento do dever legal ou estado de necessidade – 439 "d" c/c 6º, III, "c", "e" ou "b"; prova insuficiente (ex.: reclamante notificado não compareceu, laudo sem lesões) – 439 "e" c/c 7º, VI. Havendo indícios, a conclusão é SOMENTE "remeto os autos à autoridade delegante para os fins de direito", sem parecer.',
     'REVISÃO FINAL (antes de responder): todos os documentos foram considerados? Cada alegação foi enfrentada? A conclusão decorre da análise e corresponde ao desfecho? Há algum fato, norma ou autor que não esteja nos autos ou na base? Se houver, retire.'
   ].join('\n');
+  /* Compilação de jurisprudência e doutrina usada em soluções aceitas (RIP/IPM/LI): os temas que combinam com o caso vão para a IA. */
+  var JURIS = null, jurisTxt = '';
+  A.carregarJuris = function () { if (JURIS) return Promise.resolve(JURIS); return fetch('jurisprudencia.json').then(function (r) { return r.json(); }).then(function (j) { return (JURIS = j); }).catch(function () { return (JURIS = { temas: [] }); }); };
+  function normJ(x) { return String(x || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
+  A.escolherJuris = function (texto, n) {
+    if (!JURIS) return [];
+    var q = normJ(texto), freq = {}, rad = function (w) { return w.slice(0, 6); };
+    var GEN = {}; ['hipote', 'milita', 'polici', 'pessoa', 'qualqu', 'crime', 'crimes', 'direit', 'princi', 'caract', 'config', 'instau', 'proced', 'elemen', 'necess', 'aplica', 'codigo', 'penal'].forEach(function (g) { GEN[g] = 1; });
+    (q.match(/[a-z0-9]{5,}/g) || []).forEach(function (w) { w = rad(w); freq[w] = (freq[w] || 0) + 1; });
+    return JURIS.temas.map(function (t) {
+      var tit = normJ(t.titulo), sc = 0, vistos = {};
+      (tit.match(/[a-z0-9]{5,}/g) || []).forEach(function (w) { w = rad(w); if (!GEN[w] && !vistos[w] && freq[w]) { vistos[w] = 1; sc += 4 + Math.min(freq[w], 4); } });
+      (tit.match(/art\. ?\d+(-a)?/g) || []).forEach(function (a) { if (q.indexOf(a.replace(' ', '')) >= 0 || q.indexOf(a) >= 0) sc += 8; });
+      return { t: t, s: sc };
+    }).filter(function (x) { return x.s >= 5; }).sort(function (a, b) { return b.s - a.s; }).slice(0, n || 4).map(function (x) { return x.t; });
+  };
+  function prepararJuris(texto) {
+    return A.carregarJuris().then(function () {
+      var ts = A.escolherJuris(texto, 4);
+      jurisTxt = ts.length ? '\nJURISPRUDÊNCIA E DOUTRINA DO NJD (compilação usada em soluções de RIP/IPM/LI aceitas; use só o que se aplicar ao caso e cite exatamente como está, sem inventar outros julgados):\n' +
+        ts.map(function (t) { return '### ' + t.titulo + '\n' + t.t.slice(0, 3200); }).join('\n\n') : '';
+    });
+  }
   function regrasFinal() {
     var prof = !$('#cc-prof') || $('#cc-prof').checked;
-    return REGRAS_FINAL + '\n' + (prof ? 'NÍVEL: fundamentação APROFUNDADA – desenvolva a análise de cada ponto com base legal e doutrinária.\nBASE JURÍDICA:\n- ' + BASE_JUR : 'NÍVEL: fundamentação OBJETIVA – análise direta, citando a base legal essencial.\nBASE JURÍDICA:\n- ' + BASE_JUR) + '\n' + FORMATO;
+    return REGRAS_FINAL + jurisTxt + '\n' + (prof ? 'NÍVEL: fundamentação APROFUNDADA – desenvolva a análise de cada ponto com base legal e doutrinária.\nBASE JURÍDICA:\n- ' + BASE_JUR : 'NÍVEL: fundamentação OBJETIVA – análise direta, citando a base legal essencial.\nBASE JURÍDICA:\n- ' + BASE_JUR) + '\n' + FORMATO;
   }
   var conc = null;   // material já lido: { chave, docs, desc, avisos }
 
@@ -707,6 +731,8 @@
     var b = $('#cc-gerar'); b.disabled = true; $('#imp-res').innerHTML = '';
     aplicarDesfechoNoForm();
     lerMaterial().then(function (m) {
+      return prepararJuris([montarAutos(m), $('#cc-pontos').value, desfechoEscolhido(), A.proc().nome].join(' ')).then(function () { return m; });
+    }).then(function (m) {
       var mapa = A.pref.anonimizar ? A.mapaAnonimizacao() : [], autos = montarAutos(m);
       estado = { linhas: linhasDe(m.docs || ''), texto: '', dest: 'auto', mapa: mapa, resultados: [], dados: {}, obs: m.avisos.join(' ') };
       if (A.pref.ia === 'copiar') {
