@@ -5,7 +5,7 @@
   'use strict';
   const A = window.ASSESSOR, B = window.BUSCA;
   const LSK = 'assessor34-', LS = { get: (k, d) => { try { const v = localStorage.getItem(LSK + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set: (k, v) => { try { localStorage.setItem(LSK + k, JSON.stringify(v)); } catch (e) {} } };
-  let BASE = null, NOV = null, DIAO = null, PAC = null, IDX = {}, MAPA = {}, ultimo = null, conversa = [];
+  let BASE = null, NOV = null, DIAO = null, PAC = null, IDX = {}, MAPA = {}, ultimo = null, conversa = [], JUR = null;
   const autorTxt = { '': '', adolescente: 'O autor é adolescente (12 a 17 anos).', 'pm-servico': 'O autor é POLICIAL MILITAR DA ATIVA, EM SERVIÇO (ou atuando em razão da função).', 'pm-folga': 'O autor é POLICIAL MILITAR DA ATIVA, DE FOLGA (verificar as demais hipóteses do art. 9º, II, do CPM).' };
   let autor = '';
 
@@ -43,6 +43,7 @@
     indexar();
     try { DIAO = await fetch('base/diao.json').then(r => r.json()); indexar(); } catch (e) { DIAO = null; }
     try { NOV = await fetch('base/novidades.json', { cache: 'no-cache' }).then(r => r.json()); } catch (e) { NOV = null; }
+    try { JUR = await fetch('base/jurisprudencia.json').then(r => r.json()); IDX.jur = new B.Indice(JUR.temas, [['titulo', 6], ['t', 1]]); } catch (e) { JUR = null; }
     pintaNov();
   }
   function pintaNov() {
@@ -98,7 +99,8 @@
     let geral = [];
     if (IDX.geral) { geral = IDX.geral.buscar(q + (militar ? ' crime militar policia judiciaria militar competencia justica militar' : ''), militar ? 3 : 1).map(x => x.t.slice(0, 1600)); }
     const extra = IDX.extra ? IDX.extra.buscar(q, 4).map(x => ({ id: x.src + ' p. ' + x.p, t: x.t.slice(0, 1200) })) : [];
-    const notas = leis.slice(0, 6).filter(x => IDX.notas[x.id]).map(x => ({ id: x.id, t: IDX.notas[x.id].slice(0, 900) })).concat(extra);
+    const jur = IDX.jur ? IDX.jur.buscar(q + (militar ? ' militar' : ''), 2).map(x => ({ id: 'Jurisprudência e doutrina – ' + x.titulo, t: x.t.slice(0, 1600) })) : [];
+    const notas = leis.slice(0, 6).filter(x => IDX.notas[x.id]).map(x => ({ id: x.id, t: IDX.notas[x.id].slice(0, 900) })).concat(extra, jur);
     const indice = BASE.cp.concat(BASE.cpm).filter(x => x.r).map(x => x.id + ' ' + x.r).join('; ') + '\nLeis especiais: ' + BASE.esp.map(x => x.lei.replace(/ \(.*\)/, '') + ' ' + x.art + ' ' + x.nome).join('; ');
     const novidades = NOV && NOV.itens ? NOV.itens.map(x => x.lei + ': ' + x.resumo) : [];
     return { leis: leis.map(x => ({ id: x.id, r: x.r, t: x.t.slice(0, 2600), resumo: x.resumo })), esp, diao, geral, notas, indice, novidades };
