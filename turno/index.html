@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="pt-BR" data-f34="turno">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Gestão do Turno – 34º BPM</title>
+<meta name="description" content="Painel do CPU, SUBCPU e Fiscal do 34º BPM: escala do SISP, viaturas, ocorrências, anúncio, chamadas, mapa dos setores e releases. Os dados ficam só no aparelho.">
+<meta name="theme-color" content="#2A2828">
+<link rel="icon" href="../favicon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="../icon-192.png">
+<link rel="stylesheet" href="../ferramentas.css">
+<link rel="stylesheet" href="turno.css">
+</head>
+<body>
+<header>
+  <div class="marca">
+    <img src="../brasao_34bpm.png" alt="Brasão do 34º BPM" width="44" height="49">
+    <div class="tit"><h1>Gestão do <span>Turno</span></h1><small id="data">34º BPM</small></div>
+    <span class="relogio" id="relogio">--:--</span>
+    <div class="topo">
+      <button class="btn" id="b-voz" type="button" title="Falar ocorrência" aria-label="Falar ocorrência">🎤</button>
+      <button class="btn" id="b-busca" type="button" title="Pesquisar" aria-label="Pesquisar">🔍</button>
+      <button class="btn pri" id="b-oc" type="button">+ Ocorrência</button>
+      <button class="btn" id="b-imp" type="button">Importar escala</button>
+      <button class="f34-btn-ferr" data-f34-ferramentas type="button" title="Outras ferramentas do 34º BPM"><span class="f34-grade"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="bt-txt">Ferramentas</span></button>
+    </div>
+  </div>
+  <nav class="abas" id="abas" role="tablist" aria-label="Seções"></nav>
+</header>
+<main id="main"><p class="hint">Carregando…</p></main>
+<footer>Gestão do Turno – 34º BPM. Os dados (escala, presenças, ocorrências, telefones) ficam só neste aparelho; nada é enviado a servidor. Controle pessoal: não substitui REDS, SISP nem o livro de serviço.</footer>
+<input type="file" id="f-pdf" accept="application/pdf,.pdf" multiple hidden>
+<div class="alerta" id="alerta" role="alert" hidden><span></span><button class="btn xs" type="button" data-act="alerta-ok">Ciente</button></div>
+<div class="ov" id="ov" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
+<script src="../pdf.min.js"></script>
+<script src="../ferramentas.js"></script>
+<script src="territorio.js"></script>
+<script src="geo.js"></script>
+<script src="escala.js"></script>
+<script src="app.js"></script>
+<script src="rel.js"></script>
+<script src="ui.js"></script>
+<script src="forms.js"></script>
+<script>
+if (window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc = '../pdf.worker.min.js';
+if ('serviceWorker' in navigator && location.protocol === 'https:') {
+  var tinha = !!navigator.serviceWorker.controller, rec = false;
+  navigator.serviceWorker.addEventListener('controllerchange', function () { if (tinha && !rec) { rec = true; location.reload(); } });
+  navigator.serviceWorker.register('sw.js').then(function (r) { r.update(); }).catch(function () {});
+}
+</script>
+</body>
+</html>

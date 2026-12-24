@@ -14,6 +14,7 @@
     { id: 'releases', ic: '📣', nome: 'Gerador de Releases', desc: 'Releases de ocorrências, TCO, turno, artes e vídeos', url: 'https://apf-34bpm.github.io/releases/' },
     { id: 'recompensa', ic: '🎖️', nome: 'Proposta de Recompensa', desc: 'Recompensa cabível por militar, quesitos do MAPPA e proposta pronta', url: 'https://apf-34bpm.github.io/recompensa/' },
     { id: 'assessor', ic: '📜', nome: 'Assessor Jurídico', desc: 'Qualifica o fato: tipificação, artigo e justificativa (CP, CPM, leis especiais, DIAO)', url: 'https://apf-34bpm.github.io/assessor-juridico/' },
+    { id: 'turno', ic: '🚓', nome: 'Gestão do Turno', desc: 'Viaturas, ocorrências, anúncio, chamadas, mapa dos setores e releases do turno', url: 'https://apf-34bpm.github.io/turno/' },
     { id: 'portal', ic: '🏠', nome: 'Página do 34º BPM', desc: 'Todas as ferramentas do serviço', url: 'https://34bpm.carrd.co/' }
   ];
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
