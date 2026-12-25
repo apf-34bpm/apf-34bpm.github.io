@@ -8,7 +8,7 @@
   function bytes(b64) { var bin = atob(b64), u = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u; }
   function x(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
 
-  /* ---------- Assinaturas no padrão do 34º BPM (sem linha; "NOME COMPLETO, POSTO PM" e a função em negrito e caixa alta).
+  /* ---------- Assinaturas no padrão do 34º BPM (linha; "NOME COMPLETO, POSTO PM" e a função em negrito e caixa alta).
      Converte o bloco antigo (linha ____ / posto e nome / função) em qualquer peça, nova ou já editada. */
   var RE_POSTO = /^(Cel|Ten Cel|Maj|Cap|1º Ten|2º Ten|Asp Of|Sub ?Ten|Subten|1º Sgt|2º Sgt|3º Sgt|Cb|Sd(?: 1ª Cl| 2ª Cl)?)\s+PM\s+(.+)$/i;
   function txtP(p) { return (p && p.s || []).map(function (s) { return s.t; }).join(''); }
@@ -26,6 +26,7 @@
       if (/^_{10,}$/.test(t) && p.a === 'c' && pars[i + 1] && pars[i + 1].a === 'c') {
         var nome = pars[i + 1], tn = txtP(nome).trim(), vazio = nome.s.every(function (s) { return s.vazio || !s.t.trim(); });
         var hl = nome.s.some(function (s) { return s.hl; });
+        out.push(Object.assign({}, p, { assinl: 1 }));   // linha para a assinatura
         out.push(Object.assign({}, nome, { assin: 1, s: vazio ? nome.s.map(function (s) { return Object.assign({}, s, { b: true }); }) : [{ t: A.assinaturaTexto(tn), b: true, hl: hl }] }));
         var f = pars[i + 2], tf = txtP(f).trim();
         if (f && f.a === 'c' && tf && !/^_{10,}$/.test(tf) && tf.length < 120) { out.push(Object.assign({}, f, { assinf: 1, s: f.s.map(function (s) { return Object.assign({}, s, { t: caixa(s.t), b: true }); }) })); i += 2; }
@@ -51,10 +52,10 @@
   function par(p, opts) {
     var jc = { c: 'center', j: 'both', r: 'right', l: 'left' }[p.a] || 'left';
     var txt = A.textoPar(p), vazioLinha = !txt.trim();
-    var antes = p.assin ? 840 : 0, depois = p.assin ? 0 : p.assinf ? 240 : p.t ? 240 : vazioLinha ? 0 : 120;
+    var antes = p.assinl ? 720 : 0, depois = p.assinl || p.assin ? 0 : p.assinf ? 240 : p.t ? 240 : vazioLinha ? 0 : 120;
     var ppr = '<w:spacing w:before="' + antes + '" w:after="' + depois + '" w:line="276" w:lineRule="auto"/>' +
       (p.i ? '<w:ind w:firstLine="709"/>' : '<w:ind w:left="0" w:right="0" w:firstLine="0"/>') +
-      (p.assin || p.t ? '<w:keepNext/>' : '') + (p.assin || p.assinf ? '<w:keepLines/>' : '') + '<w:jc w:val="' + jc + '"/>';
+      (p.assinl || p.assin || p.t ? '<w:keepNext/>' : '') + (p.assin || p.assinf ? '<w:keepLines/>' : '') + '<w:jc w:val="' + jc + '"/>';
     return '<w:p><w:pPr>' + ppr + '</w:pPr>' + p.s.map(function (s) { return run(s, opts); }).join('') + '</w:p>';
   }
 
