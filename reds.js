@@ -69,20 +69,21 @@
     var d = A.estado.dados, e = A.estado;
     $$('[data-reds]').forEach(function (cb) { var k = cb.dataset.reds, v = ($('[data-reds-v="' + k + '"]') || {}).value; if (cb.checked && v) d[k] = v; });
     if (d.data_fato && !d.data) d.data = new Date().toISOString().slice(0, 10);
-    var subst = $('#reds-subst') && $('#reds-subst').checked, cond = [], test = [], condutor = null, ofend = [];
+    var subst = $('#reds-subst') && $('#reds-subst').checked, cond = [], test = [], condutor = null, ofend = [], ofq = [];
     $$('[data-reds-mil]').forEach(function (s) {
-      var x = r.militares[+s.dataset.redsMil], p = { posto: x.posto, nome: x.nome, num: x.num };
-      if (s.value === 'condutor') condutor = condutor || p; else if (s.value === 'testemunha') test.push(p); else if (s.value === 'conduzido') cond.push(Object.assign({ unidade: R.unidade(x.unidade) }, p));
+      var x = r.militares[+s.dataset.redsMil], p = { posto: x.posto, nome: x.nome, num: x.num, unidade: R.unidade(x.unidade) };
+      if (s.value === 'condutor') condutor = condutor || p; else if (s.value === 'testemunha') test.push(p); else if (s.value === 'conduzido') cond.push(p);
     });
     $$('[data-reds-env]').forEach(function (s) {
       var x = r.envolvidos[+s.dataset.redsEnv];
-      if (s.value === 'ofendido') ofend.push(x.nome); else if (s.value === 'testemunha') test.push({ posto: '', nome: x.nome, num: '' });
+      if (s.value === 'ofendido') { ofend.push(x.nome); ofq.push(R.qualificacao(x)); } else if (s.value === 'testemunha') test.push({ posto: '', nome: x.nome, num: '', q: R.qualificacao(x) });
       else if (s.value === 'conduzido') cond.push({ posto: x.posto || '', nome: x.nome, num: '' });
     });
     if (condutor && (subst || !(d.condutor || {}).nome)) d.condutor = condutor;
     if (cond.length && (subst || !e.conduzidos.some(function (c) { return c.nome; }))) e.conduzidos = cond;
     if (test.length && (subst || !e.testemunhas.some(function (t) { return t.nome; }))) e.testemunhas = test.concat(test.length < 2 ? [{}] : []);
-    if (ofend.length) d.ofendido = ofend.map(function (n) { return n.toUpperCase(); }).join(', ').replace(/, ([^,]*)$/, ' e $1');
+    if (ofend.length) { d.ofendido = ofend.map(function (n) { return n.toUpperCase(); }).join(', ').replace(/, ([^,]*)$/, ' e $1'); d.ofendido_q = ofq.length === 1 ? ofq[0] : null; }
+    if (d.fato && /^[^a-zà-ÿ]{40,}$/.test(d.fato.slice(0, 200))) d.fato = R.frase(d.fato, r);
     e.reds_lido = { materiais: r.materiais, viaturas: r.viaturas, envolvidos: r.envolvidos.map(function (x) { return { nome: x.nome, tipo: x.tipo, mae: x.mae, pai: x.pai, nascimento: x.nascimento, cpf: x.cpf, doc: [x.doc_tipo, x.doc_num].filter(Boolean).join(' '), endereco: [x.endereco, x.end_num, x.bairro, x.municipio].filter(Boolean).join(', '), telefone: x.telefone }; }) };
     A.salvar(); A.preencherForm(); if (A.recarregarTela) A.recarregarTela(); A.atualizarTudo();
     pendencias();

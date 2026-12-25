@@ -77,12 +77,18 @@
 
   // ------------------------------------------------------------ contexto (dados -> campos dos modelos)
   function up(s) { return String(s || '').trim().replace(/\s+/g, ' ').toUpperCase(); }
-  function pn(m) { return m && m.nome ? ((m.posto || '') + ' PM ' + up(m.nome)).trim() : ''; }
+  // nomes no texto como no APF de referência do 34º BPM: "nº 137.028-7, 2º Ten PM Fulano de Tal"; em caixa alta só nas assinaturas e termos
+  function tit(s) {
+    return String(s || '').trim().replace(/\s+/g, ' ').toLocaleLowerCase('pt-BR').replace(/(^|[\s(\/-])([a-zà-ÿ])/g, function (_, a, b) { return a + b.toLocaleUpperCase('pt-BR'); })
+      .replace(/ (Da|De|Do|Das|Dos|E)(?= )/g, function (w) { return w.toLowerCase(); });
+  }
+  function pn(m) { return m && m.nome ? ((m.posto || '') + ' PM ' + tit(m.nome)).trim() : ''; }
+  function pnU(m) { return m && m.nome ? ((m.posto || '') + ' PM ' + up(m.nome)).trim() : ''; }
   function idm(m) { return m && m.nome ? (m.num ? 'nº ' + String(m.num).trim() + ', ' : '') + pn(m) : ''; }
   function junta(arr) { arr = arr.filter(Boolean); return arr.length < 2 ? (arr[0] || '') : arr.slice(0, -1).join(', ') + ' e ' + arr[arr.length - 1]; }
   function hora(h) { if (!h) return ''; var p = h.split(':'); return p[0] + 'h' + p[1] + 'min'; }
   function dataBR(iso) { return iso ? iso.split('-').reverse().join('/') : ''; }
-  A.fmt = { up: up, pn: pn, idm: idm, junta: junta, hora: hora, dataBR: dataBR };
+  A.fmt = { up: up, tit: tit, pn: pn, pnU: pnU, idm: idm, junta: junta, hora: hora, dataBR: dataBR };
 
   A.enderecoUnidade = function (u, sep) {
     u = u || A.unidade;
@@ -90,15 +96,32 @@
     return [u.endereco, cid, u.cep ? 'CEP ' + u.cep : ''].filter(Boolean).join(sep || ', ');
   };
 
+
+  /* Qualificação pronta para os termos (dados lidos do REDS); devolve '' quando não há dados */
+  var GEN = { M: ['brasileiro', 'nascido', 'filho', 'portador', 'inscrito', 'residente e domiciliado'], F: ['brasileira', 'nascida', 'filha', 'portadora', 'inscrita', 'residente e domiciliada'] };
+  function qualif(q, militar) {
+    if (militar) return militar.num || militar.unidade ? [militar.num ? 'nº ' + militar.num : '', militar.unidade ? 'lotado no(a) ' + militar.unidade : ''].filter(Boolean).join(', ') : '';
+    if (!q || !(q.cpf || q.rg || q.nascimento || q.filiacao || q.endereco)) return '';
+    var g = GEN[q.sexo === 'F' ? 'F' : 'M'], fil = String(q.filiacao || '').split(/\s+e\s+/);
+    return [g[0] + (q.estado_civil ? ', ' + q.estado_civil.toLowerCase().replace(/o$/, q.sexo === 'F' ? 'a' : 'o') : ''), q.nascimento ? g[1] + ' em ' + dataBR(q.nascimento) : '',
+      q.naturalidade ? 'natural de ' + tit(q.naturalidade).replace(/ \/ /, '/').replace(/\/(\w\w)$/i, function (x) { return x.toUpperCase(); }) : '',
+      q.filiacao ? g[2] + ' de ' + fil.map(tit).join(' e de ') : '', q.rg ? g[3] + ' da carteira de identidade nº ' + q.rg : '', q.cpf ? g[4] + ' no CPF sob o nº ' + q.cpf : '',
+      q.endereco ? g[5] + ' na ' + q.endereco : '', q.telefone ? 'telefone ' + q.telefone : '', q.escolaridade ? 'com ' + q.escolaridade.toLowerCase().replace(/\s*\(.*\)/, '').replace(/\bmedio\b/, 'médio') : '']
+      .filter(Boolean).join(', ');
+  }
+  var SEMQ_MIL = 'estado civil, data de nascimento, naturalidade, filiação, identidade, CPF, endereço e outros dados, se necessário';
+  var SEMQ = 'posto ou graduação, Unidade, número de polícia – se militar, nacionalidade, estado civil, data de nascimento, naturalidade, filiação, identidade, CPF, endereço, profissão e outros dados, se necessário';
+  A.qualificacao = qualif;
   A.contexto = function () {
     var e = A.estado, d = e.dados, u = A.unidade;
     var dt = d.data ? new Date(d.data + 'T12:00:00') : null;
     var cond = e.conduzidos.filter(function (c) { return c.nome; });
     var test = e.testemunhas.filter(function (t) { return t.nome; });
     var temOf = !!String(d.ofendido || '').trim();
+    var ofq = d.ofendido_q && up(d.ofendido_q.nome) === up(d.ofendido) ? d.ofendido_q : null;
     var c = {
       cidade: d.cidade || u.cidade || '', portaria: d.portaria, reds: d.reds, ajme: d.ajme, artigos: d.artigos,
-      sintese_fato: d.fato, local_fato: d.local_fato,
+      sintese_fato: d.fato, sintese_fato_min: String(d.fato || '').trim().replace(/[.;]+$/, '').replace(/^([A-ZÀ-Ú])(?=[a-zà-ÿ ])/, function (c) { return c.toLowerCase(); }), local_fato: d.local_fato,
       data_hora_fato: [dataBR(d.data_fato), hora(d.hora_fato)].filter(Boolean).join(', às '),
       hora_apresentacao: hora(d.hora_apresentacao),
       presidente_posto_nome: pn(d.presidente), presidente_id: idm(d.presidente),
@@ -110,8 +133,19 @@
       cmt_posto_nome: String(u.cmt || '').replace(/\s+/g, ' ').trim(),
       testemunhas_nomes: junta(test.map(function (t) { return pn(t.posto ? t : null) || up(t.nome); })),
       testemunhas: test.map(function (t, i) {
-        return { nome: t.posto ? pn(t) : up(t.nome), ordinal: ORD_TEST[i] || (i + 1) + 'ª', abertura: i === 0 ? 'Em seguida' : 'Na sequência', secao: (temOf ? 3 : 2) + i };
+        var qq = t.posto ? qualif(null, t) : qualif(t.q);
+        return { nome: t.posto ? pnU(t) : up(t.nome), ordinal: ORD_TEST[i] || (i + 1) + 'ª', abertura: i === 0 ? 'Em seguida' : 'Na sequência', secao: (temOf ? 3 : 2) + i,
+          qualif: qq, semq: t.posto ? (qq ? ', ' : '') + SEMQ_MIL : (qq ? '' : SEMQ), letra: 'abcdefghij'.charAt(i) || String(i + 1), id: t.posto ? idm(t) : tit(t.nome),
+          fim: i === test.length - 1 ? '.' : ';' };
       }),
+      condutor_qualif: qualif(null, d.condutor || {}), condutor_semq: (qualif(null, d.condutor || {}) ? ', ' : '') + SEMQ_MIL, condutor_pnU: pnU(d.condutor),
+      escrivao_nome_posto: d.escrivao && d.escrivao.nome ? tit(d.escrivao.nome) + (d.escrivao.posto ? ', ' + d.escrivao.posto + ' PM' : '') : '',
+      ofendido_qualif: qualif(ofq), ofendido_semq: qualif(ofq) ? '' : SEMQ,
+      ofendido_tit: tit(d.ofendido),
+      conduzidos_frase: cond.length > 1 ? 'os conduzidos, ' + junta(cond.map(idm)) + (cond.every(function (x) { return x.unidade && x.unidade === cond[0].unidade; }) ? ', ambos lotados no(a) ' + cond[0].unidade : '')
+        : cond.length ? 'o conduzido, ' + idm(cond[0]) + (cond[0].unidade ? ', lotado no(a) ' + cond[0].unidade : '') : '',
+      foi_foram: cond.length > 1 ? 'foram apresentados' : 'foi apresentado', conduzidos_plural: cond.length > 1 ? 'os conduzidos' : 'o conduzido', presos: cond.length > 1 ? 'presos' : 'preso',
+      data_fato_curta: dataBR(d.data_fato), data_apres_curta: dataBR(d.data),
       secao_conduzido: (temOf ? 3 : 2) + test.length,
       ano: dt ? String(dt.getFullYear()) : '',
       unidade: u.nome || '', unidade_sigla: u.sigla || '', endereco_unidade: A.enderecoUnidade(u)

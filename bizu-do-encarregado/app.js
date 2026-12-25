@@ -437,7 +437,7 @@
       if (t.dataset.incluir) { var pc = A.estado.pecas[t.dataset.incluir] = A.estado.pecas[t.dataset.incluir] || {}; pc.incluir = t.checked; A.salvar(); }
       if (t.dataset.bar) { A.estado.barema[t.dataset.bar] = t.checked; A.salvar(); }
       if (t.id === 'incluir-orient') { A.pref.incluir_orientacoes = t.checked; A.salvarPref(); }
-      if (t.id === 'carimbo-fls' || t.id === 'pv-carimbo') { A.pref.carimbo_fls = t.checked; ['carimbo-fls', 'pv-carimbo'].forEach(function (i) { var e = document.getElementById(i); if (e) e.checked = t.checked; }); A.salvarPref(); A.toast && A.toast(t.checked ? 'As peças em Word sairão com o carimbo de folhas e rubrica.' : 'Carimbo de folhas desligado.'); }
+      if (t.id === 'carimbo-fls' || t.id === 'pv-carimbo') { A.pref.carimbo34 = t.checked; ['carimbo-fls', 'pv-carimbo'].forEach(function (i) { var e = document.getElementById(i); if (e) e.checked = t.checked; }); A.salvarPref(); A.toast && A.toast(t.checked ? 'As peças em Word sairão com o carimbo de folhas e rubrica.' : 'Carimbo de folhas desligado.'); }
       if (t.id === 'alertas-on') A.ativarAlertas(t.checked).then(function (on) { t.checked = on; });
     });
     document.addEventListener('click', function (e) {
@@ -498,7 +498,7 @@
     setTimeout(function () { var q = pendAssessor(); if (q && !(A.estado && A.proc())) A.toast('⚖️ Qualificação recebida do Assessor Jurídico (' + (q.tipificacao || '') + '). Abra o procedimento (ex.: IPM) para aplicar.', 9000); }, 1500);
     A.carregarUnidade(); ligar();
     $('#incluir-orient').checked = !!A.pref.incluir_orientacoes;
-    ['#carimbo-fls', '#pv-carimbo'].forEach(function (q) { if ($(q)) $(q).checked = !!A.pref.carimbo_fls; });
+    ['#carimbo-fls', '#pv-carimbo'].forEach(function (q) { if ($(q)) $(q).checked = A.pref.carimbo34 !== false; });
     $('#alertas-on').checked = !!A.pref.alertas && 'Notification' in window && Notification.permission === 'granted';
     renderUnidade(); renderCards(''); faixa(); status();
     var m = location.hash.match(/^#p\/(\w+)/), ant = A.procAnterior();

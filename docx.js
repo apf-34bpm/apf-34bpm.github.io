@@ -1,4 +1,4 @@
-/* Geração do .docx sobre a folha-modelo (cabeçalho oficial na 1ª página de cada peça). Roda no navegador. */
+/* Geração do .docx sobre a folha-modelo do 34º BPM (cabeçalho oficial e carimbo Fl./Ass. em todas as páginas). Roda no navegador. */
 (function () {
   'use strict';
   var A = window.APF;
@@ -8,21 +8,56 @@
   function bytes(b64) { var bin = atob(b64), u = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u; }
   function x(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
 
+  /* ---------- Assinaturas no padrão do 34º BPM (sem linha; "NOME COMPLETO, POSTO PM" e a função em negrito e caixa alta).
+     Converte o bloco antigo (linha ____ / posto e nome / função) em qualquer peça, nova ou já editada. */
+  var RE_POSTO = /^(Cel|Ten Cel|Maj|Cap|1º Ten|2º Ten|Asp Of|Sub ?Ten|Subten|1º Sgt|2º Sgt|3º Sgt|Cb|Sd(?: 1ª Cl| 2ª Cl)?)\s+PM\s+(.+)$/i;
+  function txtP(p) { return (p && p.s || []).map(function (s) { return s.t; }).join(''); }
+  function caixa(s) { return String(s || '').toLocaleUpperCase('pt-BR'); }
+  A.assinaturaTexto = function (t) {
+    t = String(t || '').replace(/\s+/g, ' ').trim();
+    var m = t.match(RE_POSTO);
+    return m ? caixa(m[2]) + ', ' + caixa(m[1]) + ' PM' : caixa(t);
+  };
+  A.assinaturas = function (pars) {
+    if (!Array.isArray(pars)) return pars;
+    var out = [];
+    for (var i = 0; i < pars.length; i++) {
+      var p = pars[i], t = txtP(p).trim();
+      if (/^_{10,}$/.test(t) && p.a === 'c' && pars[i + 1] && pars[i + 1].a === 'c') {
+        var nome = pars[i + 1], tn = txtP(nome).trim(), vazio = nome.s.every(function (s) { return s.vazio || !s.t.trim(); });
+        var hl = nome.s.some(function (s) { return s.hl; });
+        out.push(Object.assign({}, nome, { assin: 1, s: vazio ? nome.s.map(function (s) { return Object.assign({}, s, { b: true }); }) : [{ t: A.assinaturaTexto(tn), b: true, hl: hl }] }));
+        var f = pars[i + 2], tf = txtP(f).trim();
+        if (f && f.a === 'c' && tf && !/^_{10,}$/.test(tf) && tf.length < 120) { out.push(Object.assign({}, f, { assinf: 1, s: f.s.map(function (s) { return Object.assign({}, s, { t: caixa(s.t), b: true }); }) })); i += 2; }
+        else i += 1;
+        continue;
+      }
+      out.push(p);
+    }
+    return out;
+  };
+  (function () {
+    var pre = A.preencher, pd = A.paragrafosDa;
+    if (pre && !pre._assin) { A.preencher = function () { return A.assinaturas(pre.apply(this, arguments)); }; A.preencher._assin = 1; }
+    if (pd && !pd._assin) { A.paragrafosDa = function () { return A.assinaturas(pd.apply(this, arguments)); }; A.paragrafosDa._assin = 1; }
+  })();
+
   var RPR_BASE = '<w:rFonts w:ascii="Rawline" w:hAnsi="Rawline" w:cs="Arial"/>';
   function run(seg, opts) {
     var hl = seg.hl && !opts.semDestaque;
-    var rpr = RPR_BASE + (seg.b ? '<w:b/><w:bCs/>' : '') + (hl ? '<w:highlight w:val="yellow"/>' : '') + '<w:sz w:val="24"/><w:szCs w:val="24"/>';
+    var rpr = RPR_BASE + (seg.b ? '<w:b/><w:bCs/>' : '') + (hl ? '<w:highlight w:val="yellow"/>' : '') + '<w:sz w:val="22"/><w:szCs w:val="22"/>';
     return '<w:r><w:rPr>' + rpr + '</w:rPr><w:t xml:space="preserve">' + x(seg.t) + '</w:t></w:r>';
   }
   function par(p, opts) {
     var jc = { c: 'center', j: 'both', r: 'right', l: 'left' }[p.a] || 'left';
-    var txt = A.textoPar(p);
-    var assinatura = /^_{10,}$/.test(txt.trim());
-    var ppr = '<w:spacing w:before="' + (assinatura ? 720 : 0) + '" w:after="0" w:line="360" w:lineRule="auto"/>' +
-      (p.i ? '<w:ind w:firstLine="1418"/>' : '<w:ind w:left="0" w:right="0" w:firstLine="0"/>') +
-      (assinatura || p.t ? '<w:keepNext/>' : '') + '<w:jc w:val="' + jc + '"/>';
+    var txt = A.textoPar(p), vazioLinha = !txt.trim();
+    var antes = p.assin ? 840 : 0, depois = p.assin ? 0 : p.assinf ? 240 : p.t ? 240 : vazioLinha ? 0 : 120;
+    var ppr = '<w:spacing w:before="' + antes + '" w:after="' + depois + '" w:line="276" w:lineRule="auto"/>' +
+      (p.i ? '<w:ind w:firstLine="709"/>' : '<w:ind w:left="0" w:right="0" w:firstLine="0"/>') +
+      (p.assin || p.t ? '<w:keepNext/>' : '') + (p.assin || p.assinf ? '<w:keepLines/>' : '') + '<w:jc w:val="' + jc + '"/>';
     return '<w:p><w:pPr>' + ppr + '</w:pPr>' + p.s.map(function (s) { return run(s, opts); }).join('') + '</w:p>';
   }
+
 
   /* Gera o .docx (Uint8Array) de uma peça. opts: {preencher, semDestaque, incluirOrientacao} */
   A.gerarDocx = function (id, opts) {
@@ -32,14 +67,20 @@
     var xml = zip.file('word/document.xml').asText();
     var cab = A.cabecalho();
     var pars = opts.preencher === false ? A.preencher(id, false) : A.paragrafosDa(id);
-    var corpo = '<w:p><w:pPr><w:spacing w:after="0" w:line="360" w:lineRule="auto"/></w:pPr></w:p>' +
+    var corpo = '' +
       pars.map(function (p) { return par(p, opts); }).join('');
     var m = window.MODELOS[id];
     if (opts.incluirOrientacao && m.orientacao) {
       corpo += par({ a: 'j', s: [{ t: 'ORIENTAÇÃO DO SISTEMA (apague antes de imprimir): ', b: true, hl: true }, { t: m.orientacao, hl: true }] }, {});
     }
-    xml = xml.replace('{{CMD}}', x(cab.cmd || 'REGIÃO DE POLÍCIA MILITAR')).replace('{{UNI}}', x(cab.uni || 'UNIDADE'))
-      .replace('{{PORT}}', x(cab.port)).replace('{{CORPO}}', corpo);
+    xml = xml.replace('{{CORPO}}', corpo);
+    var carOn = opts.carimbo != null ? opts.carimbo : A.pref.carimbo_fls !== false;
+    ['word/document.xml', 'word/header1.xml'].forEach(function (f) {   // cabeçalho oficial e carimbo de folha em todas as páginas
+      var alvo = f === 'word/document.xml' ? xml : (zip.file(f) ? zip.file(f).asText() : null); if (alvo == null) return;
+      alvo = alvo.replace('{{CMD}}', x(cab.cmd || 'REGIÃO DE POLÍCIA MILITAR')).replace('{{UNI}}', x(cab.uni || 'UNIDADE'))
+        .replace('{{PORT}}', x(cab.port || '')).replace('{{CARIMBO}}', carOn ? (window.FOLHA_CARIMBO_RUN || '') : '');
+      if (f === 'word/document.xml') xml = alvo; else zip.file(f, alvo);
+    });
     zip.file('word/document.xml', xml);
     var core = zip.file('docProps/core.xml');
     if (core) zip.file('docProps/core.xml', core.asText().replace(/<dc:title>[^<]*<\/dc:title>/, '').replace(/<dc:creator>[^<]*<\/dc:creator>/, '<dc:creator>Sistema APF</dc:creator>').replace(/<cp:lastModifiedBy>[^<]*<\/cp:lastModifiedBy>/, '<cp:lastModifiedBy>Sistema APF</cp:lastModifiedBy>'));

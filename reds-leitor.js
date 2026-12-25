@@ -70,7 +70,7 @@
       var h = [];
       for (i = iH + 1; i < L.length; i++) {
         var n = norm(L[i]);
-        if (/^HISTORICO DA OCORRENCIA/.test(n)) continue;
+        if (/^HISTORICO DA OCORRENCIA/.test(n)) { if (/^\d{1,3}$/.test(norm(L[i + 1] || ''))) i++; continue; }
         if (/^(PERICIA TECNICA|DADOS PARA CONTROLE|RECURSOS UTILIZADOS|VIATURAS?\b|MILITARES\/POLICIAIS|MATERIA(L|IS) |ARMAS |DROGAS|PROVIDENCIAS)/.test(n)) break;
         h.push(L[i]);
       }
@@ -202,7 +202,27 @@
   function qualificacao(e) {
     var end = [titulo(e.endereco || ''), e.end_num ? 'nº ' + e.end_num : '', e.end_compl ? e.end_compl : '', titulo(e.bairro || ''), e.municipio ? titulo(e.municipio) + '/MG' : ''].filter(Boolean).join(', ');
     return { nome: e.nome || '', cpf: cpf(e.cpf), rg: e.doc_num ? e.doc_num + (/IDENTIDADE/.test(norm(e.doc_tipo)) ? '' : ' (' + titulo(e.doc_tipo) + ')') : '', nascimento: dataISO(e.nascimento),
-      sexo: /^M/.test(e.sexo || '') ? 'M' : /^F/.test(e.sexo || '') ? 'F' : '', filiacao: [e.pai, e.mae].filter(Boolean).join(' e '), profissao: titulo(e.ocupacao || ''), endereco: end, telefone: e.telefone || '' };
+      sexo: /^M/.test(e.sexo || '') ? 'M' : /^F/.test(e.sexo || '') ? 'F' : '', estado_civil: e.estado_civil || '', naturalidade: e.naturalidade || '', escolaridade: e.escolaridade || '', filiacao: [e.pai, e.mae].filter(Boolean).join(' e '), profissao: titulo(e.ocupacao || ''), endereco: end, telefone: e.telefone || '' };
   }
-  window.F34REDS = { ler: ler, posto: posto, rank: rank, numPM: numPM, unidade: unidade, qualificacao: qualificacao, titulo: titulo, norm: norm };
+
+  /* Histórico em caixa alta → texto normal, mantendo siglas e devolvendo maiúsculas aos nomes do REDS */
+  var SIGLAS = ['PM', 'PMMG', 'REDS', 'BPM', 'RPM', 'CPU', 'COPOM', 'SAMU', 'BR', 'MG', 'CPF', 'RG', 'CNH', 'OAB', 'IML', 'HPS', 'UPA', 'SAT', 'GEPAR', 'ROTAM', 'TM', 'PCMG', 'PC', 'CPM', 'CPPM', 'APF', 'IPM', 'VW', 'GM', 'SUV', 'MP', 'TJMMG', 'AJME', 'CEP', 'GPS', 'IMEI'];
+  var GRAD = { SD: 'Sd', CB: 'Cb', SGT: 'Sgt', SARGENTO: 'Sargento', SUBTEN: 'Subten', TEN: 'Ten', TENENTE: 'Tenente', CAP: 'Cap', MAJ: 'Maj', CEL: 'Cel', ASPIRANTE: 'Aspirante', CIA: 'Cia', PEL: 'Pel', RP: 'RP' };
+  function frase(t, r) {
+    var nomes = [];
+    (r && r.envolvidos || []).concat(r && r.militares || []).forEach(function (e) { String(e.nome || '').split(/\s+/).forEach(function (w) { if (w.length > 2 && !/^(DOS|DAS|DE|DA|DO)$/.test(w)) nomes.push(norm(w)); }); });
+    var loc = norm(r && r.campos && r.campos.local_fato || '').split(/[\s,]+/).filter(function (w) { return w.length > 3; });
+    var s = String(t || '').toLocaleLowerCase('pt-BR');
+    s = s.replace(/(^|[.!?:]\s+|["“]\s*)([a-zà-ÿ])/g, function (_, a, b) { return a + b.toLocaleUpperCase('pt-BR'); });
+    s = s.replace(/[a-zà-ÿ0-9ºª]+/gi, function (w) {
+      var n = norm(w);
+      if (SIGLAS.indexOf(n) >= 0) return n;
+      if (GRAD[n]) return GRAD[n];
+      if (/^[a-z]{1,3}\d/i.test(w) || /\d[a-z]/i.test(w)) return w.toUpperCase();   // placas, prefixos
+      if (nomes.indexOf(n) >= 0 || loc.indexOf(n) >= 0) return w.charAt(0).toLocaleUpperCase('pt-BR') + w.slice(1);
+      return w;
+    });
+    return s.replace(/\bRua ([a-zà-ÿ])/g, function (_, c) { return 'Rua ' + c.toUpperCase(); });
+  }
+  window.F34REDS = { frase: frase, ler: ler, posto: posto, rank: rank, numPM: numPM, unidade: unidade, qualificacao: qualificacao, titulo: titulo, norm: norm };
 })();

@@ -47,14 +47,17 @@
     }).join('');
     $('#lista-testemunhas').innerHTML = A.estado.testemunhas.map(function (t, i) { return bloco('testemunhas', t, (i + 1) + 'ª testemunha', i, i > 0); }).join('');
   }
+  // mantém dados que não aparecem no formulário (unidade e qualificação lidas do REDS) enquanto o nome for o mesmo
+  function manter(velho, novo) { return velho && velho.nome && String(velho.nome).trim().toUpperCase() === String(novo.nome || '').trim().toUpperCase() ? Object.assign({}, velho, novo) : novo; }
   function lerForm() {
     var d = A.estado.dados;
     $$('#form-dados [data-campo]').forEach(function (el) { d[el.dataset.campo] = el.value; });
     ['presidente', 'escrivao', 'condutor'].forEach(function (g) {
-      var o = {}; $$('[data-grupo="' + g + '"] [data-k]').forEach(function (el) { o[el.dataset.k] = el.value; }); d[g] = o;
+      var o = {}; $$('[data-grupo="' + g + '"] [data-k]').forEach(function (el) { o[el.dataset.k] = el.value; }); d[g] = manter(d[g], o);
     });
     ['conduzidos', 'testemunhas'].forEach(function (g) {
-      A.estado[g] = $$('[data-grupo="' + g + '"]').map(function (box) { var o = {}; $$('[data-k]', box).forEach(function (el) { o[el.dataset.k] = el.value; }); return o; });
+      var ant = A.estado[g] || [];
+      A.estado[g] = $$('[data-grupo="' + g + '"]').map(function (box, i) { var o = {}; $$('[data-k]', box).forEach(function (el) { o[el.dataset.k] = el.value; }); return manter(ant[i], o); });
     });
     A.salvar();
   }
