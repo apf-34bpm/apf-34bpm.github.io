@@ -170,7 +170,7 @@
 
   // ---------------------------------------------------------- importar REDS
   A.abrirREDS = function () {
-    A.abrirJanela('<h2>📄 Importar dados do REDS</h2><p class="muted">A leitura é feita <b>neste aparelho</b>, por regras. Nada é enviado. Confira cada campo antes de aplicar.</p>' +
+    A.abrirJanela('<h2>📄 Importar dados do REDS</h2><p class="muted">Lê o fato, os militares e os envolvidos (com qualificação) e já distribui nos campos e pessoas deste procedimento. A leitura é feita <b>neste aparelho</b>, por regras; nada é enviado. Confira antes de aplicar.</p>' +
       '<label>Arquivo do REDS (PDF, inclusive escaneado, ou foto)<input type="file" id="reds-pdf" accept="application/pdf,image/*"></label>' +
       '<label>ou cole o texto do REDS<textarea id="reds-txt" rows="8" placeholder="Cole aqui o conteúdo do REDS"></textarea></label>' +
       '<div class="acoes-linha"><button class="btn" id="reds-ler">Ler REDS</button></div><div id="reds-res"></div>');
@@ -230,8 +230,8 @@
           .then(function (r) { b.disabled = false; return r.texto; }, function (e) { b.disabled = false; throw e; });
       };
       if (f) (/^image\//.test(f.type) ? ocrLer() : lerPdf(f).then(function (txt) { return txt.replace(/\s/g, '').length < 80 ? ocrLer() : txt; }))
-        .then(function (txt) { $('#reds-txt').value = txt; mostrarREDS(A.extrairREDS(txt)); }).catch(function (er) { A.toast('Não consegui ler o arquivo: ' + er.message); });
-      else mostrarREDS(A.extrairREDS(t));
+        .then(function (txt) { $('#reds-txt').value = txt; (A.mostrarREDS ? A.mostrarREDS(txt) : mostrarREDS(A.extrairREDS(txt))); }).catch(function (er) { A.toast('Não consegui ler o arquivo: ' + er.message); });
+      else (A.mostrarREDS ? A.mostrarREDS(t) : mostrarREDS(A.extrairREDS(t)));
     }
     if (b.id === 'reds-aplicar') {
       var mapa = { fato: ['fato', 'dinamica', 'sintese'], artigos: ['crime', 'natureza'] };

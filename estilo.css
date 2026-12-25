@@ -187,3 +187,4 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--dourado); o
 .reds-mat { margin: 4px 0 6px 18px; font-size: 13.5px; }
 #reds-res textarea[data-reds-v] { width: 100%; }
 #reds-res small.muted { display: block; }
+#reds-res label.chk > span > input { min-width: min(100%, 420px); }

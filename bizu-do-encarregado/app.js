@@ -108,7 +108,7 @@
       '<button class="btn sec mini" data-abrir-assistente="Explique o ' + esc(p.sigla) + ' do início ao fim, com prazos e erros comuns.">🤖 Explicar este procedimento</button>';
     $('#proc-aviso').hidden = !p.aviso; $('#proc-aviso').textContent = p.aviso ? '⚠️ ' + p.aviso : '';
     $('#proc-legis').innerHTML = (p.legislacao || []).map(function (l) { return '<li>' + esc(l) + '</li>'; }).join('') || '<li>—</li>';
-    $$('[data-so]').forEach(function (b) { b.hidden = !p[b.dataset.so]; });
+    $$('[data-so]').forEach(function (b) { b.hidden = !(p[b.dataset.so] || (b.dataset.so === 'reds' && p.campos.some(function (f) { return f.k === 'reds' || f.k === 'data_fato'; }))); });
     document.body.classList.add('em-proc');
     renderForm(); renderRoteiro(); renderBarema(); mostrarAba(abaAtual); A.atualizarTudo(); faixa(); barraProc();
     window.scrollTo(0, 0);

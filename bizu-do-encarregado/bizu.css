@@ -124,3 +124,10 @@ button.link { background: none; border: 0; padding: 0; color: inherit; text-deco
 @media (max-width: 600px) { .fo-nav { flex-wrap: wrap; } .fo-nav .fo-ir { order: -1; flex-basis: 100%; } .fo-nav .btn { flex: 1; } }
 
 .pv-fls{display:inline-flex;align-items:center;gap:4px;font-size:.85em;margin:0 4px}
+/* importação completa do REDS */
+.reds-tab { display: grid; gap: 6px; margin: 6px 0 10px; }
+.reds-lin { display: flex; gap: 10px; align-items: center; justify-content: space-between; padding: 7px 10px; border: 1px solid #e3ddcc; border-radius: 8px; background: #fff; }
+.reds-lin select { width: auto; min-width: 150px; max-width: 45%; }
+.reds-mat { margin: 4px 0 6px 18px; font-size: 13.5px; }
+#reds-res textarea { width: 100%; }
+#reds-res label.chk > span > input { min-width: min(100%, 420px); }
