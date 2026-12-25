@@ -10,6 +10,8 @@
   var MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
   var ORD_U = ['', 'primeiro', 'segundo', 'terceiro', 'quarto', 'quinto', 'sexto', 'sétimo', 'oitavo', 'nono'];
   var ORD_D = ['', 'décimo', 'vigésimo', 'trigésimo', 'quadragésimo', 'quinquagésimo', 'sexagésimo', 'septuagésimo', 'octogésimo', 'nonagésimo'];
+  var ORD_COND = ['PRIMEIRO', 'SEGUNDO', 'TERCEIRO', 'QUARTO', 'QUINTO', 'SEXTO'];
+  var POSTO_EXT = { 'Cel': 'Coronel PM', 'Ten Cel': 'Tenente-Coronel PM', 'Maj': 'Major PM', 'Cap': 'Capitão PM', '1º Ten': '1º Tenente PM', '2º Ten': '2º Tenente PM', 'Asp Of': 'Aspirante a Oficial PM', 'Sub Ten': 'Subtenente PM', '1º Sgt': '1º Sargento PM', '2º Sgt': '2º Sargento PM', '3º Sgt': '3º Sargento PM', 'Cb': 'Cabo PM', 'Sd': 'Soldado PM' };
   var ORD_TEST = ['PRIMEIRA', 'SEGUNDA', 'TERCEIRA', 'QUARTA', 'QUINTA', 'SEXTA', 'SÉTIMA', 'OITAVA', 'NONA', 'DÉCIMA'];
   A.POSTOS = ['Cel', 'Ten Cel', 'Maj', 'Cap', '1º Ten', '2º Ten', 'Asp Of', 'Sub Ten', '1º Sgt', '2º Sgt', '3º Sgt', 'Cb', 'Sd'];
   A.OFICIAIS = ['Cel', 'Ten Cel', 'Maj', 'Cap', '1º Ten', '2º Ten', 'Asp Of'];
@@ -138,7 +140,27 @@
           qualif: qq, semq: t.posto ? (qq ? ', ' : '') + SEMQ_MIL : (qq ? '' : SEMQ), letra: 'abcdefghij'.charAt(i) || String(i + 1), id: t.posto ? idm(t) : tit(t.nome),
           fim: i === test.length - 1 ? '.' : ';' };
       }),
-      condutor_qualif: qualif(null, d.condutor || {}), condutor_semq: (qualif(null, d.condutor || {}) ? ', ' : '') + SEMQ_MIL, condutor_pnU: pnU(d.condutor),
+      conduzidos: cond.map(function (c, i) {
+        var u = c.unidade || A.unidade.nome || '';
+        return { nome: up(c.nome), pn: pn(c), id: idm(c), ordinal: ORD_COND[i] || (i + 1) + 'º', letra: 'abcdefghij'.charAt(i), letra_num: String(i + 1),
+          qualif: [POSTO_EXT[c.posto] || (c.posto ? c.posto + ' PM' : ''), c.num ? 'nº de polícia ' + c.num : '', u ? 'lotado no(a) ' + u : ''].filter(Boolean).join(', '),
+          semq: ', ' + SEMQ_MIL, fim: i === cond.length - 1 ? '.' : ';' };
+      }),
+      conduzidos_lista: (function () { var l = cond.map(function (c) { return 'o ' + idm(c); }); var mesma = cond.length > 1 && cond.every(function (x) { return x.unidade && x.unidade === cond[0].unidade; });
+        return (l.length < 2 ? (l[0] || '') : l.slice(0, -1).join(', ') + ', e ' + l[l.length - 1]) + (mesma ? ', ' + (cond.length === 2 ? 'ambos' : 'todos') + ' do(a) ' + cond[0].unidade : cond.length === 1 && cond[0].unidade ? ', do(a) ' + cond[0].unidade : ''); })(),
+      conduzidos_desfavor: cond.length > 1 ? 'dos militares ' + junta(cond.map(idm)) : cond.length ? 'do militar ' + idm(cond[0]) : '',
+      conduzidos_envolvidos: cond.length > 1 ? 'Os militares envolvidos, ' + junta(cond.map(idm)) + ',' : cond.length ? 'O militar envolvido, ' + idm(cond[0]) + ',' : '',
+      sem_apreensao: !(e.reds_lido && (e.reds_lido.materiais || []).some(function (m) { return /APREENDID|ARRECADAD/i.test(m.situacao || ''); })),
+      ambos: cond.length === 2 ? 'ambos ' : cond.length > 2 ? 'todos ' : '',
+      cmt_assin: A.assinaturaTexto ? A.assinaturaTexto(u.cmt || '') : String(u.cmt || '').toUpperCase(),
+      cmt_tratamento: /\b(a|senhora|sra\.?)\b/i.test(u.cmt_trat || '') ? 'Senhora' : 'Senhor',
+      presidente_nome_posto: d.presidente && d.presidente.nome ? tit(d.presidente.nome) + (d.presidente.posto ? ', ' + d.presidente.posto + ' PM' : '') : '',
+      escrivao_num: (d.escrivao || {}).num || '',
+      sei: d.sei || (u.sigla ? 'PMMG/' + ((String(u.cab_comando || '').match(/(\d+)\s*ª?\s*(?:RPM|REGI)/i) || [])[1] || (/PRIMEIRA/i.test(u.cab_comando || '') ? '1' : '')) + 'RPM/' + u.sigla : '').replace('PMMG/RPM/', 'PMMG/'),
+      apreensoes: (e.reds_lido && e.reds_lido.materiais || []).filter(function (m) { return /APREENDID|ARRECADAD/i.test(m.situacao || ''); }).map(function (m, i) {
+        return { item: 'ITEM ' + ('0' + (i + 1)).slice(-2), desc: [tit(m.objeto), m.marca, m.cor ? 'cor ' + String(m.cor).toLowerCase() : '', m.info ? String(m.info).toLowerCase() : ''].filter(Boolean).join(', ') };
+      }),
+      condutor_qualif: qualif(null, d.condutor || {}), condutor_semq: (qualif(null, d.condutor || {}) ? ', ' : '') + SEMQ_MIL, condutor_semq_txt: (qualif(null, d.condutor || {}) ? ', ' : '') + SEMQ_MIL, condutor_pnU: pnU(d.condutor),
       escrivao_nome_posto: d.escrivao && d.escrivao.nome ? tit(d.escrivao.nome) + (d.escrivao.posto ? ', ' + d.escrivao.posto + ' PM' : '') : '',
       ofendido_qualif: qualif(ofq), ofendido_semq: qualif(ofq) ? '' : SEMQ,
       ofendido_tit: tit(d.ofendido),

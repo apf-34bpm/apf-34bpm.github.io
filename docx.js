@@ -66,7 +66,7 @@
     var zip = new window.PizZip(folhaBytes);
     var xml = zip.file('word/document.xml').asText();
     var cab = A.cabecalho();
-    var pars = opts.preencher === false ? A.preencher(id, false) : A.paragrafosDa(id);
+    var pars = opts.pars || (opts.preencher === false ? A.preencher(id, false) : A.paragrafosDa(id));
     var corpo = '' +
       pars.map(function (p) { return par(p, opts); }).join('');
     var m = window.MODELOS[id];
@@ -86,6 +86,15 @@
     if (core) zip.file('docProps/core.xml', core.asText().replace(/<dc:title>[^<]*<\/dc:title>/, '').replace(/<dc:creator>[^<]*<\/dc:creator>/, '<dc:creator>Sistema APF</dc:creator>').replace(/<cp:lastModifiedBy>[^<]*<\/cp:lastModifiedBy>/, '<cp:lastModifiedBy>Sistema APF</cp:lastModifiedBy>'));
     return zip.generate({ type: 'uint8array', compression: 'DEFLATE' });
   };
+
+  /* Peças com vários termos (04): cada título abre um arquivo próprio, como no APF de referência */
+  A.termosSeparados = function (id) {
+    if (id !== '04') return null;   // só os termos de oitiva; o Recibo continua junto do Auto de Apreensão
+    var pars = A.paragrafosDa(id), grupos = [], g = null;
+    pars.forEach(function (p) { if (p.t) { g = { titulo: A.textoPar(p).trim(), pars: [] }; grupos.push(g); } if (g) g.pars.push(p); });
+    return grupos.length > 1 ? grupos : null;
+  };
+  function nomeTermo(t) { return t.replace(/[^0-9A-Za-zÀ-ÿ ]+/g, ' ').replace(/\s+/g, ' ').trim(); }
   A.MIME_DOCX = MIME;
 
   A.baixarArquivo = function (nome, dados, mime) {
@@ -95,6 +104,12 @@
     setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
   };
   A.baixarPeca = function (id, preencher) {
+    var termos = preencher !== false && A.termosSeparados(id);
+    if (termos) {
+      var z = new window.PizZip();
+      termos.forEach(function (t, i) { z.file(String(i + 1).padStart(2, '0') + ' ' + nomeTermo(t.titulo) + '.docx', A.gerarDocx(id, { pars: t.pars })); });
+      A.baixarArquivo('Termos do APF.zip', z.generate({ type: 'uint8array', compression: 'DEFLATE' }), 'application/zip'); return;
+    }
     var nome = preencher === false ? window.MODELOS[id].arquivo + ' (em branco).docx' : A.nomeArquivo(id);
     A.baixarArquivo(nome, A.gerarDocx(id, { preencher: preencher, incluirOrientacao: A.pref.incluir_orientacoes }), MIME);
   };
@@ -106,11 +121,13 @@
   };
   A.baixarZip = function () {
     var zip = new window.PizZip();
-    A.idsDoPacote().forEach(function (id, i) {
-      zip.file(String(i + 1).padStart(2, '0') + ' - ' + A.nomeArquivo(id), A.gerarDocx(id, { incluirOrientacao: A.pref.incluir_orientacoes }));
+    var n = 0, port = String(A.estado.dados.portaria || '').replace(/[^0-9A-Za-z.-]+/g, '-');
+    A.idsDoPacote().forEach(function (id) {
+      var termos = A.termosSeparados(id);
+      if (termos) termos.forEach(function (t) { zip.file(String(++n).padStart(2, '0') + ' ' + nomeTermo(t.titulo) + (port ? ' - Portaria ' + port : '') + '.docx', A.gerarDocx(id, { pars: t.pars })); });
+      else zip.file(String(++n).padStart(2, '0') + ' - ' + A.nomeArquivo(id), A.gerarDocx(id, { incluirOrientacao: A.pref.incluir_orientacoes }));
     });
     var tipo = A.estado.tipo === 'R' ? 'RATIFICADOR' : 'NAO RATIFICADOR';
-    var port = String(A.estado.dados.portaria || '').replace(/[^0-9A-Za-z.-]+/g, '-');
     A.baixarArquivo('APF ' + tipo + (port ? ' - Portaria ' + port : '') + '.zip', zip.generate({ type: 'uint8array', compression: 'DEFLATE' }), 'application/zip');
   };
 })();
