@@ -191,3 +191,8 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--dourado); o
 .imp-linha .imp-marca { margin-top: 12px; }
 
 .jz-lista{display:flex;flex-direction:column;gap:6px;max-height:40vh;overflow:auto;margin:10px 0}.jz-item{text-align:left;white-space:normal}.jz-txt{border-top:1px solid var(--linha,#ccc);padding-top:10px}.jz-corpo{max-height:50vh;overflow:auto;font-size:.95em;line-height:1.45}
+/* celular: campos de data/hora e quadros não alargam a página */
+fieldset { min-width: 0; max-width: 100%; box-sizing: border-box; }
+.g3, .g4, .g3 > *, .g4 > * { min-width: 0; }
+.g3 input, .g3 select, .g3 textarea, .g4 input, .g4 select, .pessoa input, .pessoa select { min-width: 0; max-width: 100%; box-sizing: border-box; }
+@media (max-width: 760px) { .g3 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .pessoa .g4 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }

@@ -188,3 +188,14 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--dourado); o
 #reds-res textarea[data-reds-v] { width: 100%; }
 #reds-res small.muted { display: block; }
 #reds-res label.chk > span > input { min-width: min(100%, 420px); }
+/* conferência do REDS no celular: nada passa da largura da janela */
+#reds-res { max-width: 100%; overflow-x: hidden; }
+.reds-lin { flex-wrap: wrap; min-width: 0; }
+.reds-lin > span { flex: 1 1 180px; min-width: 0; overflow-wrap: anywhere; }
+.reds-lin select { flex: 0 1 auto; min-width: 0; max-width: 100%; }
+#reds-res label.chk > span > input, #reds-res textarea { max-width: 100%; box-sizing: border-box; }
+/* celular: campos de data/hora não alargam a página */
+.g3, .g4, .pessoa .g4 { min-width: 0; }
+.g3 > *, .g4 > *, .pessoa .g4 > * { min-width: 0; }
+.g3 input, .g3 select, .g4 input, .g4 select, .pessoa input, .pessoa select { min-width: 0; max-width: 100%; box-sizing: border-box; }
+@media (max-width: 760px) { .g3 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .pessoa .g4 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }

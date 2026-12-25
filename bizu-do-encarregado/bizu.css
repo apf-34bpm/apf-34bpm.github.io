@@ -131,3 +131,9 @@ button.link { background: none; border: 0; padding: 0; color: inherit; text-deco
 .reds-mat { margin: 4px 0 6px 18px; font-size: 13.5px; }
 #reds-res textarea { width: 100%; }
 #reds-res label.chk > span > input { min-width: min(100%, 420px); }
+/* conferência do REDS no celular: nada passa da largura da janela */
+#reds-res { max-width: 100%; overflow-x: hidden; }
+.reds-lin { flex-wrap: wrap; min-width: 0; }
+.reds-lin > span { flex: 1 1 180px; min-width: 0; overflow-wrap: anywhere; }
+.reds-lin select { flex: 0 1 auto; min-width: 0; max-width: 100%; }
+#reds-res label.chk > span > input, #reds-res textarea { max-width: 100%; box-sizing: border-box; }
