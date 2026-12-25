@@ -156,7 +156,7 @@
 
   // ---------------------------------------------------------- importar REDS
   A.abrirREDS = function () {
-    A.abrirJanela('<h2>📄 Importar dados do REDS</h2><p class="muted">A leitura é feita <b>neste aparelho</b>, por regras. Nada é enviado. Confira cada campo antes de aplicar.</p>' +
+    A.abrirJanela('<h2>📄 Importar dados do REDS</h2><p class="muted">Lê o fato, os envolvidos e os militares do REDS e já monta as peças. A leitura é feita <b>neste aparelho</b>, por regras; nada é enviado. Confira antes de aplicar.</p>' +
       '<label>Arquivo do REDS (PDF, inclusive escaneado, ou foto)<input type="file" id="reds-pdf" accept="application/pdf,image/*"></label>' +
       '<label>ou cole o texto do REDS<textarea id="reds-txt" rows="8" placeholder="Cole aqui o conteúdo do REDS"></textarea></label>' +
       '<div class="acoes-linha"><button class="btn" id="reds-ler">Ler REDS</button></div><div id="reds-res"></div>');
@@ -174,7 +174,7 @@
       var s = document.createElement('script'); s.src = 'pdf.min.js'; s.onload = go; s.onerror = function () { falha(new Error('Leitor de PDF indisponível.')); }; document.head.appendChild(s);
     });
   }
-  A.extrairREDS = function (t) {
+  A.extrairREDSAntigo = function (t) {
     var r = {}, m;
     t = String(t || '').replace(/\r/g, '');
     if ((m = t.match(/N[º°o]\.?\s*(\d{4}-\d{9}-\d{3})\b/) || t.match(/\b(\d{4}-\d{9}-\d{3})\b/))) r.reds = m[1];
@@ -215,8 +215,8 @@
           .then(function (r) { b.disabled = false; return r.texto; }, function (e) { b.disabled = false; throw e; });
       };
       if (f) (/^image\//.test(f.type) ? ocrLer() : lerPdf(f).then(function (txt) { return txt.replace(/\s/g, '').length < 80 ? ocrLer() : txt; }))
-        .then(function (txt) { $('#reds-txt').value = txt; mostrarREDS(A.extrairREDS(txt)); }).catch(function (er) { A.toast('Não consegui ler o arquivo: ' + er.message); });
-      else mostrarREDS(A.extrairREDS(t));
+        .then(function (txt) { $('#reds-txt').value = txt; A.mostrarREDS(txt); }).catch(function (er) { A.toast('Não consegui ler o arquivo: ' + er.message); });
+      else A.mostrarREDS(t);
     }
     if (b.id === 'reds-aplicar') {
       $$('[data-reds]').forEach(function (c) { if (c.checked) A.estado.dados[c.dataset.reds] = $('[data-reds-v="' + c.dataset.reds + '"]').value; });
