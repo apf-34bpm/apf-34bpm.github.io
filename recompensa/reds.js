@@ -34,7 +34,7 @@
     var h = L.findIndex(function (l) { return /^HIST[ÓO]RICO DA OCORR/i.test(l); });
     if (h >= 0) {
       var f = L.findIndex(function (l, k) { return k > h + 1 && /^(PER[ÍI]CIA T[ÉE]CNICA|VIATURAS?( \d+)?$|MILITARES\/POLICIAIS|DADOS PARA CONTROLE|MODO DA A[ÇC][ÃA]O|RECURSOS UTILIZADOS)/i.test(l); });
-      r.historico = L.slice(h + 1, f < 0 ? undefined : f).filter(function (l) { return !/^\d{1,2}(\/ ?\d+)?$/.test(l) && !/REGISTRO PENDENTE|sujeito a altera|BO N[ÚU]MERO|SISTEMA INTEGRADO|^DIGITADOR/i.test(l); }).join(' ');
+      r.historico = L.slice(h + 1, f < 0 ? undefined : f).filter(function (l) { return !/^\d{1,2}(\/ ?\d+)?$/.test(l) && !/REGISTRO PENDENTE|sujeito a altera|BO N[ÚU]MERO|SISTEMA INTEGRADO|^DIGITADOR|^HIST[ÓO]RICO DA OCORR|^Fl\.?$|^N[º°] ?\d{4}-\d{9}-\d{3}$|^\d{2}\/\d{2}\/\d{4} \d{2}:\d{2}$/i.test(l); }).join(' ').replace(/([A-ZÀ-Ú]{2,})- (SE|LHES?|L[OA]S?|N[OA]S?|[OA]S?|ME)(?![A-ZÀ-Ú])/gi, '$1-$2');
     }
     // número do próprio REDS: fora do histórico (lá pode estar citado outro REDS), o que mais aparece
     var fora = r.historico && h >= 0 ? L.slice(0, h).concat(f < 0 ? [] : L.slice(f)).join('\n') : T, ct = {};
@@ -46,7 +46,9 @@
     r.relator = rel;
     if (a >= 0) {
       var at = null;
-      for (k = a; k < (b > a ? b : L.length); k++) {
+      var rp = L.findIndex(function (l, x) { return x > a && /^RESPONS[ÁA]VEL PELA (APREENS|PRIS|CONDU)/i.test(l); }), lim = rp > a ? rp : b > a ? b : L.length;
+      if (rp > a) for (k = rp; k < Math.min(L.length, rp + 12); k++) if (/^MATR[ÍI]CULA/i.test(L[k])) { r.respPrisao = (valorApos(L, k, /^\d{6,8}\b/).match(/^\d+/) || [''])[0]; break; }
+      for (k = a; k < lim; k++) {
         if (/^MATR[ÍI]CULA$/i.test(L[k])) { var n = (valorApos(L, k, /^\d{6,8}\b/).match(/^\d+/) || [''])[0]; if (n) { at = { num: numPM(n), bruto: n }; r.militares.push(at); } }
         else if (at && /^CARGO$/i.test(L[k])) at.grad = grad(L[k + 1]);
         else if (at && /^NUM VIATURA$/i.test(L[k])) at.vtr = /^\d+$/.test(L[k + 1] || '') ? L[k + 1] : '';
@@ -55,7 +57,11 @@
       }
     }
     m = T.match(/PREFIXO PADR[ÃA]O\s*\n\s*(\d{4,6})/i) || T.match(/\bRP ?(\d{5})\b/); if (m) r.prefixo = m[1];
-    r.militares.forEach(function (x) { x.guarnicao = !!x.vtr; x.relator = x.bruto === rel; });
+    // prefixo de cada viatura e qual delas é a do CPU
+    r.viaturas = [];
+    L.forEach(function (l, i) { var v = l.match(/^VIATURA (\d+)$/i); if (!v) return; for (var j = i + 1; j < Math.min(L.length, i + 26) && !/^(VIATURA \d+|MILITARES\/POLICIAIS)/i.test(L[j]); j++) if (/^REGISTRO GERAL$/i.test(L[j])) { var p = valorApos(L, j, /^\d{4,6}$/); if (p) r.viaturas.push({ n: v[1], prefixo: p }); break; } });
+    m = String(r.historico || '').match(/(\d{4,6}) ?\(? ?-? ?CPU\b/i) || String(r.historico || '').match(/\bCPU\b[ (,-]*(?:VP|VTR|RP|VIATURA|PREFIXO)? ?(\d{4,6})/i); if (m) r.cpu = m[1];
+    r.militares.forEach(function (x) { var v = r.viaturas.filter(function (y) { return y.n === x.vtr; })[0]; x.prefixo = v ? v.prefixo : x.vtr && !r.viaturas.length ? r.prefixo || '' : ''; x.cpu = !!(r.cpu && x.prefixo === r.cpu); x.prendeu = !!r.respPrisao && x.bruto === r.respPrisao; x.guarnicao = !!x.vtr; x.relator = x.bruto === rel; });
     // civis envolvidos: só para trocar o nome por "vítima", "autor"…; não saem do aparelho
     var cont = {};
     L.forEach(function (l, k) {
@@ -65,6 +71,26 @@
       if (r.civis.some(function (c) { return so(c.nome) === so(bl[nk + 1]); })) return;
       cont[tipo] = (cont[tipo] || 0) + 1; r.civis.push({ nome: bl[nk + 1], tipo: tipo, rot: '[' + tipo + ' ' + cont[tipo] + ']' });
     });
+    // presos e adolescentes apreendidos: um por envolvido autor com o campo de prisão preenchido
+    r.presos = 0; r.adolescentes = 0;
+    var ini = {}; L.forEach(function (l, k) { var v = l.match(/^ENVOLVIDO (\d+)$/i); if (v && ini[v[1]] == null) ini[v[1]] = k; });
+    Object.keys(ini).forEach(function (n) {
+      var f2 = L.findIndex(function (l, k) { return k > ini[n] && (/^(MATERIAIS|HIST[ÓO]RICO DA OCORR|VE[ÍI]CULOS?\b|ARMAS\b|DROGAS\b)/i.test(l) || /^ENVOLVIDO \d+$/i.test(l) && l.replace(/\D/g, '') !== n); }), bl = L.slice(ini[n], f2 < 0 ? undefined : f2);
+      if (!/\b(autor|co-?autor|conduzid|infrator)/.test(base(bl.slice(0, 8).join(' ')))) return; var pk = bl.findIndex(function (x) { return /^PRIS[ÃA]O ?\/ ?APREENS/i.test(x); }); if (pk < 0) return;
+      var tp = base(bl.slice(pk + 1, pk + 3).join(' ')); if (/ato infracional|adolescente|menor/.test(tp)) r.adolescentes++; else if (/flagrante|mandado|preso|prisao/.test(tp)) r.presos++;
+    });
+    // materiais com situação, quantidade e descrição
+    r.bens = [];
+    L.forEach(function (l, k) {
+      if (!/^MATERIAL \d+$/i.test(l)) return; var f3 = L.findIndex(function (x, j) { return j > k && /^(MATERIAL \d+|HIST[ÓO]RICO DA OCORR|VE[ÍI]CULOS?\b|ARMAS\b|DROGAS\b|DIGITADOR)/i.test(x); }), bl = L.slice(k, f3 < 0 ? k + 22 : f3), st = '', q = '', d = '';
+      bl.forEach(function (x, j) {
+        var y = x.match(/\b(APREENDIDO|ARRECADADO|RECUPERADO|LOCALIZADO|FURTADO|ROUBADO|DANIFICADO)\b/i); if (y && !st) { st = y[1].toLowerCase(); q = (x.match(/ (\d+)$/) || [])[1] || ''; }
+        if (/^INFORMA[ÇC][ÕO]ES COMPLEMENTARES/i.test(x)) d = bl.slice(j + 1, j + 4).join(' ');
+        if (/^OBJETO$/i.test(x) && !/^OUTROS/i.test(bl[j + 1] || '')) q = q + '|' + String(bl[j + 1] || '').replace(/ ?X{3,}/g, '');
+      });
+      var p = q.split('|'); d = d.replace(/ ?X{3,}/g, '').trim(); if (!d && p[1]) d = p[1]; if (!d) return;
+      d = mascarar(d.replace(/[.;, ]+$/, '')); if (!/^\d/.test(d) && p[0]) d = p[0] + ' ' + d; if (d.length < 140) r.bens.push({ sit: st, d: base(d) === d ? d : d.toLowerCase() });
+    });
     // situação de bens e veículos
     var sit = {}; L.forEach(function (l) { var x = l.match(/^(FURTADO \/ ROUBADO|APREENDIDO|ARRECADADO|RECUPERADO|LOCALIZADO|DANIFICADO)( \(N[ÃA]O RECUPERADO\))?/i); if (x && !/\?/.test(l) && !/CARTAO|MOTIVO/i.test(l)) sit[x[0].toUpperCase()] = (sit[x[0].toUpperCase()] || 0) + 1; });
     r.situacoes = Object.keys(sit).map(function (s) { return s.toLowerCase() + ' (' + sit[s] + ')'; });
@@ -72,13 +98,14 @@
     return r;
   }
 
+  function sq(x) { return x.replace(/(.)\1+/g, '$1'); }
   function trocaNome(t, nome, por, proibidos) {
     var tk = linhas(nome).join(' ').split(' ').filter(function (x) { return x.length > 2 && !/^(da|de|do|das|dos)$/i.test(x); }).map(base); if (!tk.length) return t;
-    var alt = tk.map(reEsc).join('|'), re = new RegExp('\\b(?:' + alt + ')(?:\\s+(?:' + alt + '|d[aeo]s?|e|[a-z]\\.?)(?=\\s|[,.;:)]|$))*', 'g');
+    var tq = tk.map(sq), alt = tq.map(function (x) { return x.split('').map(function (c) { return reEsc(c) + '+'; }).join(''); }).join('|'), re = new RegExp('\\b(?:' + alt + ')(?:\\s+(?:' + alt + '|d[aeo]s?|e|[a-z]\\.?)(?=\\s|[,.;:)]|$))*', 'g');
     var b = base(t), out = '', ult = 0, m;
     while ((m = re.exec(b))) {
-      var ps = m[0].trim().split(/\s+/).filter(function (x) { return tk.indexOf(x) >= 0; });
-      if (ps.length < 2 && (ps[0] !== tk[0] || ps[0].length < 4 || proibidos.indexOf(ps[0]) >= 0)) continue; // sobrenome solto pode ser de militar
+      var ps = m[0].trim().split(/\s+/).map(sq).filter(function (x) { return tq.indexOf(x) >= 0; });
+      if (ps.length < 2 && (ps[0] !== tq[0] || ps[0].length < 4 || proibidos.map(sq).indexOf(ps[0]) >= 0)) continue; // sobrenome solto pode ser de militar
       var fim = m.index + m[0].replace(/\s+(d[aeo]s?|e)?\s*$/, '').length; out += t.slice(ult, m.index) + por; ult = fim;
     }
     return out + t.slice(ult);
@@ -93,7 +120,7 @@
   /* lê um documento e devolve só o que pode ser guardado: texto sem dados de civis e marcas (códigos) para achar a ligação entre documentos.
      rot = {marca: rótulo} compartilhado, para a mesma pessoa ter o mesmo rótulo em todos os documentos */
   function processar(txt, nome, rot) {
-    var r = ler(txt), d = { nome: nome, reds: r.reds || '', ehReds: !!(r.ehReds && r.historico), natureza: r.natureza || '', data: r.data || '', hora: r.hora || '', local: r.local || '', prefixo: r.prefixo || '', militares: r.militares, chaves: {} };
+    var r = ler(txt), d = { nome: nome, reds: r.reds || '', ehReds: !!(r.ehReds && r.historico), natureza: r.natureza || '', data: r.data || '', hora: r.hora || '', local: r.local || '', prefixo: r.prefixo || '', militares: r.militares, viaturas: r.viaturas || [], cpu: r.cpu || '', presos: r.presos || 0, adolescentes: r.adolescentes || 0, bens: r.bens || [], forma: r.forma || '', chaves: {} };
     if (d.ehReds) {
       r.civis.forEach(function (c) {
         var k = marca(c.nome); d.chaves[k] = 'mesma pessoa envolvida';
@@ -105,6 +132,7 @@
     (String(txt).toUpperCase().match(/\b(?=[A-Z0-9]*\d)(?=[A-Z0-9]*[A-Z])[A-HJ-NPR-Z0-9]{17}\b/g) || []).forEach(function (p) { d.chaves[marca(p)] = 'mesmo chassi'; });
     (String(txt).match(/\b\d{15}\b/g) || []).forEach(function (p) { d.chaves[marca(p)] = 'mesmo IMEI de celular'; });
     d.cita = (String(txt).match(/\b\d{4}-\d{9}-\d{3}\b/g) || []).filter(function (x, i, l) { return x !== d.reds && l.indexOf(x) === i; });
+    d.hist = d.ehReds ? ocultarHist(r) : mascarar(String(txt || ''));
     d.texto = preparar(txt, r); d.res = resultados(d.texto).filter(function (x) { return x.sim; }).map(function (x) { return x.k; });
     d.militares.forEach(function (m) { delete m.bruto; });
     return d;
@@ -124,21 +152,24 @@
     });
     l.forEach(function (d) { d.militares.forEach(function (m) {
       var e = mil.filter(function (x) { return x.num === m.num; })[0]; if (!e) { e = Object.assign({}, m, { docs: [] }); mil.push(e); }
-      e.guarnicao = e.guarnicao || m.guarnicao; if (m.guarnicao && !e.prefixo) e.prefixo = d.prefixo; e.docs.push({ reds: d.reds, guarnicao: m.guarnicao, relator: m.relator, prefixo: m.guarnicao ? d.prefixo : '' });
+      e.guarnicao = e.guarnicao || m.guarnicao; e.prendeu = e.prendeu || m.prendeu; e.relator = e.relator || m.relator; e.cpu = e.cpu || m.cpu; if (m.guarnicao && !e.prefixo) e.prefixo = m.prefixo || ((d.viaturas || []).length ? '' : d.prefixo); e.docs.push({ reds: d.reds, guarnicao: m.guarnicao, relator: m.relator, prefixo: m.guarnicao ? m.prefixo || ((d.viaturas || []).length ? '' : d.prefixo) : '' });
     }); });
     return { docs: l, elos: elos, militares: mil, principal: nr[0] || null,
       texto: l.length > 1 ? l.map(function (d, i) { return 'DOCUMENTO ' + (i + 1) + (d.ehReds ? i ? ' (continuação ou registro posterior)' : ' (fato inicial)' : ' (documento de apoio: ' + d.nome + ')') + '\n' + d.texto; }).join('\n\n') : (l[0] || {}).texto || '' };
   }
 
   /* documento reduzido e sem dados de civis: é só isso que segue para a IA e fica no rascunho */
+  function ocultarHist(r) {
+    var proib = r.militares.map(function (m) { return base(m.nome).split(' '); }).reduce(function (a, b) { return a.concat(b); }, []), h = r.historico;
+    r.civis.forEach(function (c) { h = trocaNome(h, c.nome, c.rot, proib); });
+    return mascarar(h);
+  }
   function preparar(txt, info) {
     var r = info || ler(txt);
     if (!r.ehReds || !r.historico) return mascarar(String(txt || ''));
-    var proib = r.militares.map(function (m) { return base(m.nome).split(' '); }).reduce(function (a, b) { return a.concat(b); }, []), h = r.historico;
-    r.civis.forEach(function (c) { h = trocaNome(h, c.nome, c.rot, proib); });
     return ['REDS nº ' + (r.reds || '[não lido]'), 'Natureza: ' + (r.natureza || '') + (r.forma ? ' (' + r.forma + ')' : ''), 'Data e hora do fato: ' + (r.data ? r.data.split('-').reverse().join('/') : '') + ' ' + (r.hora || ''), 'Local: ' + (r.local || ''),
-      'Militares: ' + r.militares.map(function (m) { return [m.grad, m.nome, m.num].filter(Boolean).join(' ') + (m.vtr ? ' (guarnição' + (r.prefixo ? ' da viatura ' + r.prefixo : '') + ')' : '') + (m.relator ? ' (relator do REDS)' : ''); }).join('; '),
-      r.situacoes.length || r.veiculo ? 'Bens: ' + r.situacoes.concat(r.veiculo || []).join('; ') : '', 'HISTÓRICO: ' + mascarar(h)].filter(Boolean).join('\n');
+      'Militares: ' + r.militares.map(function (m) { return [m.grad, m.nome, m.num].filter(Boolean).join(' ') + (m.vtr ? ' (guarnição' + (m.prefixo ? ' da viatura ' + m.prefixo + (m.cpu ? ', CPU' : '') : '') + ')' : '') + (m.relator ? ' (relator do REDS)' : '') + (m.prendeu ? ' (responsável pela prisão/apreensão)' : ''); }).join('; '),
+      r.situacoes.length || r.veiculo ? 'Bens: ' + r.situacoes.concat(r.veiculo || []).join('; ') : '', r.presos ? 'Autores presos: ' + r.presos : '', (r.bens || []).length ? 'Materiais: ' + r.bens.map(function (b) { return b.d + (b.sit ? ' (' + b.sit + ')' : ''); }).join('; ') : '', 'HISTÓRICO: ' + ocultarHist(r)].filter(Boolean).join('\n');
   }
 
   // ---------------------------------------------------------- o que o documento registra × o que a proposta afirma
@@ -166,5 +197,5 @@
     return out;
   }
   function temTrecho(trecho, doc) { var t = so(trecho); return t.length >= 12 && so(doc).indexOf(t) >= 0; }
-  window.RedsR = { ler: ler, preparar: preparar, mascarar: mascarar, processar: processar, juntar: juntar, resultados: resultados, conferir: conferir, temTrecho: temTrecho, titulo: titulo, FATOS: FATOS };
+  window.RedsR = { ler: ler, preparar: preparar, mascarar: mascarar, processar: processar, juntar: juntar, resultados: resultados, conferir: conferir, temTrecho: temTrecho, achar: achar, base: base, titulo: titulo, FATOS: FATOS };
 })();
