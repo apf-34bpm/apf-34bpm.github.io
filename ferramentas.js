@@ -60,10 +60,65 @@
   };
   F.pesquisar = function (q, op) { return F.base34().then(function (B) { return B.abrir(q || '', op); }, function () { alert('Não consegui abrir a pesquisa nas bases agora. Confira a internet.'); }); };
 
+
+  // ---------------------------------------------------------------- 📲 Instalar o site como aplicativo (Android: 1 toque; iPhone: passo a passo)
+  (function () {
+    var ev = null, ua = navigator.userAgent || '';
+    var ios = /iphone|ipad|ipod/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+    var celular = ios || /android|mobile/i.test(ua);
+    var embutido = /FBAN|FBAV|Instagram|WhatsApp|Line\/|; wv\)|GSA\//i.test(ua);   // navegador de dentro de outro app
+    function instalado() { return (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; }
+    var emQuadro = (function () { try { return window.top !== window; } catch (e) { return true; } })();
+    F.podeInstalar = function () { return !instalado() && !emQuadro && (!!ev || celular); };
+    var CSS = '.f34-inst{display:inline-flex;align-items:center;gap:5px;border:0;border-radius:999px;padding:7px 12px;margin-right:8px;background:#AB2328;color:#fff;font:700 13px/1 Rawline,system-ui,sans-serif;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.25);white-space:nowrap;animation:f34pulso 2.4s ease-in-out 3}' +
+      '.f34-inst[hidden]{display:none}@keyframes f34pulso{50%{transform:scale(1.07)}}@media(max-width:380px){.f34-inst span{display:none}.f34-inst{padding:8px 10px}}' +
+      '.f34-iov{position:fixed;inset:0;z-index:99995;background:rgba(20,19,18,.6);display:flex;align-items:flex-end;justify-content:center}' +
+      '.f34-ibox{background:#fbf9f4;color:#2b2a29;width:min(520px,100%);border-radius:18px 18px 0 0;padding:18px 18px 24px;font:15px/1.5 Rawline,system-ui,sans-serif;box-shadow:0 -10px 40px rgba(0,0,0,.35)}' +
+      '@media(min-width:700px){.f34-iov{align-items:center}.f34-ibox{border-radius:18px}}.f34-ibox h3{margin:0 0 4px;font:700 26px/1.1 Teko,Rawline,sans-serif}.f34-ibox ol{margin:10px 0 6px;padding-left:22px}.f34-ibox li{margin:8px 0}' +
+      '.f34-ibox .ic{display:inline-flex;vertical-align:middle;background:#ece6d8;border-radius:6px;padding:2px 5px;margin:0 2px}.f34-ibox .ok{margin-top:12px;width:100%;padding:11px;border:0;border-radius:10px;background:#373435;color:#fff;font-weight:700;font-size:15px;cursor:pointer}' +
+      '.f34-ibox .nota{font-size:13px;color:#6d6555}.f34-ibox .lnk{display:flex;gap:6px;margin-top:8px}.f34-ibox .lnk input{flex:1;min-width:0;padding:8px;border:1px solid #cfc5ae;border-radius:8px;font-size:13px}.f34-ibox .lnk button{border:0;border-radius:8px;background:#A08F63;color:#fff;font-weight:700;padding:0 12px}';
+    var SHARE = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1a73e8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>';
+    var MAIS = '<svg width="18" height="18" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4" fill="none" stroke="#333" stroke-width="2"/><path d="M12 8v8M8 12h8" stroke="#333" stroke-width="2"/></svg>';
+    var PONTOS = '<b style="font-size:18px;line-height:1">⋮</b>';
+    function guia() {
+      var nome = (document.querySelector('meta[name="apple-mobile-web-app-title"]') || {}).content || document.title.split(' - ')[0];
+      var h;
+      if (embutido) h = '<h3>Abra no navegador primeiro</h3><p>Você abriu o site por dentro de outro aplicativo (WhatsApp, Instagram…), e por aqui não dá para instalar.</p><ol><li>Toque em ' + PONTOS + ' ou em <b>Abrir no navegador</b> (' + (ios ? 'Safari' : 'Chrome') + ').</li><li>Lá, toque de novo em <b>📲 Instalar app</b>.</li></ol>' +
+        '<div class="lnk"><input readonly value="' + location.href.replace(/"/g, '') + '"><button type="button" data-copiar>Copiar link</button></div>';
+      else if (ios) h = '<h3>Instalar no iPhone</h3><p>Fica na tela inicial como um app: <b>' + nome + '</b>.</p><ol><li>Abra este site no <b>Safari</b>.</li><li>Toque em <span class="ic">' + SHARE + '</span> <b>Compartilhar</b> (barra de baixo).</li>' +
+        '<li>Role e toque em <span class="ic">' + MAIS + '</span> <b>Adicionar à Tela de Início</b>.</li><li>Toque em <b>Adicionar</b>. Pronto!</li></ol>';
+      else h = '<h3>Instalar no Android</h3><p>Fica na tela inicial como um app: <b>' + nome + '</b>.</p><ol><li>Abra este site no <b>Chrome</b>.</li><li>Toque em ' + PONTOS + ' (canto de cima).</li><li>Toque em <b>Instalar app</b> ou <b>Adicionar à tela inicial</b>.</li></ol>';
+      var ov = document.createElement('div'); ov.className = 'f34-iov';
+      ov.innerHTML = '<div class="f34-ibox" role="dialog">' + h + '<p class="nota">Depois de instalado, abre em tela cheia e funciona até sem internet. As atualizações chegam sozinhas.</p><button class="ok" type="button">Entendi</button></div>';
+      ov.addEventListener('click', function (e) {
+        if (e.target === ov || e.target.closest('.ok')) ov.remove();
+        if (e.target.closest('[data-copiar]')) { var i = ov.querySelector('.lnk input'); i.select(); try { navigator.clipboard.writeText(i.value); } catch (er) { document.execCommand('copy'); } e.target.textContent = 'Copiado ✓'; }
+      });
+      document.body.appendChild(ov);
+    }
+    F.instalar = function () {
+      if (ev) { var e = ev; e.prompt(); e.userChoice.then(function (r) { if (r && r.outcome === 'accepted') { ev = null; atualizar(); } }).catch(function () {}); return; }
+      guia();
+    };
+    function atualizar() { [].forEach.call(document.querySelectorAll('.f34-inst'), function (b) { b.hidden = !F.podeInstalar(); }); }
+    function colocar() {
+      if (!document.getElementById('f34-inst-css')) { var st = document.createElement('style'); st.id = 'f34-inst-css'; st.textContent = CSS; document.head.appendChild(st); }
+      [].forEach.call(document.querySelectorAll('[data-f34-ferramentas]'), function (alvo) {
+        if (alvo.previousElementSibling && alvo.previousElementSibling.classList.contains('f34-inst')) return;
+        var b = document.createElement('button'); b.type = 'button'; b.className = 'f34-inst'; b.title = 'Instalar como aplicativo no celular';
+        b.innerHTML = '📲 <span>Instalar app</span>'; b.addEventListener('click', F.instalar); alvo.parentNode.insertBefore(b, alvo);
+      });
+      atualizar();
+    }
+    window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); ev = e; atualizar(); });
+    window.addEventListener('appinstalled', function () { ev = null; atualizar(); });
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', colocar); else colocar();
+  })();
+
   // ---------------------------------------------------------------- seletor de ferramentas
   F.abrirFerramentas = function () {
     var atual = document.documentElement.getAttribute('data-f34') || '';
-    F.folha('Ferramentas do 34º BPM', [{ ic: '🔎', nome: 'Pesquisar em todas as bases', desc: 'Normas da Doutrina, leis, jurisprudência, NJD e DIAO numa busca só', clique: function () { F.pesquisar(''); } }]
+    F.folha('Ferramentas do 34º BPM', (F.podeInstalar && F.podeInstalar() ? [{ ic: '📲', nome: 'Instalar este app no celular', desc: 'Ícone na tela inicial, tela cheia e funciona sem internet', clique: function () { F.instalar(); } }] : []).concat([{ ic: '🔎', nome: 'Pesquisar em todas as bases', desc: 'Normas da Doutrina, leis, jurisprudência, NJD e DIAO numa busca só', clique: function () { F.pesquisar(''); } }])
       .concat(F.FERRAMENTAS.map(function (f) { return { ic: f.ic, nome: f.nome, desc: f.desc, url: f.url, ativo: f.id === atual }; })));
   };
   document.addEventListener('click', function (e) {

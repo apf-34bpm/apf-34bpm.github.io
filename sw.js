@@ -1,11 +1,11 @@
 /* Service worker: guarda SOMENTE os arquivos do site para funcionar sem internet.
    Nunca guarda dados do APF nem peças geradas (elas são criadas na memória do navegador). */
-var CACHE = 'apf34-v27';
+var CACHE = 'apf34-v28';
 var ARQUIVOS = ['ferramentas.css', 'tema34.css', 'ferramentas.js', 'base34.js', 'fonts/rawline-latin-400-normal.woff2', 'fonts/rawline-latin-600-normal.woff2', 'fonts/rawline-latin-700-normal.woff2', 'fonts/rawline-latin-800-normal.woff2', 'fonts/rawline-latin-900-normal.woff2', 'fonts/teko-latin-600-normal.woff2', 'fonts/teko-latin-700-normal.woff2', './', 'index.html', 'imprimir.html', 'manifest.webmanifest', 'estilo.css',
   'config.js', 'fluxo.js', 'unidades.js', 'modelos.js', 'folha.js', 'fundamentos.js', 'core.js', 'docx.js',
   'ia.js', 'previa.js', 'recursos.js', 'reds-leitor.js', 'reds.js', 'qr.js', 'audio.js', 'transcrever-worker.js', 'google.js', 'app.js', 'imprimir.js',
   'pizzip.min.js', 'qrcode.js', 'jsQR.js', 'pdf.min.js', 'pdf.worker.min.js',
-  'brasao_34bpm.png', 'escudo_folha.png', 'icon-192.png', 'icon-512.png', 'favicon.png'];
+  'brasao_34bpm.png', 'escudo_folha.png', 'icon-192.png', 'icon-512.png', 'favicon.png', 'app-icon-192.png', 'app-icon-512.png', 'apple-touch-icon.png'];
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(ARQUIVOS.map(function (a) { return new Request(a, { cache: 'reload' }); })); }).then(function () { return self.skipWaiting(); }));
 });

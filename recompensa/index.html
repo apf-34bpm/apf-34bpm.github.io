@@ -4,6 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PROPOSTA DE RECOMPENSA - 34º BPM</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Recompensa 34º">
 <meta name="theme-color" content="#373435">
 <meta name="description" content="Ajuda o chefe direto a verificar a recompensa cabível para cada militar, conferir os quesitos do MAPPA e redigir a proposta de recompensa.">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; worker-src 'self' blob: https://cdnjs.cloudflare.com; connect-src 'self' data: blob: https://ia-releases-34bpm.ferramentas34bpm.workers.dev https://generativelanguage.googleapis.com https://api.anthropic.com https://api.openai.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; base-uri 'self'; form-action 'none'">
@@ -757,5 +763,6 @@ if(window.F34){const tour=F34.tour('recompensa34-tour-v2',[
   const nov=F34.novidades('recompensa34-novidades','25/12/2026',['<b>Só clicar</b>: anexe o REDS e o site escreve o fato, a conduta de cada militar e os critérios, sem IA e sem digitar.','<b>Quem fez o quê</b>: cada conduta mostra o trecho do REDS que fala da viatura do militar. O que não está no REDS vem desmarcado, com “Confirme”.','<b>Word (.docx)</b> e prazo de envio com feriados nacionais.','<b>Passo a passo</b>: uma pergunta por vez, você confere e clica.','<b>REDS e continuação juntos</b>: o site confere se são do mesmo caso e combina os fatos em ordem.','<b>Comparação com o REDS</b>: avisa se o texto cita prisão, apreensão ou recuperação que o documento não registra.','<b>Dados de civis ocultos</b> antes de ir para a IA.','<b>Conferência antes de enviar</b>: lacunas, quesito sem prova, justificativa repetida, nome de civil e prazo.','<b>Repercussão com prova</b> e o <b>fato que comprova</b> cada quesito, que vão para o item 3 da proposta (há versão curta).','<b>Copiar por seção</b> para o SICOR, <b>planilha</b> para o Excel, frases de apoio e ditado.','<b>Tabela de referência do MAPPA</b> lado a lado: recompensas × militares, com o que cada um cumpre.', '<b>Propostas feitas</b>: histórico neste aparelho, com busca por militar e REDS, aviso de proposta repetida no mesmo REDS e as recompensas dos últimos 12 meses.', '<b>Vinda do Gerador de Releases</b>: a ocorrência chega pronta pelo botão 🎖️ Propor recompensa.', '<b>Nova ferramenta:</b> análise da recompensa cabível militar por militar, pelos quesitos da Tabela de referência do MAPPA, e proposta pronta no modelo referencial.','<b>Ler o REDS</b>: a IA encontra os militares e descreve a atuação de cada um.','<b>Escreva do seu jeito</b>: quando o REDS não detalha o que cada um fez, escreva simples e toque em ✨ Melhorar a redação.','<b>Recompensa pretendida</b>: escolha a recompensa de cada militar e a IA redige a atuação demonstrando os requisitos, só com os fatos do REDS, e lista o que falta comprovar.']);
   setTimeout(()=>{if(tour())F34.LS.set('recompensa34-novidades','25/12/2026');else nov()},700)}
 </script>
+<script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});</script>
 </body>
 </html>
