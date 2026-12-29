@@ -119,9 +119,15 @@
     $('resultado').innerHTML = '<div class="card"><p class="carregando">Analisando o fato na lei…</p></div>';
     try {
       const mat = materiais(fato + ' ' + contexto());
-      const prompt = A.montar({ fato, contexto: contexto(), materiais: mat });
+      // BASE 34: normas da Doutrina Operacional ligadas ao fato (POP, MTP), para a IA e para mostrar no resultado
+      let dout = [];
+      try { const B = await Promise.race([window.F34.base34(), new Promise((_, no) => setTimeout(no, 3000))]); msg('st', 'Procurando as normas da Doutrina ligadas ao fato…');
+        dout = await Promise.race([B.normasDoFato(fato), new Promise(ok => setTimeout(() => ok([]), 12000))]); } catch (er) { dout = []; }
+      const prompt = A.montar({ fato, contexto: contexto(), materiais: mat }) + (dout.length ? window.BASE34.textoParaIA(dout, 600,
+        'NORMAS DA DOUTRINA OPERACIONAL DA PMMG LIGADAS AO FATO (use só para as providências e para o procedimento policial; cite documento e página; não use para tipificar):') : '');
+      msg('st', 'Analisando o fato na lei…');
       const j = window.lerJSON(await window.pedirIA(prompt, [], 'st'));
-      ultimo = { fato, ctx: contexto(), autor, res: j, t: Date.now() }; conversa = [];
+      ultimo = { fato, ctx: contexto(), autor, res: j, t: Date.now(), dout: dout.map(x => ({ ref: x.ref, txt: x.txt, link: x.link, tema: x.tema })) }; conversa = [];
       mostrar(ultimo); guardarHist(ultimo);
       msg('st', 'Pronto. Confira a justificativa e o texto da lei antes de registrar.', 'ok');
     } catch (e) { $('resultado').innerHTML = ''; msg('st', e.message || String(e), 'err'); }
@@ -173,6 +179,7 @@
     if (Array.isArray(j.providencias) && j.providencias.length) h.push(`<div class="dica"><b>Providências na ocorrência</b><ul>${j.providencias.map(p => `<li>${esc(p)}</li>`).join('')}</ul></div>`);
     if (Array.isArray(j.duvidas) && j.duvidas.length) h.push(`<div class="duv"><b>Isto pode mudar a tipificação</b> <small class="note">(toque para responder)</small>${j.duvidas.map(d => `<button type="button" data-duv="${esc(d)}">${esc(d)}</button>`).join('')}</div>`);
     if (Array.isArray(j.fontes) && j.fontes.length) h.push(`<p class="note" style="margin-top:10px"><b>Fontes:</b> ${esc(j.fontes.join('; '))}${j.confianca ? ' · Confiança da IA: ' + esc(j.confianca) : ''}</p>`);
+    if (u.dout && u.dout.length) h.push(`<div class="card"><h3>📚 Na Doutrina Operacional</h3><p class="note">Normas da PMMG ligadas a este fato, do acervo da Doutrina Operacional.</p>${u.dout.map(x => `<div class="dv-dout"><b>${esc(x.ref)}</b>${x.tema ? ` <small>(${esc(x.tema)})</small>` : ''}<p>${esc(x.txt)}</p>${x.link ? `<a href="${esc(x.link)}" target="_blank" rel="noopener">Abrir na Doutrina ↗</a>` : ''}</div>`).join('')}</div>`);
     h.push(`<p class="note">Apoio à decisão: a tipificação final é do policial e da autoridade de polícia judiciária.</p>`);
     h.push(`<div class="actions no-print"><button class="btn pri" type="button" id="copiarRes">📋 Copiar</button><button class="btn ghost" type="button" id="zapRes">WhatsApp</button><button class="btn ghost" type="button" id="novaRes">🆕 Novo fato</button></div><div class="actions no-print" style="margin-top:6px">${cr.length ? '<a class="btn ghost" href="../" target="_blank" rel="noopener" data-levar="apf">➡️ Levar ao Sistema APF</a><a class="btn ghost" href="../bizu-do-encarregado/" target="_blank" rel="noopener" data-levar="bizu">➡️ Levar ao Bizu do Encarregado</a>' : ''}</div><div class="msg" id="stRes"></div></div>`);
     $('resultado').innerHTML = h.join('');

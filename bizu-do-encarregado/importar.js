@@ -448,11 +448,19 @@
       return { t: t, s: sc };
     }).filter(function (x) { return x.s >= 5; }).sort(function (a, b) { return b.s - a.s; }).slice(0, n || 4).map(function (x) { return x.t; });
   };
+  /* Trechos das normas da Doutrina Operacional que fundamentam o que aparece nos autos (bastão, agentes químicos, algemas, disparo, abordagem…) */
+  A.ultimosTrechosDoutrina = [];
+  function trechosDoutrina(texto) {
+    if (!window.F34 || !F34.base34) return Promise.resolve('');
+    var espera = new Promise(function (ok) { setTimeout(function () { ok(null); }, 25000); });
+    return Promise.race([F34.base34().then(function (B) { return B.trechosDoCaso(texto, { limite: 10 }).then(function (r) { A.ultimosTrechosDoutrina = r.itens; return B.textoParaIA(r.itens, 800); }); }), espera])
+      .then(function (t) { return t || ''; }, function () { return ''; });
+  }
   function prepararJuris(texto) {
-    return A.carregarJuris().then(function () {
+    return Promise.all([A.carregarJuris(), trechosDoutrina(texto)]).then(function (r) {
       var ts = A.escolherJuris(texto, 4);
-      jurisTxt = ts.length ? '\nJURISPRUDÊNCIA E DOUTRINA DO NJD (compilação usada em soluções de RIP/IPM/LI aceitas; use só o que se aplicar ao caso e cite exatamente como está, sem inventar outros julgados):\n' +
-        ts.map(function (t) { return '### ' + t.titulo + '\n' + t.t.slice(0, 3200); }).join('\n\n') : '';
+      jurisTxt = (ts.length ? '\nJURISPRUDÊNCIA E DOUTRINA DO NJD (compilação usada em soluções de RIP/IPM/LI aceitas; use só o que se aplicar ao caso e cite exatamente como está, sem inventar outros julgados):\n' +
+        ts.map(function (t) { return '### ' + t.titulo + '\n' + t.t.slice(0, 3200); }).join('\n\n') : '') + (r[1] || '');
     });
   }
   function regrasFinal() {

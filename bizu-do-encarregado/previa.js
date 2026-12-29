@@ -106,6 +106,12 @@
     if (!pedido) { A.toast('Escreva o que a IA deve fazer.'); return; }
     if (!garantirTermo(function () { pedirIA(pedido); })) return;
     var ids = escopo(); if (ids === false) return;
+    if (!pedirIA.esperou && A.prepararDoutrina) {   // busca antes as normas ligadas ao fato (até 10 s), para a IA fundamentar
+      pedirIA.esperou = true; $('#ia-aplicar').disabled = true; $('#ia-aplicar').textContent = 'Buscando normas…';
+      Promise.race([A.prepararDoutrina(), new Promise(function (ok) { setTimeout(ok, 10000); })]).then(function () { $('#ia-aplicar').disabled = false; $('#ia-aplicar').textContent = 'Aplicar com IA'; pedirIA(pedido); });
+      return;
+    }
+    pedirIA.esperou = false;
     cmdAtual = A.montarComando(atual, pedido, ids);
     if (A.pref.ia === 'copiar') { $('#ia-colar').hidden = false; $('#ia-resposta').value = ''; A.toast('Comando pronto. Clique em "Copiar comando".'); return; }
     $('#ia-aplicar').disabled = true; $('#ia-aplicar').textContent = 'Pensando…';
@@ -190,6 +196,11 @@
       if (b.dataset.recusar) { pendente[+b.dataset.recusar] = null; b.closest('.diff-par').remove(); if (!pendente.some(Boolean)) $('#ia-diff').hidden = true; }
       if (b.id === 'ditar') A.abrirDitado();
       if (b.id === 'abrir-fund') A.abrirFundamentos();
+      if (b.id === 'abrir-normas' && window.F34 && F34.base34) F34.base34().then(function (B) {   // BASE 34: normas ligadas ao fato, para inserir no parágrafo
+        var d = A.estado.dados || {}, fato = Object.keys(d).map(function (k) { return typeof d[k] === 'string' && d[k].length > 30 ? d[k] : ''; }).join(' ');
+        var ts = B.temasDoFato(fato);
+        B.abrir(ts.length ? ts.map(function (t) { return t.t; }).join(' ') : '', { fontes: ['acervo', 'leis', 'juris'], aoUsar: function (t) { A.inserirNoParagrafo(t); } });
+      }, function () { A.toast('Não consegui abrir a pesquisa nas normas agora.'); });
     });
     $('#pv-folha').addEventListener('focusout', function (e) { var p = e.target.closest('p[data-id]'); if (p) salvarEdicao(p); });
     $('#pv-folha').addEventListener('paste', function (e) {

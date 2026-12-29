@@ -51,6 +51,22 @@
     return txt;
   };
 
+  // ---------------------------------------------------------- normas da Doutrina Operacional ligadas ao fato (BASE 34)
+  var dcache = { chave: null, texto: '' }, dpend = null;
+  function textoDoFato() { var d = A.estado && A.estado.dados || {}; return [d.fato, d.local_fato, d.artigos].filter(Boolean).join(' '); }
+  A.prepararDoutrina = function () {
+    var t = textoDoFato(); if (t.length < 40 || !window.F34 || !F34.base34) return Promise.resolve(dcache);
+    var chave = t.length + ':' + t.slice(0, 80);
+    if (dcache.chave === chave) return Promise.resolve(dcache);
+    if (dpend && dpend.chave === chave) return dpend.p;
+    dpend = { chave: chave, p: F34.base34().then(function (B) {
+      if (!B.temasDoFato(t).length) return (dcache = { chave: chave, texto: '' });
+      return B.trechosDoCaso(t, { limite: 8 }).then(function (r) { return (dcache = { chave: chave, texto: B.textoParaIA(r.itens, 700) }); });
+    }).catch(function () { return dcache; }) };
+    return dpend.p;
+  };
+  A.doutrinaDoCaso = function () { var t = textoDoFato(); A.prepararDoutrina(); return dcache.chave === t.length + ':' + t.slice(0, 80) ? dcache.texto : ''; };
+
   // ---------------------------------------------------------- comando
   function parParaTexto(p) {
     return p.s.map(function (s) { return s.hl ? '⟦' + s.t + '⟧' : s.t; }).join('');
@@ -68,7 +84,7 @@
       ofendido: c.ofendido, testemunhas: c.testemunhas_nomes, unidade: c.unidade
     };
     var corpo = 'PEDIDO: ' + pedido + '\n\nDADOS DO APF:\n' + JSON.stringify(dados, null, 1) +
-      '\n\nPARÁGRAFOS DA PEÇA (altere apenas o necessário):\n' + JSON.stringify(lista, null, 1);
+      '\n\nPARÁGRAFOS DA PEÇA (altere apenas o necessário):\n' + JSON.stringify(lista, null, 1) + A.doutrinaDoCaso();
     if (anon) corpo = A.anonimizar(corpo, mapa);
     return { sistema: A.IA_SISTEMA, usuario: corpo, mapa: mapa };
   };

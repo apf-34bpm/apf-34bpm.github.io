@@ -56,7 +56,8 @@
   A.UI.ocForm = function (id, pre) {
     var o = id ? S.ocorrencias[id] : null; pre = o ? {} : (pre || {}); var achado = { setor: null };
     abrir('<h2>' + (o ? 'Editar ocorrência #' + o.seq : 'Nova ocorrência') + '</h2><form id="fo" novalidate><div class="fg">' +
-      '<div class="f full"><label>Natureza *</label><input id="o-nat" list="dl-nat" value="' + esc(o ? o.natureza : pre.natureza || '') + '" required><small class="hint" id="o-ind-h"></small></div>' +
+      '<div class="f full"><label>Natureza *</label><input id="o-nat" list="dl-nat" value="' + esc(o ? o.natureza : pre.natureza || '') + '" required><small class="hint" id="o-ind-h"></small>' +
+        '<button type="button" class="btn sec mini" id="o-normas" title="POP, manuais, leis e DIAO ligados a esta natureza">📚 Normas desta ocorrência</button></div>' +
       '<div class="f full"><label>Local / endereço</label><input id="o-local" autocomplete="off" value="' + esc(o ? o.local : pre.local || '') + '" placeholder="Rua, nº, bairro"></div>' +
       '<div class="f full"><label>Coordenada ou link do Google Maps</label><div class="linha"><input id="o-coord" autocomplete="off" value="' + esc(o && o.lat != null ? o.lat.toFixed(6) + ', ' + o.lng.toFixed(6) : '') + '" placeholder="-19.8912, -43.9985"><button class="btn" type="button" id="o-gps">📍</button></div><div id="o-sug"></div></div>' +
       '<div class="f"><label>Acionamento *</label><input type="datetime-local" id="o-acion" value="' + esc(A.toInput(o ? o.acion : Date.now())) + '"></div><div class="f"><label>Hora do fato</label><input type="datetime-local" id="o-fato" value="' + esc(A.toInput(o && o.fato)) + '"></div>' +
@@ -73,6 +74,10 @@
       var ind = function () { var c = A.classificar($('#o-nat', sh).value); $('#o-ind-h', sh).textContent = c && c !== 'Outro' ? 'Crime violento: ' + c : ''; };
       var t0 = 0; $('#o-local', sh).oninput = $('#o-coord', sh).oninput = function () { clearTimeout(t0); t0 = setTimeout(sug, 250); };
       $('#o-nat', sh).oninput = ind; ind(); sug();
+      $('#o-normas', sh).onclick = function () {   // BASE 34: pesquisa nas normas da Doutrina, leis e DIAO pela natureza
+        var q = [$('#o-nat', sh).value, ($('#o-obs', sh) || {}).value].filter(Boolean).join(' ').trim();
+        if (window.F34 && F34.pesquisar) F34.pesquisar(q || 'atendimento de ocorrência', { fontes: ['acervo', 'diao', 'leis'] });
+      };
       $('#o-gps', sh).onclick = function () { gps(function (c) { $('#o-coord', sh).value = c.lat.toFixed(6) + ', ' + c.lng.toFixed(6); sug(); }); };
       sh.addEventListener('click', function (e) { var b = e.target.closest('[data-marcar]'); if (!b) return; var c = $('input[name=vt][value="' + b.dataset.marcar + '"]', sh); if (c) { c.checked = true; var d = c.closest('details'); if (d) d.open = true; c.closest('label').scrollIntoView({ block: 'nearest' }); A.toast('Viatura marcada'); } });
       var del = $('#o-del', sh); if (del) del.onclick = function () { if (!del.dataset.c) { del.dataset.c = 1; del.textContent = 'Confirmar exclusão'; return; } (o.vtrs || []).forEach(function (x) { var v = S.viaturas[x.id]; if (v && v.ocId === o.id) { v.status = 'disponivel'; v.ocId = null; v.statusDesde = Date.now(); } }); delete S.ocorrencias[o.id]; A.salvar(); fechar(); A.render(); A.toast('Ocorrência excluída'); };

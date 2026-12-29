@@ -45,10 +45,26 @@
   };
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') F.fecharFolha(); });
 
+
+  // ---------------------------------------------------------------- BASE 34: pesquisa única em todas as bases (Doutrina, leis, jurisprudência, NJD, DIAO)
+  F.urlBase34 = function () {
+    if (/(^|\.)apf-34bpm\.github\.io$/.test(location.hostname)) return location.origin + '/base34.js';
+    var s = [].slice.call(document.scripts).filter(function (x) { return /ferramentas\.js(\?|$)/.test(x.src); })[0];
+    return s ? s.src.replace(/ferramentas\.js.*$/, 'base34.js') : 'base34.js';
+  };
+  var b34 = null;
+  F.base34 = function () {
+    return b34 || (b34 = window.BASE34 ? Promise.resolve(window.BASE34) : new Promise(function (ok, no) {
+      var s = document.createElement('script'); s.src = F.urlBase34(); s.onload = function () { ok(window.BASE34); }; s.onerror = function () { b34 = null; no(new Error('base34')); }; document.head.appendChild(s);
+    }));
+  };
+  F.pesquisar = function (q, op) { return F.base34().then(function (B) { return B.abrir(q || '', op); }, function () { alert('Não consegui abrir a pesquisa nas bases agora. Confira a internet.'); }); };
+
   // ---------------------------------------------------------------- seletor de ferramentas
   F.abrirFerramentas = function () {
     var atual = document.documentElement.getAttribute('data-f34') || '';
-    F.folha('Ferramentas do 34º BPM', F.FERRAMENTAS.map(function (f) { return { ic: f.ic, nome: f.nome, desc: f.desc, url: f.url, ativo: f.id === atual }; }));
+    F.folha('Ferramentas do 34º BPM', [{ ic: '🔎', nome: 'Pesquisar em todas as bases', desc: 'Normas da Doutrina, leis, jurisprudência, NJD e DIAO numa busca só', clique: function () { F.pesquisar(''); } }]
+      .concat(F.FERRAMENTAS.map(function (f) { return { ic: f.ic, nome: f.nome, desc: f.desc, url: f.url, ativo: f.id === atual }; })));
   };
   document.addEventListener('click', function (e) {
     var b = e.target.closest('[data-f34-ferramentas]'); if (b) { e.preventDefault(); F.abrirFerramentas(); }

@@ -1,7 +1,7 @@
 /* Service worker: guarda SOMENTE os arquivos do site para funcionar sem internet.
    Nunca guarda dados dos procedimentos nem peças geradas (elas são criadas na memória do navegador). */
-var CACHE = 'bizu34-v55';
-var ARQUIVOS = ['./', 'index.html', 'manifest.webmanifest', 'estilo.css', 'bizu.css', 'ferramentas.css', 'tema34.css', 'ferramentas.js',
+var CACHE = 'bizu34-v56';
+var ARQUIVOS = ['./', 'index.html', 'manifest.webmanifest', 'estilo.css', 'bizu.css', 'ferramentas.css', 'tema34.css', 'ferramentas.js', 'base34.js', 'base/njd.json',
   'fonts/rawline-latin-400-normal.woff2', 'fonts/rawline-latin-600-normal.woff2', 'fonts/rawline-latin-700-normal.woff2', 'fonts/rawline-latin-800-normal.woff2', 'fonts/rawline-latin-900-normal.woff2', 'fonts/teko-latin-600-normal.woff2', 'fonts/teko-latin-700-normal.woff2',
   'config.js', 'unidades.js', 'folha.js', 'capa_rip.js', 'jurisprudencia.json', 'fundamentos.js', 'core.js',
   'procedimentos/disciplinar.js', 'procedimentos/pav.js', 'procedimentos/li_ipm.js', 'procedimentos/anexos.js', 'procedimentos/fase2.js', 'procedimentos/fase3.js', 'procedimentos/complementos.js', 'folhear.js',
