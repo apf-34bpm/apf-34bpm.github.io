@@ -25,6 +25,10 @@ const semana=s=>dObj(s).toLocaleDateString('pt-BR',{weekday:'long'});
 const minu=h=>{const[a,b]=String(h||'').split(':').map(Number);return a*60+(b||0)};
 const de=d=>minu(d.conc),ate=d=>{const f=minu(d.disp);return f<=de(d)?f+1440:f};
 const hm=m=>`${p2(Math.floor(m/60)%24)}:${p2(m%60)}`;
+/* reunião e BOS: valem para o bloco todo, mas um dia pode ter os seus */
+const temBos=(b,ds)=>!!b.bos||ds.length>0&&ds.every(d=>d.bos);
+const txBos=(b,ds)=>[b.bos,...ds.filter(d=>d.bos).map(d=>`${d.bos} (${br(d.data).slice(0,5)})`)].filter(Boolean).join(', ');
+const txReu=(b,ds)=>[br(b.dataReuniao),...ds.filter(d=>d.dataReuniao).map(d=>`${br(d.dataReuniao)} (desfile de ${br(d.data).slice(0,5)})`)].filter(Boolean).join(', ');
 const linhas=t=>String(t||'').split('\n').map(x=>x.trim()).filter(Boolean);
 const vias=d=>new Set(linhas(d.trajeto).map(x=>x.split(',')[0].trim().toUpperCase()));
 const bonito=s=>String(s||'').toLowerCase().replace(/(^|[\s(])(\p{L})/gu,(m,a,b)=>a+b.toUpperCase()).replace(/ (De|Da|Do|Das|Dos|E) /g,x=>x.toLowerCase());
@@ -40,16 +44,18 @@ function conflitos(ds){
     else if(g<60)r.push({a,b,via:v,sobre:false,i:ate(a),f:de(b)});
   }));return r}
 function pico(ds){return ds.reduce((m,x)=>Math.max(m,ds.filter(d=>de(d)<=de(x)&&ate(d)>de(x)).reduce((s,d)=>s+(+d.publico||0),0)),0)}
+const PMAX=11;
 function risco(d,b,cf){
   if(b?.risco)return{n:b.risco,pq:['definido manualmente']};
   let p=0;const q=[],pub=+d.publico||0;
   const w=pub>=5e4?4:pub>=3e4?3:pub>=15e3?2:pub>=5e3?1:0;if(w){p+=w;q.push(nf(pub)+' pessoas')}
   const c=cf.filter(x=>x.a.id===d.id||x.b.id===d.id);
   if(c.some(x=>x.sobre)){p+=2;q.push('sobreposição')}else if(c.length){p+=1;q.push('sem intervalo com outro bloco')}
-  if(b?.artista==='Sim'){p+=2;q.push('artista de notoriedade')}
+  if(b?.artista==='Sim'){p+=2;q.push('artista de notoriedade')}else if(!b?.artista&&/artista|atraç/i.test(`${b?.motivo||''} ${b?.perguntas||''}`)){p+=1;q.push('artista a confirmar')}
+  if(/TRIO/i.test(d.equip||'')){p+=1;q.push('trio elétrico')}
   if(ate(d)>=1320){p+=1;q.push('dispersão às 22h ou depois')}
   if(d.status!=='APROVADO'){p+=1;q.push('desfile não aprovado')}
-  return{n:p>=5?'Alto':p>=3?'Médio':'Baixo',pq:q}}
+  return{n:p>=5?'Alto':p>=3?'Médio':'Baixo',pq:q,p}}
 const mudou=d=>!d.cadastro?[]:Object.keys(CAMPOS).filter(k=>String(d[k]??'')!==String(d.cadastro[k]??''));
 const val=(k,v)=>k==='data'?br(v):k==='publico'?nf(v):k==='trajeto'?linhas(v).join(' → '):v||'não informado';
 const pontas=d=>{const l=linhas(d.trajeto);return[l[0]||'local a informar',l[l.length-1]||'local a informar']};
@@ -80,6 +86,6 @@ const mesmoContato=(b,bs)=>bs.filter(x=>x.id!==b.id&&fones(x).some(f=>fones(b).i
 function pendencias(b,ds){const p=[],r1=foneRuim(b.celular),r2=b.cel2?foneRuim(b.cel2):'';
   if(r1)p.push('celular do organizador: '+r1);if(r2)p.push('celular do 2º contato: '+r2);
   if(!ds.length)p.push('sem desfile cadastrado');ds.forEach(d=>{if(d.status!=='APROVADO')p.push(`desfile de ${br(d.data).slice(0,5)} ${d.status==='CADASTRADO'?'com cadastro provisório':'em análise'}`);if(!d.publico)p.push('sem público previsto');if(!linhas(d.trajeto).length)p.push('sem trajeto')});
-  if(b.situacao==='Concluído'){if(!b.dataReuniao)p.push('sem data da reunião');if(!b.resp?.emergencia)p.push('sem contato para parar o som');if(b.resp?.alinhado!=='Sim')p.push('procedimentos não alinhados')}
+  if(b.situacao==='Concluído'){if(!b.dataReuniao&&!ds.every(d=>d.dataReuniao))p.push('sem data da reunião');if(!b.resp?.emergencia)p.push('sem contato para parar o som');if(b.resp?.alinhado!=='Sim')p.push('procedimentos não alinhados')}
   return[...new Set(p)]}
 if(typeof module!=='undefined')module.exports={conflitos,pico,risco,textoBOS,mensagem,foneRuim,mudou};
