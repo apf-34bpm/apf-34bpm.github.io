@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<title>Central do Carnaval 17ª Cia – 34º BPM</title>
+<meta name="description" content="Central interna de planejamento e operação dos blocos de carnaval da 17ª Cia do 34º BPM. Acesso com código.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org; connect-src 'self' https://api.github.com https://ia-releases-34bpm.ferramentas34bpm.workers.dev; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="theme-color" content="#201E1D">
+<link rel="icon" href="../favicon.png">
+<link rel="apple-touch-icon" href="../icon-192.png">
+<link rel="stylesheet" href="leaflet/leaflet.css">
+<link rel="stylesheet" href="estilo.css">
+<link rel="stylesheet" href="central.css">
+<script src="tema.js"></script>
+</head>
+<body>
+<aside id="lado">
+  <a class="logo" href="#painel"><img src="../brasao_34bpm.png" alt="Brasão do 34º BPM" width="46" height="51"><span><b>Central do Carnaval</b>17ª Cia – 34º BPM</span></a>
+  <div class="acha"><input id="acha" type="search" placeholder="Achar bloco ou pessoa" aria-label="Achar bloco ou pessoa" autocomplete="off"><div id="achados" hidden></div></div>
+  <nav aria-label="Seções">
+    <p>Comando</p><a href="#painel">Central</a><a href="#mapa">Mapa</a><a href="#operacao">Operação do dia</a>
+    <p>Reuniões</p><a href="#quadro">Quadro</a><a href="#blocos">Blocos</a><a href="#relatorio">Relatório à P3</a>
+    <p>Planejamento</p><a href="#agenda">Agenda</a><a href="#efetivo">Efetivo</a><a href="#eventos">Outros eventos</a><a href="#folha">Folha de serviço</a><a href="#comparar">Comparar planilha</a>
+    <p>Registro</p><a href="#balanco">Balanço</a><a href="#historico">Histórico</a><a href="#modelos">Modelos</a>
+  </nav>
+  <button id="tema" type="button">Tema claro</button>
+</aside>
+<div id="corpo">
+<div id="faixa" role="status" hidden></div>
+<main class="larg" id="main"><p class="vazio">Carregando os dados…</p></main>
+<footer><div class="larg">Contém dados pessoais e planejamento de policiamento. Uso interno: não compartilhe fora do serviço. Não substitui o registro em BOS. <a href="../carnaval-17cia/">Abrir a versão simples</a></div></footer>
+</div>
+<div id="toast" role="status" hidden></div>
+<dialog id="dlg"></dialog>
+<script src="dados.js"></script>
+<script src="respostas.js"></script>
+<script src="regras.js"></script>
+<script src="../turno/territorio.js"></script>
+<script src="leaflet/leaflet.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
