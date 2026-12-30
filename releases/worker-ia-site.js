@@ -1,4 +1,4 @@
-const ORIGEM='https://apf-34bpm.github.io';
+const ORIGEM='https://apf-34bpm.github.io';const PERMITIDAS=[ORIGEM,'https://carnaval-17cia-34bpm.pages.dev'];
 const MODELOS=['gemini-flash-latest','gemini-flash-lite-latest'];
 const API='https://generativelanguage.googleapis.com';
 const MAX_JSON=20971520, MAX_VIDEO=31457280;
@@ -36,9 +36,9 @@ async function video(req,env,url){
     if(nome)await fetch(API+'/v1beta/'+nome,{method:'DELETE',headers:{'x-goog-api-key':env.GEMINI_KEY}}).catch(()=>{});
   }
 }
-export default {
+const app={
 async fetch(req,env){
-if((req.headers.get('Origin')||'')!==ORIGEM)return new Response('Origem nao autorizada',{status:403});
+if(!PERMITIDAS.includes(req.headers.get('Origin')||''))return new Response('Origem nao autorizada',{status:403});
 if(req.method==='OPTIONS')return new Response(null,{status:204,headers:cors()});
 if(req.method!=='POST')return new Response('Use POST',{status:405,headers:cors()});
 if(!env.GEMINI_KEY)return erro('sem chave',500);
@@ -49,4 +49,4 @@ let c;try{c=await req.json();}catch(e){return new Response('JSON invalido',{stat
 const r=await gerar(env,c.modelo,c.contents);
 return new Response(r.body,{status:r.status,headers:cors({'Content-Type':'application/json'})});
 }
-};
+};export default {async fetch(req,env){const r=await app.fetch(req,env),h=new Headers(r.headers),o=req.headers.get('Origin');if(PERMITIDAS.includes(o)){h.set('Access-Control-Allow-Origin',o);h.set('Vary','Origin')}return new Response(r.body,{status:r.status,headers:h})}};

@@ -2,6 +2,15 @@
 const SITS=['Não contatado','Mensagem enviada','Aguardando respostas','Sem resposta','Concluído'];
 const STATUS=['APROVADO','EM ANÁLISE','CADASTRADO','CANCELADO'];
 const SETORES=['34.17.1 Ouro Preto','34.17.2 Santa Terezinha','34.17.3 São Luiz','34.17.4 Bandeirantes'];
+/* um bloco pode passar por dois setores: o segundo vale enquanto ninguém escolher outro na ficha */
+const SET2={'bloco-da-juju-pauline':SETORES[3],'deu-samba':SETORES[2]};
+const setor2=b=>b?.setor2??SET2[b?.id]??'';
+const setores=b=>b?[...new Set([b.setor,setor2(b)].filter(Boolean))]:[];
+const codS=b=>setores(b).map(s=>s.slice(0,7)).join(' e ')||'sem setor';
+/* registros feitos em campo, do mais novo para o mais antigo */
+const TIPOS={publico:'Público estimado',ocorrencia:'Ocorrência',mudanca:'Atraso ou mudança',obs:'Observação'};
+const regs=d=>Object.entries(d.reg||{}).filter(([,x])=>x&&x.h).map(([id,x])=>({...x,id})).sort((a,b)=>b.h.localeCompare(a.h));
+const regTx=x=>`${TIPOS[x.t]||'Registro'}${x.p?': '+nf(x.p)+' pessoas':''}${x.d?': '+x.d:''}`;
 const CAMPOS={data:'data',conc:'concentração',ini:'início',enc:'encerramento',disp:'dispersão',publico:'público',trajeto:'trajeto',equip:'equipamentos'};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const nf=n=>n==null||n===''||isNaN(n)?'a informar':Number(n).toLocaleString('pt-BR');
