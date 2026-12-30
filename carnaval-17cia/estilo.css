@@ -13,7 +13,7 @@ h2{font-size:32px}h3{font-size:24px;margin-bottom:10px}p{margin:0 0 10px}a{color
 header{background:#2A2828;color:#F1EEE8;position:relative;overflow:hidden}
 .serp{position:absolute;inset:0;width:100%;height:100%;opacity:.95}
 .marca{position:relative;display:flex;align-items:center;gap:14px;padding-block:16px 10px}
-.marca h1{font-size:clamp(36px,6vw,52px)}.marca p{margin:0;font-weight:600;color:#D9D2C1}
+.marca h1{font-size:clamp(29px,5vw,50px)}.marca p{margin:0;font-weight:600;color:#D9D2C1}
 .marca div{background:#2A2828cc;border-radius:8px;padding-right:12px}
 nav{position:relative;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
 nav a{flex:none;padding:11px 16px;min-height:44px;text-decoration:none;font-weight:700;border-radius:8px 8px 0 0;background:#2A2828}
