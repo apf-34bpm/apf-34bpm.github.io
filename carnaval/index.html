@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Carnaval 2027 – 17ª Cia / 34º BPM</title>
+<meta name="description" content="Painel interno dos blocos de carnaval da 17ª Cia do 34º BPM. Acesso com código.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://api.github.com https://ia-releases-34bpm.ferramentas34bpm.workers.dev; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#2A2828">
+<link rel="icon" href="../favicon.png">
+<link rel="apple-touch-icon" href="../icon-192.png">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<header>
+  <svg class="serp" viewBox="0 0 1200 130" preserveAspectRatio="xMaxYMid slice" aria-hidden="true"><g fill="none" stroke-width="7" stroke-linecap="round"><path stroke="#AB2328" d="M700 -10c40 40-30 55 10 80s70-30 100 5 10 70 60 70"/><path stroke="#F2B705" d="M880 -10c-30 45 50 40 40 75s-60 30-30 75"/><path stroke="#5B64C9" d="M1010 -10c60 30-20 60 30 80s80-20 90 20-20 40 10 60"/><path stroke="#F1EEE8" d="M1200 20c-50 0-40 40-80 35s-50-30-80-10"/></g><g><path fill="#F2B705" d="M660 30l12 5-6 11zM820 95l13-2-5 12zM1100 25l12 6-9 9z"/><path fill="#AB2328" d="M960 40l12-4 1 13zM1150 90l13 3-8 10z"/><path fill="#5B64C9" d="M760 20l11 7-11 6zM930 105l12-6 2 12z"/><circle fill="#F1EEE8" cx="850" cy="50" r="5"/><circle fill="#F2B705" cx="1060" cy="100" r="5"/><circle fill="#AB2328" cx="1180" cy="55" r="5"/></g></svg>
+  <div class="larg marca">
+    <img src="../brasao_34bpm.png" alt="Brasão do 34º BPM" width="62" height="69">
+    <div><h1>Carnaval 2027</h1><p>17ª Cia / 34º BPM · Blocos da Pampulha</p></div>
+  </div>
+  <nav class="larg" aria-label="Seções"><a href="#painel">Painel</a><a href="#agenda">Agenda</a><a href="#blocos">Blocos</a><a href="#locais">Locais</a><a href="#relatorio">Relatório</a><a href="#historico">Histórico</a><a href="#modelos">Modelos</a></nav>
+</header>
+<div id="faixa" role="status" hidden></div>
+<main class="larg" id="main"><p class="vazio">Carregando os dados…</p></main>
+<footer><div class="larg">Contém dados pessoais dos organizadores. Uso interno: não compartilhe fora do serviço. Ferramenta de apoio, não substitui o registro em BOS. <a href="https://34bpm.carrd.co/">Outras ferramentas do 34º BPM</a></div></footer>
+<div id="toast" role="status" hidden></div>
+<dialog id="dlg"></dialog>
+<script src="dados.js"></script>
+<script src="respostas.js"></script>
+<script src="regras.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
