@@ -16,16 +16,18 @@ async function api(cam,corpo,k,ms=15000){let r;try{r=await fetch(API+cam,{signal
   if(r.status===401)throw erro('revoked');return r}
 const junta=(a,b)=>{const r={...a};for(const k in b)r[k]=b[k]&&typeof b[k]==='object'&&!Array.isArray(b[k])?junta(r[k]&&typeof r[k]==='object'?r[k]:{},b[k]):b[k];return r};
 /* sem sinal: horários e registros do dia ficam numa fila neste aparelho e seguem sozinhos quando a internet volta.
-   A agenda guardada tem só nome, data, horário, local e público dos desfiles, sem nenhum contato. */
+   A cópia para consulta tem tudo, inclusive contatos. Sai do aparelho ao sair, quando a senha muda e depois de 15 dias sem conexão. */
 const FQ='carnaval17-fila',AG='carnaval17-agenda';let fq=[],parcial=false,enviando=null,falhou=0;
 try{fq=JSON.parse(localStorage.getItem(FQ)||'[]')}catch(e){}
 const guardaFq=()=>{try{localStorage.setItem(FQ,JSON.stringify(fq));return true}catch(e){return false}};
 const deCampo=ops=>ops.every(([t,c,d])=>t==='update'&&c.startsWith('desfiles/')&&Object.keys(d).every(k=>k==='real'||k==='reg'));
 const vis=()=>fq.length?fq.reduce((n,i)=>{n={...n};for(const[,c,d]of i.ops)if(n[c])n[c]=junta(n[c],d);return n},docs):docs;
-const guardaAgenda=()=>{const o={};for(const k in docs){const x=docs[k],p=l=>Object.fromEntries(l.filter(c=>x[c]!==undefined).map(c=>[c,x[c]]));if(k.startsWith('blocos/'))o[k]={...p(['nome','setor','setor2']),situacao:'Não contatado'};else if(k.startsWith('desfiles/')){o[k]=p(['bloco','data','conc','ini','enc','disp','publico','status','trajeto','equip','rota','pos']);if(x.real){const{obs,...r}=x.real;o[k].real=r}}else if(k.startsWith('apoio/'))o[k]=x;else if(k==='config/geral')o[k]={prazo:x.prazo}}
-  try{localStorage.setItem(AG,JSON.stringify({q:Date.now(),docs:o}))}catch(e){}};
+const PRAZO=15*864e5;let qAg=0;
+const guardaAgenda=()=>{try{localStorage.setItem(AG,JSON.stringify({q:qAg=Date.now(),docs}))}catch(e){}};
+const apagaAgenda=()=>{try{localStorage.removeItem(AG)}catch(e){}};
+const leAgenda=()=>{try{const g=JSON.parse(localStorage.getItem(AG)||'null');if(g?.docs&&Date.now()-g.q<PRAZO){qAg=g.q;return g}}catch(e){}apagaAgenda();return null};
 function sinal(){const e=$('#sinal');if(!e)return;const n=fq.length,velho=n&&Date.now()-fq[0].h>4000;let t='';
-  if(parcial)t='Sem internet. Agenda guardada, sem contatos. O que você marcar será enviado quando o sinal voltar.';
+  if(parcial)t=`Sem conexão. Cópia de ${new Date(qAg).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}, só para consulta. Horários e registros do dia podem ser marcados e seguem quando a conexão voltar.`;
   if(velho)t+=`${t?' ':''}${n} registro${n>1?'s':''} guardado${n>1?'s':''}, aguardando sinal.`;
   e.hidden=!t;e.firstElementChild.textContent=t}
 const mandaFila=()=>enviando||(enviando=(async()=>{try{while(fq.length){const i=fq[0],at=Date.now()-i.h>60000;
@@ -34,8 +36,8 @@ const mandaFila=()=>enviando||(enviando=(async()=>{try{while(fq.length){const i=
     fq.shift();guardaFq();avisa()}falhou=0}catch(e){falhou++;throw e}finally{enviando=null;sinal()}})());
 const foto=c=>{const v=vis(),l=Object.keys(v).filter(k=>k.startsWith(c+'/')).map(k=>({id:k.slice(c.length+1),data:()=>v[k]}));return{docs:l,empty:!l.length,metadata:{fromCache:false}}};
 const avisa=()=>ouv.forEach(([c,f])=>f(foto(c)));
-async function ler(){const r=await api('dados?v='+v);if(!r.ok)throw erro('unavailable');const j=await r.json();if(j.igual||j.v<=v)return false;v=j.v;docs=j.docs;parcial=false;guardaAgenda();if(j.papel==='admin')try{localStorage.setItem(K+'-admin',ac.k)}catch(e){}return true}
-async function envia(novo,msg,q){const r=await api('dados',{v,docs:novo,msg,nome:q??ac.n},null,30000);if(r.status===409)return false;if(r.status===400||r.status===413)throw erro('invalid_argument');if(!r.ok)throw erro('unavailable');v=(await r.json()).v;docs=novo;return true}
+async function ler(){const r=await api('dados?v='+v);if(!r.ok)throw erro('unavailable');const j=await r.json();if(j.igual||j.v<=v){if(Date.now()-qAg>36e5&&!parcial)guardaAgenda();return false}v=j.v;docs=j.docs;parcial=false;guardaAgenda();if(j.papel==='admin')try{localStorage.setItem(K+'-admin',ac.k)}catch(e){}return true}
+async function envia(novo,msg,q){const r=await api('dados',{v,docs:novo,msg,nome:q??ac.n},null,30000);if(r.status===409)return false;if(r.status===400||r.status===413)throw erro('invalid_argument');if(!r.ok)throw erro('unavailable');v=(await r.json()).v;docs=novo;guardaAgenda();return true}
 // Várias alterações viram uma gravação só. Se outra pessoa salvou antes, relê e reaplica só o que mudou.
 const naFila=f=>{const p=fila.then(f);fila=p.catch(()=>{});return p};
 const grava=async(ops,msg,q)=>{for(let i=0;i<5;i++){
@@ -70,10 +72,11 @@ function tela(m){
     x.textContent=t;x.hidden=false;b.disabled=false}}
 async function abrir(){
   try{await ler();entra()}catch(e){
-    if(e.code==='unavailable'){let g;try{g=JSON.parse(localStorage.getItem(AG)||'null')}catch(z){}if(g?.docs){docs=g.docs;v=0;parcial=true;if(!/^#(operacao|dia-|agenda|mapa|tv)/.test(location.hash))history.replaceState(null,'','#operacao');entra();return}}
+    if(e.code==='revoked')apagaAgenda();
+    if(e.code==='unavailable'){const g=leAgenda();if(g){docs=g.docs;v=0;parcial=true;entra();return}}
     tela(e.code==='revoked'?'Digite a senha da equipe para continuar.':'Sem conexão. Confira a internet e recarregue a página.')}}
 function entra(){document.body.classList.remove('fora');$('#main').innerHTML='<p class="vazio">Carregando os dados…</p>';pronto();sinal();navigator.serviceWorker?.register('sw.js').catch(()=>{});$('#sinal button').onclick=()=>ver();
-  const f=$('#faixa');let caiu=false;var ver=async()=>{if(document.hidden)return;try{const m=await fila.then(ler);if(fq.length)mandaFila().catch(()=>{});sinal();if(caiu){caiu=false;f.hidden=true}if(m)avisa()}catch(e){caiu=true;sinal();if(parcial&&e.code!=='revoked')return;f.hidden=false;f.textContent=e.code==='revoked'?'A senha da equipe mudou. Recarregue a página e entre de novo.':'Sem conexão. Os dados na tela podem estar desatualizados.'}};
+  const f=$('#faixa');let caiu=false;var ver=async()=>{if(document.hidden)return;try{const m=await fila.then(ler);if(fq.length)mandaFila().catch(()=>{});sinal();if(caiu){caiu=false;f.hidden=true}if(m)avisa()}catch(e){caiu=true;if(e.code==='revoked')apagaAgenda();sinal();if(parcial&&e.code!=='revoked')return;f.hidden=false;f.textContent=e.code==='revoked'?'A senha da equipe mudou. Recarregue a página e entre de novo.':'Sem conexão. Os dados na tela podem estar desatualizados.'}};
   setInterval(ver,30000);addEventListener('online',()=>setTimeout(ver,800));document.addEventListener('visibilitychange',ver)}
 document.addEventListener('DOMContentLoaded',()=>ac?.k?abrir():tela());
 window.addEventListener('hashchange',()=>{const k=token(location.hash);if(k){usa(k);history.replaceState(null,'',location.pathname);location.reload()}});
