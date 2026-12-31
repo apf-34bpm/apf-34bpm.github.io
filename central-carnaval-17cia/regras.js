@@ -10,7 +10,7 @@ const codS=b=>setores(b).map(s=>s.slice(0,7)).join(' e ')||'sem setor';
 /* registros feitos em campo, do mais novo para o mais antigo */
 const TIPOS={publico:'Público estimado',ocorrencia:'Ocorrência',mudanca:'Atraso ou mudança',obs:'Observação'};
 const regs=d=>Object.entries(d.reg||{}).filter(([,x])=>x&&x.h).map(([id,x])=>({...x,id})).sort((a,b)=>b.h.localeCompare(a.h)||(b.z||0)-(a.z||0));
-const regTx=x=>x.t==='sit'?`Situação${x.st?' '+x.st.toLowerCase():''}: ${[x.p!=null?nf(x.p)+' pessoas':'',x.rd!=null?`${x.rd} REDS no total`:'',x.ef!=null?`${x.ef} militares`:'',x.pe==='falta'?`precisa de ${x.n||'reforço'}`:x.pe==='sobra'?`pode ceder ${x.n||''}`.trim():''].filter(Boolean).join(', ')}${x.d?'. '+x.d:''}`:`${TIPOS[x.t]||'Registro'}${x.p?': '+nf(x.p)+' pessoas':''}${x.d?': '+x.d:''}`;
+const regTx=x=>x.t==='sit'?`Situação${x.st?' '+x.st.toLowerCase():''}: ${[x.pk?'público '+{abaixo:'abaixo do',dentro:'dentro do',acima:'acima do'}[x.pk]+' previsto':'',x.p!=null?nf(x.p)+' pessoas':'',x.rd!=null?`${x.rd} REDS no total`:'',x.ef!=null?`${x.ef} militares`:'',x.pe==='falta'?`precisa de ${x.n||'reforço'}`:x.pe==='sobra'?`pode ceder ${x.n||''}`.trim():''].filter(Boolean).join(', ')}${x.d?'. '+x.d:''}`:`${TIPOS[x.t]||'Registro'}${x.p?': '+nf(x.p)+' pessoas':''}${x.d?': '+x.d:''}`;
 const CAMPOS={data:'data',conc:'concentração',ini:'início',enc:'encerramento',disp:'dispersão',publico:'público',trajeto:'trajeto',equip:'equipamentos'};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const nf=n=>n==null||n===''||isNaN(n)?'a informar':Number(n).toLocaleString('pt-BR');
