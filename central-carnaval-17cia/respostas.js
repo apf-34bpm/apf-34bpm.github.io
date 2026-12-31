@@ -1,6 +1,6 @@
 // Distribui a conversa do WhatsApp nos campos da ficha, no próprio aparelho, pelo número de cada resposta.
 const PERG={1:'confirmacao',2:'publico',3:'artistas',4:'divulgacao',5:'estrutura',6:'seguranca',7:'problemas',8:'emergencia',9:'pedidos'};
-const ROT={confirmado:'Desfile confirmado?',motivoNao:'Se não confirmado, por quê',publico:'Público esperado',artistas:'Artistas',artista:'Artista de notoriedade?',divulgacao:'Divulgação',estrutura:'Estrutura',seguranca:'Segurança',problemas:'Problemas anteriores',emergencia:'Quem pode parar o som',pedidos:'Pedidos à PM',especificas:'Perguntas específicas',funcao:'Função',publicoAnt:'Público na última edição',alinhado:'Procedimentos alinhados?',conflito:'Resposta sobre o bloco vizinho',obs:'Observações'};
+const ROT={confirmado:'Desfile confirmado?',motivoNao:'Se não confirmado, por quê',publico:'Público esperado',artistas:'Artistas',artista:'Artista de notoriedade?',divulgacao:'Divulgação',estrutura:'Estrutura',seguranca:'Segurança',problemas:'Problemas anteriores',emergencia:'Quem pode parar o som',pedidos:'Pedidos à PM',especificas:'Perguntas específicas',belotur:'Mudança comunicada à Belotur?',funcao:'Função',publicoAnt:'Público na última edição',alinhado:'Procedimentos alinhados?',conflito:'Resposta sobre o bloco vizinho',obs:'Observações'};
 const semAc=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
 const NEG=/^(nao|n|negativo|nenhum[a]?|sem|nada)\b/;
 function lerConversa(t){

@@ -29,6 +29,8 @@ const hm=m=>`${p2(Math.floor(m/60)%24)}:${p2(m%60)}`;
 const temBos=(b,ds)=>!!b.bos||ds.length>0&&ds.every(d=>d.bos);
 const txBos=(b,ds)=>[b.bos,...ds.filter(d=>d.bos).map(d=>`${d.bos} (${br(d.data).slice(0,5)})`)].filter(Boolean).join(', ');
 const txReu=(b,ds)=>[br(b.dataReuniao),...ds.filter(d=>d.dataReuniao).map(d=>`${br(d.dataReuniao)} (desfile de ${br(d.data).slice(0,5)})`)].filter(Boolean).join(', ');
+/* cada pergunta específica tem a sua resposta, ligada ao texto da pergunta */
+const chP=q=>{let h=5381;for(const c of String(q).toLowerCase().replace(/[^\p{L}\p{N}]/gu,''))h=(h*33^c.codePointAt(0))>>>0;return 'e_'+h.toString(36)};
 const linhas=t=>String(t||'').split('\n').map(x=>x.trim()).filter(Boolean);
 const vias=d=>new Set(linhas(d.trajeto).map(x=>x.split(',')[0].trim().toUpperCase()));
 const bonito=s=>String(s||'').toLowerCase().replace(/(^|[\s(])(\p{L})/gu,(m,a,b)=>a+b.toUpperCase()).replace(/ (De|Da|Do|Das|Dos|E) /g,x=>x.toLowerCase());
@@ -76,7 +78,10 @@ function textoBOS(b,ds,cfg,cf,eu){
   if(r.confirmado==='Não'||r.confirmado==='Ainda não definido')t.push(`O organizador informou que o desfile ${r.confirmado==='Não'?'não ocorrerá':'ainda não está confirmado'}, pelo seguinte motivo: ${r.motivoNao||'[PREENCHER: motivo]'}.`);
   if(r.conflito)cf.forEach(c=>{const o=c.a.bloco===b.id?c.b:c.a;t.push(`Foi abordada a proximidade de local e horário com o bloco ${o.nome}, em ${br(c.a.data)}, ${c.sobre?`das ${hm(c.i)} às ${hm(c.f)}`:`às ${hm(c.i)}`}, na ${bonito(c.via)}. O organizador informou que ${r.conflito}.`)});
   if(r.alinhado==='Sim'&&cfg.calinhado)t.push(cfg.calinhado);
-  if(r.especificas)t.push('Sobre as questões específicas do bloco, informou: '+r.especificas);
+  if(r.belotur==='Sim'||r.belotur==='Não')t.push(`O organizador informou que a mudança ${r.belotur==='Sim'?'já':'ainda não'} foi comunicada à Belotur.`);
+  const esp=linhas(b.perguntas).filter(q=>r[chP(q)]).map(q=>`${q} Resposta: ${r[chP(q)].replace(/[.\s]+$/,'')}.`);
+  if(esp.length)t.push('Sobre as questões específicas do bloco: '+esp.join(' '));
+  if(r.especificas)t.push(`${esp.length?'Informou também':'Sobre as questões específicas do bloco, informou'}: `+r.especificas);
   if(r.pedidos&&!/^(não|nao|nenhum|sem |nada)/i.test(r.pedidos))t.push(troca(cfg.cpedido,m));
   return t.join('\n\n').replace(/([^.])\.\.(?!\.)/g,'$1.')}
 // Blocos que dividem algum celular de organizador ou 2º contato
@@ -86,6 +91,7 @@ const mesmoContato=(b,bs)=>bs.filter(x=>x.id!==b.id&&fones(x).some(f=>fones(b).i
 function pendencias(b,ds){const p=[],r1=foneRuim(b.celular),r2=b.cel2?foneRuim(b.cel2):'';
   if(r1)p.push('celular do organizador: '+r1);if(r2)p.push('celular do 2º contato: '+r2);
   if(!ds.length)p.push('sem desfile cadastrado');ds.forEach(d=>{if(d.status!=='APROVADO')p.push(`desfile de ${br(d.data).slice(0,5)} ${d.status==='CADASTRADO'?'com cadastro provisório':'em análise'}`);if(!d.publico)p.push('sem público previsto');if(!linhas(d.trajeto).length)p.push('sem trajeto')});
+  if(b.resp?.belotur==='Não')p.push('mudança não comunicada à Belotur');
   if(b.situacao==='Concluído'){if(!b.dataReuniao&&!ds.every(d=>d.dataReuniao))p.push('sem data da reunião');if(!b.resp?.emergencia)p.push('sem contato para parar o som');if(b.resp?.alinhado!=='Sim')p.push('procedimentos não alinhados')}
   return[...new Set(p)]}
 if(typeof module!=='undefined')module.exports={conflitos,pico,risco,textoBOS,mensagem,foneRuim,mudou};

@@ -1,0 +1,37 @@
+{
+ "id": "/carnaval-17cia/",
+ "name": "Carnaval 17ª Cia – 34º BPM",
+ "short_name": "Carnaval 17ª",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#2A2828",
+ "theme_color": "#2A2828",
+ "lang": "pt-BR",
+ "icons": [
+  {
+   "src": "app-icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "app-icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "maskable"
+  },
+  {
+   "src": "app-icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "app-icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

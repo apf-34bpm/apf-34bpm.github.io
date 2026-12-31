@@ -1,17 +1,48 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <title>Central do Carnaval 17ª Cia – 34º BPM</title>
+<meta name="description" content="Central interna de planejamento e operação dos blocos de carnaval da 17ª Cia do 34º BPM. Acesso com senha.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<meta name="color-scheme" content="light dark">
-<meta http-equiv="refresh" content="0; url=https://carnaval-17cia-34bpm.pages.dev/central-carnaval-17cia/">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org; connect-src 'self' https://carnaval-17cia-34bpm.pages.dev https://api.open-meteo.com https://api.met.no https://ia-releases-34bpm.ferramentas34bpm.workers.dev; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="theme-color" content="#201E1D">
 <link rel="icon" href="../favicon.png">
-<style>body{font:18px/1.5 Arial,sans-serif;max-width:32em;margin:15vh auto;padding:0 20px}</style>
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="Central Carnaval">
+<link rel="stylesheet" href="leaflet/leaflet.css">
+<link rel="stylesheet" href="estilo.css">
+<link rel="stylesheet" href="central.css">
+<link rel="stylesheet" href="mapa.css">
+<script src="tema.js"></script>
 </head>
 <body>
-<p>Abrindo o painel do Carnaval da 17ª Cia…</p>
-<p><a href="https://carnaval-17cia-34bpm.pages.dev/central-carnaval-17cia/">Toque aqui se não abrir sozinho.</a></p>
+<aside id="lado">
+  <a class="logo" href="#painel"><img src="../brasao_34bpm.png" alt="Brasão do 34º BPM" width="46" height="51"><span><b>Central do Carnaval</b>17ª Cia – 34º BPM</span></a>
+  <div class="acha"><input id="acha" type="search" placeholder="Achar bloco ou pessoa" aria-label="Achar bloco ou pessoa" autocomplete="off"><div id="achados" hidden></div></div>
+  <nav aria-label="Seções"><a href="#painel"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>Início</a><a href="#blocos"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>Blocos</a><a href="#agenda"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16v14H4zM4 10h16M8 3v5M16 3v5"/></svg>Agenda e mapa</a><a href="#operacao"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.500 8-8 9-4.500-1-8-4-8-9V6z"/></svg>No dia</a><a href="#relatorio"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6zM9 11h7M9 15h7"/></svg>Relatórios</a></nav>
+  <button id="tema" type="button">Tema claro</button>
+</aside>
+<div id="corpo">
+<div id="faixa" role="status" hidden></div>
+<div id="sinal" role="status" hidden><span></span><button type="button">Tentar agora</button></div>
+<nav id="sub" aria-label="Telas desta seção" hidden></nav>
+<main class="larg" id="main"><p class="vazio">Carregando os dados…</p></main>
+<footer><div class="larg">Contém dados pessoais e planejamento de policiamento. Uso interno: não compartilhe fora do serviço. Não substitui o registro em BOS.</div></footer>
+</div>
+<nav id="baixo" aria-label="Seções no celular"><a href="#painel"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>Início</a><a href="#blocos"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>Blocos</a><a href="#agenda"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16v14H4zM4 10h16M8 3v5M16 3v5"/></svg>Agenda</a><a href="#operacao"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.500 8-8 9-4.500-1-8-4-8-9V6z"/></svg>No dia</a><a href="#relatorio"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6zM9 11h7M9 15h7"/></svg>Relatórios</a></nav>
+<div id="toast" role="status" hidden></div>
+<dialog id="dlg"></dialog>
+<script src="dados.js"></script>
+<script src="respostas.js"></script>
+<script src="regras.js"></script>
+<script src="../turno/territorio.js"></script>
+<script src="leaflet/leaflet.js"></script>
+<script src="trajetos.js"></script>
+<script src="../instalar.js"></script>
+<script src="app.js"></script>
 </body>
 </html>
